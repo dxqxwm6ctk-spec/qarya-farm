@@ -90,6 +90,11 @@
 .window { transition: scale 0.22s ease-out-back, opacity 0.15s; }
 .window-in { scale: 0.86; opacity: 0; transition: none; }
 .scroll { flex-grow: 1; max-height: 560px; }
+.scroll .unity-scroller--vertical { width: 18px; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.scroll .unity-scroller__low-button, .scroll .unity-scroller__high-button { display: none; }
+.scroll .unity-scroller--vertical .unity-scroller__slider { margin: 4px 0; padding: 0; border-width: 0; }
+.scroll .unity-scroller--vertical .unity-base-slider__tracker { left: 6px; width: 6px; margin: 0; border-width: 0; border-radius: 3px; background-color: rgba(94, 45, 16, 0.18); }
+.scroll .unity-scroller--vertical .unity-base-slider__dragger { left: 2px; width: 14px; margin: 0; border-width: 0; border-radius: 7px; background-color: rgb(206, 152, 88); }
 .grid { flex-direction: row-reverse; flex-wrap: wrap; justify-content: flex-start; }
 .tile { width: 326px; height: 238px; margin: 0 7px 14px 7px; padding: 14px 18px; justify-content: space-between; background-color: rgba(255, 252, 240, 0.85); border-radius: 22px; border-width: 3px; border-color: rgb(205, 160, 100); }
 .tile-head { flex-direction: row-reverse; align-items: center; }
@@ -136,11 +141,26 @@
 .notice { position: absolute; left: 36px; top: 264px; width: 430px; min-height: 104px; padding: 10px 16px; flex-direction: row-reverse; align-items: center; background-color: rgba(52, 28, 12, 0.88); border-radius: 24px; border-width: 3px; border-color: rgb(255, 205, 96); transition: translate 0.4s ease-out-back; }
 .notice-out { translate: -520px 0; }
 .notice-icon { width: 80px; height: 80px; margin-left: 14px; }
+.notice-stamp { width: 92px; height: 92px; border-radius: 46px; background-color: rgb(253, 245, 222); transition: scale 0.14s ease-in, opacity 0.1s; }
+.stamp-raised { scale: 1.7; opacity: 0; transition-duration: 0s; }
 .notice-title { font-size: 28px; -unity-font-style: bold; color: rgb(255, 214, 120); -unity-text-align: middle-right; }
 .notice-text { font-size: 23px; color: rgb(255, 246, 222); -unity-text-align: middle-right; white-space: normal; }
 .badge-tile { width: 480px; min-height: 140px; margin: 0 7px 12px 7px; padding: 12px 18px; flex-direction: row-reverse; align-items: center; background-color: rgba(255, 252, 240, 0.85); border-radius: 22px; border-width: 3px; border-color: rgb(205, 160, 100); }
 .badge-cup { width: 92px; height: 92px; margin-left: 14px; }
 .badge-side { flex-grow: 1; align-items: flex-end; }
+.page { padding: 16px 74px 16px 14px; }
+.note { width: 440px; background-color: rgba(255, 252, 240, 0.45); border-width: 0; border-radius: 10px; }
+.note .tile-name { color: rgb(38, 62, 118); }
+.stamp { width: 122px; height: 122px; margin: -6px 0 -6px 12px; }
+.stamp-wait { opacity: 0.16; -unity-background-image-tint-color: rgb(120, 92, 70); }
+.recipe .badge-line { color: rgb(74, 88, 124); }
+.recipe .tile-name { rotate: -1.5deg; }
+.recipe:hover { background-color: rgba(255, 252, 240, 0.85); }
+.photo-card { width: 112px; height: 116px; margin-left: 16px; padding: 8px 8px 0 8px; align-items: center; background-color: rgb(255, 254, 248); border-width: 1px; border-color: rgb(222, 206, 172); }
+.photo-icon { width: 92px; height: 92px; }
+.unknown { -unity-background-image-tint-color: rgb(58, 42, 34); opacity: 0.5; }
+.taped { rotate: 3deg; } .taped-back { rotate: -3deg; }
+.tape { position: absolute; top: -11px; left: 30px; width: 54px; height: 20px; rotate: -5deg; background-color: rgba(236, 208, 128, 0.72); }
 .badge-line { font-size: 24px; color: rgb(140, 95, 60); margin-bottom: 6px; }
 .stars { flex-direction: row-reverse; margin-top: 4px; }
 .star { width: 32px; height: 32px; margin-left: 4px; }

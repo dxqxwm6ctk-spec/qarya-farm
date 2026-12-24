@@ -95,6 +95,8 @@ namespace Qarya.EditorTools
                 Person("jiddo", 1.12f, true, Stop(4.15f, 1.15f, Villager.Act.Wave), Stop(3.3f, 1.85f), Stop(0.6f, 1.83f, Villager.Act.Look, 200), Stop(-3.1f, 1.83f), Stop(-3.75f, 2.75f, Villager.Act.Look, 300)),
                 Person("teta", 1.06f, false, Stop(3.45f, 3.45f, Villager.Act.Work, 25), Stop(2.5f, 2.55f, Villager.Act.Wave), Stop(-2.5f, 2.55f), Stop(-2.75f, 4.55f, Villager.Act.Work, 340)),
             };
+            // With a new player: along the house to the edge of the field, later round its corner to the board.
+            villagers[0].errand = new[] { Stop(3.3f, 1.85f), Stop(0.6f, 1.83f), Stop(-1.5f, 1.83f, Villager.Act.Wave), Stop(-3.1f, 1.83f), Stop(-3.62f, 1.05f), Stop(-3.62f, -0.3f, Villager.Act.Wave) };
             var flock = new GameObject("Flock").AddComponent<Flock>();
             for (int i = 0; i < 7; i++)
             {
@@ -114,7 +116,7 @@ namespace Qarya.EditorTools
                 new Vector4(-1.75f, 1.9f, 3.3f, 3.6f), new Vector4(-3.9f, 1.9f, 1.75f, 3.6f), new Vector4(4.0f, 1.9f, -3.3f, 3.6f), new Vector4(7.6f, 1.9f, 2.6f, 3.6f),
                 new Vector4(-0.1f, 1.6f, 3.1f, 3.2f), new Vector4(4.4f, 1.5f, -1.2f, 2.8f), new Vector4(3.7f, 0.5f, 3.5f, 0), new Vector4(-1.9f, 1.3f, 5.2f, 2.4f),
                 new Vector4(16.6f, 1.6f, 10.4f, 0), new Vector4(15.6f, 1.8f, 15.0f, 0), new Vector4(11.2f, 0.7f, 17.0f, 0), new Vector4(12.45f, 1.9f, 12.45f, 0),
-                new Vector4(16.0f, 1.9f, 1.0f, 3.2f), new Vector4(27.6f, 0.6f, -5.9f, 4.8f), new Vector4(-18.0f, 4.2f, 11.0f, 4.4f), new Vector4(12.45f, 2.7f, 12.45f, 0)
+                new Vector4(14.2f, 1.9f, 2.3f, 3.2f), new Vector4(27.6f, 0.6f, -5.9f, 4.8f), new Vector4(-18.0f, 4.2f, 11.0f, 4.4f), new Vector4(12.45f, 2.7f, 12.45f, 0)
             };
             day.keys = DayKeys();
             day.time = 0.06f;
@@ -138,13 +140,14 @@ namespace Qarya.EditorTools
             cam.transform.position = rig.intro[0].position;
             cam.transform.LookAt(rig.intro[0].lookAt);
             PostProcessing();
+            SunBeams(day, cam.transform);
 
             var juice = new GameObject("Juice").AddComponent<Juice>();
             juice.effects = Audio(juice, null);
             juice.villagers = villagers;
             juice.day = day;
             juice.nightMusic = Audio(juice, "music_night");
-            juice.goal = Clip("goal"); juice.click = Clip("click");
+            juice.goal = Clip("goal"); juice.click = Clip("click"); juice.stamp = Clip("stamp");
             juice.music = Audio(juice, "music");
             juice.ambience = Audio(juice, "ambience");
             juice.plant = Clip("plant"); juice.harvest = Clip("harvest"); juice.coins = Clip("coins"); juice.deny = Clip("deny"); juice.levelUp = Clip("levelup");
@@ -166,7 +169,7 @@ namespace Qarya.EditorTools
             hud.marketIcon = Picture("icon_market");
             hud.skyIcons = AssetDatabase.FindAssets("icon_sky_ t:Texture2D", new[] { "Assets/UI" }).Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
             hud.faces = AssetDatabase.FindAssets("face_ t:Texture2D", new[] { "Assets/UI" }).Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
-            hud.paperPanel = Picture("panel_paper");
+            hud.paperPanel = Picture("panel_paper"); hud.pageImage = Picture("page");
             hud.woodPanel = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/panel_wood.png");
             hud.goldPanel = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/panel_gold.png");
             hud.logo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/logo.png");
@@ -174,11 +177,12 @@ namespace Qarya.EditorTools
 
             var game = new GameObject("Game").AddComponent<FarmGame>();
             game.config = config; game.plots = plots; game.stall = stall; game.trees = trees; game.board = boardSpot; game.customers = Customers(config);
+            game.jiddo = villagers[0];
             game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft), Sheep(config), Dairy(config), Bees(config, day), Kitchen(config, soft, villagers[1]), Pantry(config), Loom(config), Pond(config, soft), Goats(config) };
             game.bus = Bus(config);
             game.lands = lands; game.well = well; game.crates = Crates(config);
             game.places = Ruins(config, day); game.house = FamilyHouse(); game.homes = Homes(config); game.yard = DecorGround(config);
-            foreach (var p in new[] { new Vector2(16.0f, 1.0f), new Vector2(27.6f, -5.9f), new Vector2(-18.0f, 11.0f) }) Place("lantern", Ground(p), 30);
+            foreach (var p in new[] { new Vector2(14.2f, 2.3f), new Vector2(27.6f, -5.9f), new Vector2(-18.0f, 11.0f) }) Place("lantern", Ground(p), 30);
             game.sky = Sky(day, rig, soft); game.market = Market(); game.feast = Feasts(soft); game.dog = Dog(game.customers); game.party = Party(glow);
             game.hud = hud; game.cam = cam; game.rig = rig; game.juice = juice;
 
@@ -332,6 +336,65 @@ namespace Qarya.EditorTools
             };
         }
 
+        /// <summary>Quads beside trees and houses, where light would really be cut into beams.</summary>
+        static void SunBeams(DayCycle day, Transform cam)
+        {
+            var mat = new Material(Shader.Find("Qarya/Shaft")) { name = "Shaft" };
+            AssetDatabase.DeleteAsset("Assets/Generated/Shaft.mat");
+            AssetDatabase.CreateAsset(mat, "Assets/Generated/Shaft.mat");
+            var shafts = new GameObject("Sun beams").AddComponent<Shafts>();
+            shafts.day = day; shafts.cam = cam;
+            shafts.beams = new[]
+            {
+                (-3.4f, 7.2f, 2.6f, 11f), (-1.2f, 9.6f, 1.6f, 13f), (4.8f, 6.6f, 2.2f, 10f), (-7.6f, 3.4f, 1.8f, 11f), (5.8f, -2.2f, 1.7f, 9f), (-11.0f, 8.4f, 2.8f, 13f), (11.6f, 5.0f, 2.0f, 11f),
+                (12.4f, 15.6f, 2.8f, 13f), (17.0f, 12.0f, 1.8f, 12f), (8.4f, 14.0f, 2.0f, 12f), (-18.6f, 12.6f, 2.4f, 12f), (28.4f, -7.4f, 3.0f, 13f), (18.6f, -3.6f, 2.0f, 11f), (0.6f, -8.0f, 2.2f, 10f)
+            }.Select(b =>
+            {
+                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Object.DestroyImmediate(quad.GetComponent<Collider>());
+                quad.name = "Beam";
+                quad.transform.SetParent(shafts.transform);
+                quad.transform.position = new Vector3(b.Item1, WorldBuilder.Height(b.Item1, b.Item2) + b.Item4 * 0.27f, b.Item2);
+                quad.transform.localScale = new Vector3(b.Item3, b.Item4, 1);
+                var renderer = quad.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = mat;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                return quad.transform;
+            }).ToArray();
+        }
+
+        /// <summary>Soft contact shade where things meet the ground and each other.</summary>
+        static void ContactShade(UniversalRendererData data)
+        {
+            var type = typeof(UniversalRendererData).Assembly.GetType("UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion");
+            var shade = data.rendererFeatures.FirstOrDefault(f => f && f.GetType() == type);
+            if (!shade)
+            {
+                shade = (ScriptableRendererFeature)ScriptableObject.CreateInstance(type);
+                shade.name = "Contact shade";
+                AssetDatabase.AddObjectToAsset(shade, data);
+                data.rendererFeatures.Add(shade);
+                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(shade, out _, out long id);
+                var map = new SerializedObject(data);
+                map.FindProperty("m_RendererFeatureMap").arraySize = 1;
+                map.FindProperty("m_RendererFeatureMap").GetArrayElementAtIndex(0).longValue = id;
+                map.ApplyModifiedPropertiesWithoutUndo();
+            }
+            var s = new SerializedObject(shade);
+            void Set(string name, float value)
+            {
+                var p = s.FindProperty("m_Settings." + name);
+                if (p.propertyType == SerializedPropertyType.Float) p.floatValue = value;
+                else if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = value > 0;
+                else p.intValue = (int)value;
+            }
+            Set("AOMethod", 0); Set("Downsample", 0); Set("AfterOpaque", 1); Set("Source", 0); Set("NormalSamples", 2); Set("Samples", 1); Set("BlurQuality", 0);
+            Set("Intensity", 0.85f); Set("Radius", 0.32f); Set("Falloff", 90);
+            s.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(shade);
+        }
+
         static void PostProcessing()
         {
             const string path = "Assets/Settings/Look.asset";
@@ -346,8 +409,9 @@ namespace Qarya.EditorTools
                 return c;
             }
             Add<Tonemapping>().mode.value = TonemappingMode.Neutral;
-            var bloom = Add<Bloom>(); bloom.threshold.value = 1.05f; bloom.intensity.value = 0.55f; bloom.scatter.value = 0.68f; bloom.tint.value = Hex("FFE9C8");
-            var grade = Add<ColorAdjustments>(); grade.postExposure.value = 0.12f; grade.contrast.value = 14; grade.saturation.value = 8;
+            var bloom = Add<Bloom>(); bloom.threshold.value = 1.0f; bloom.intensity.value = 0.7f; bloom.scatter.value = 0.72f; bloom.tint.value = Hex("FFE9C8");
+            var grade = Add<ColorAdjustments>(); grade.postExposure.value = 0.14f; grade.contrast.value = 13; grade.saturation.value = 13;
+            var split = Add<SplitToning>(); split.shadows.value = Hex("6A7E9C"); split.highlights.value = Hex("F6D9B4"); split.balance.value = 8;
             var balance = Add<WhiteBalance>(); balance.temperature.value = 7;
             var focus = Add<DepthOfField>(); focus.mode.value = DepthOfFieldMode.Gaussian; focus.gaussianStart.value = 42; focus.gaussianEnd.value = 75; focus.gaussianMaxRadius.value = 1.1f; focus.highQualitySampling.value = true;
             var vignette = Add<Vignette>(); vignette.intensity.value = 0.24f; vignette.smoothness.value = 0.55f; vignette.color.value = Hex("2A1408");
@@ -377,6 +441,7 @@ namespace Qarya.EditorTools
             FarmContent.AddMissing(config);
             foreach (var item in config.items) item.icon = Picture($"icon_{item.id}");
             foreach (var photo in config.photos) photo.picture = Picture($"photo_{photo.id}");
+            foreach (var a in config.achievements) a.stamp = Picture($"stamp_{a.id}");
             foreach (var d in config.decor) d.icon = Picture($"icon_decor_{d.id}");
             foreach (var crop in config.crops) crop.stages = Enumerable.Range(0, 4).Select(i => Model($"{crop.id}_{i}")).ToArray();
             EditorUtility.SetDirty(config);
@@ -409,6 +474,7 @@ namespace Qarya.EditorTools
             }
             var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/Renderer.asset");
             rendererData.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            ContactShade(rendererData);
             EditorUtility.SetDirty(rendererData);
             var urpFields = new SerializedObject(urp);
             urpFields.FindProperty("m_SoftShadowsSupported").boolValue = true;

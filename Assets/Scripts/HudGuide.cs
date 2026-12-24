@@ -118,15 +118,22 @@ namespace Qarya
 
         // ---------- notices ----------
 
+        public event Action Stamped;
         readonly System.Collections.Generic.Queue<Action> notices = new System.Collections.Generic.Queue<Action>();
         float nextNotice;
 
         /// <summary>A small card that slides in at the side for an achievement or a finished goal. One after the other.</summary>
-        public void Notice(Texture2D icon, string title, string text) => notices.Enqueue(() =>
+        public void Notice(Texture2D icon, string title, string text, bool stamped = false) => notices.Enqueue(() =>
         {
             var card = Box(root, "notice");
             card.PlaceBehind(overlay);
-            Icon(card, icon, "notice-icon");
+            var picture = Icon(card, icon, "notice-icon");
+            if (stamped)
+            {
+                picture.AddToClassList("notice-stamp");
+                picture.AddToClassList("stamp-raised");
+                picture.schedule.Execute(() => { picture.RemoveFromClassList("stamp-raised"); Stamped?.Invoke(); }).StartingIn(520);
+            }
             var side = Box(card, "goal-side");
             Text(side, title, "notice-title");
             Text(side, text, "notice-text");

@@ -95,6 +95,7 @@ namespace Qarya
         [Tooltip("Levels after the workshop itself opens.")] public int levelsLater = 4;
         [Tooltip("Compared with the first speed.")] public float timeFactor = 0.85f;
         public int extraSlots = 1;
+        [Tooltip("Every so many batches give one piece more. 0 = never.")] public int bonusEvery = 0;
     }
 
     /// <summary>More ground for fields.</summary>
@@ -126,6 +127,7 @@ namespace Qarya
     {
         public string id, title, text, counter;
         public int[] targets;
+        public Texture2D stamp;
     }
 
     [Serializable]

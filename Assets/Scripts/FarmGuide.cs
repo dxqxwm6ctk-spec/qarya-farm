@@ -39,6 +39,10 @@ namespace Qarya
         void Guide()
         {
             var goal = Farm.Goal;
+            // Grandfather walks along: he waits at home for the opening, goes to the edge of the field, then to the order board.
+            jiddo.called = hud.Guiding;
+            jiddo.speed = jiddo.called ? 1.3f : 0.75f;
+            if (jiddo.called) jiddo.reach = rig.InIntro ? 0 : goal.focus == "orders" ? jiddo.errand.Length : 3;
             if (goal == null || rig.InIntro || (!hud.Guiding && Time.time > pointUntil)) { hud.Point(null); return; }
             if (InScene || yard.Open) { hud.Point(null); return; }
             if (hud.PanelOpen)

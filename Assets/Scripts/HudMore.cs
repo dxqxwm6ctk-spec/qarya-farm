@@ -18,13 +18,14 @@ namespace Qarya
         void BuildAchievements()
         {
             int total = config.achievements.Sum(a => a.targets.Length), got = config.achievements.Sum(farm.AchievementStep);
-            Text(window, $"{got} من {total}", "hint");
-            var list = Scroll("grid");
+            Text(window, $"دفتر الأختام: {got} من {total}", "hint");
+            var list = Notebook();
             foreach (var a in config.achievements)
             {
                 int step = farm.AchievementStep(a), goal = a.targets[Mathf.Min(step, a.targets.Length - 1)], now = Mathf.Min(farm.CounterOf(a.counter), goal);
                 var tile = Box(list, "badge-tile");
-                Icon(tile, trophyIcon, "badge-cup").style.opacity = step == 0 ? 0.3f : 1;
+                tile.AddToClassList("note");
+                Icon(tile, a.stamp, "stamp").EnableInClassList("stamp-wait", step == 0);
                 var side = Box(tile, "badge-side");
                 Text(side, a.title, "tile-name");
                 Text(side, step == a.targets.Length ? $"{a.text}: كامل" : $"{a.text}: {now}/{goal}", "badge-line");
@@ -88,11 +89,12 @@ namespace Qarya
                 : away.minutes < 1440 ? Counted(away.minutes / 60, "ساعة", "ساعتين", "ساعات", "ساعة") : Counted(away.minutes / 1440, "يوم", "يومين", "أيام", "يوم");
             Text(head, $"غبت {time} يا جدّي، والأرض ما نامت. شوف شو صار:", "talk-text");
             var list = Box(window, "news");
-            if (away.plots > 0) News(list, config.crops[0].id, Counted(away.plots, "حوض", "حوضين", "أحواض", "حوض") + " جاهز للحصاد");
+            if (away.plots > 0) News(list, config.crops[0].id, Counted(away.plots, "حوض", "حوضين", "أحواض", "حوض") + " للحصاد");
             if (away.trees > 0) News(list, "olive", Counted(away.trees, "شجرة", "شجرتين", "شجرات", "شجرة") + " للقطاف");
-            foreach (var made in away.made) News(list, made.id, $"{config.Item(made.id).displayName} ×{made.count} جاهز");
+            foreach (var made in away.made) News(list, made.id, $"{config.Item(made.id).displayName} ×{made.count}");
             if (away.bus) News(list, null, "رجع الباص من عمّان بهدية", busIcon);
-            if (away.newOrders > 0) News(list, null, Counted(away.newOrders, "زبون جديد", "زبونين جداد", "زباين جداد", "زبون"));
+            foreach (var who in away.came.Where(i => !farm.State.orders[i].Waiting).Select(i => System.Array.Find(config.customers, c => c.name == farm.State.orders[i].customer)))
+                if (who != null) News(list, null, $"طلب جديد من {who.name}", Face(who.id));
             var row = Box(window, "buttons");
             TextButton(row, "يلا نشتغل", "action", ClosePanel).name = "away-ok";
         }

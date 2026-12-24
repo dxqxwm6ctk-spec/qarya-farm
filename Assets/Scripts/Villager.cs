@@ -12,6 +12,9 @@ namespace Qarya
         public float stopSeconds = 5;
         [Tooltip("A way from the first stop to a place of work, walked while called.")] public Stop[] errand = { };
         [NonSerialized] public bool called;
+        /// <summary>How many stops of the errand to go. All of them unless told otherwise.</summary>
+        [NonSerialized] public int reach = int.MaxValue;
+        int End => called ? Mathf.Min(reach, errand.Length) : 0;
         int step;
         /// <summary>Standing at the first stop, where the errand begins.</summary>
         bool home = true;
@@ -33,8 +36,8 @@ namespace Qarya
         {
             if (step > 0 || called && home)
             {
-                if (step == (called ? errand.Length : 0)) return null;
-                return called ? errand[step].position : step > 1 ? errand[step - 2].position : route[0].position;
+                if (step == End) return null;
+                return step < End ? errand[step].position : step > 1 ? errand[step - 2].position : route[0].position;
             }
             wait -= dt;
             if (called && wait > 0) { wait = 0; if (direction > 0 && target > 0) { target = Mathf.Max(0, target - 2); direction = -1; } }
@@ -45,7 +48,7 @@ namespace Qarya
         {
             if (step > 0 || called && home)
             {
-                step += called ? 1 : -1;
+                step += step < End ? 1 : -1;
                 current = step > 0 ? errand[step - 1].act : route[0].act;
                 if (step == 0) { target = 1; direction = 1; wait = stopSeconds; }
                 return;

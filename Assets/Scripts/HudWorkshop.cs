@@ -109,7 +109,7 @@ namespace Qarya
             if (shop.Next is not { } tier) { Text(window, "أعلى درجة", "hint"); return; }
             bool can = farm.State.level >= shop.NextLevel;
             int faster = Mathf.RoundToInt(100 - tier.timeFactor * 100);
-            var up = TextButton(window, can ? $"طوّرها بـ {shop.NextPrice} ذهب: أسرع {faster}% وخانة زيادة" : $"التطوير الجاي بمستوى {shop.NextLevel}", "link", () => UpgradeClicked?.Invoke(index));
+            var up = TextButton(window, can ? $"طوّرها بـ {shop.NextPrice} ذهب: أسرع {faster}% وخانة زيادة{(tier.bonusEvery > 0 ? "، وحبة زيادة كل " + tier.bonusEvery + " مرات" : "")}" : $"التطوير الجاي بمستوى {shop.NextLevel}", "link", () => UpgradeClicked?.Invoke(index));
             up.name = "upgrade";
             up.EnableInClassList("offer", can && farm.State.coins >= shop.NextPrice);
             up.SetEnabled(can && farm.State.coins >= shop.NextPrice);
@@ -119,7 +119,7 @@ namespace Qarya
 
         void BuildBook()
         {
-            var list = Scroll("grid");
+            var list = Notebook();
             for (int i = 0; i < farm.Workshops.Length; i++)
             {
                 int index = i;
@@ -131,16 +131,21 @@ namespace Qarya
                     string wait = r.feast != Feast.None ? r.feast == Feast.Ramadan ? "برمضان" : "بالعيد" : r.friend != "" && farm.State.level >= level ? $"سرّ {FarmStory.NameOf(config, r.friend)}، صاحبه أول" : $"{shop.Def.title}، مستوى {level}";
                     var tile = new Button(() => VisitClicked?.Invoke(index)) { name = $"book-{r.output}" };
                     tile.AddToClassList("badge-tile");
-                    tile.EnableInClassList("tile-locked", !open);
+                    tile.AddToClassList("note");
+                    tile.AddToClassList("recipe");
                     list.Add(tile);
-                    Icon(tile, config.Item(r.output).icon, "badge-cup");
+                    // A picture taped into the book; what teta has not taught yet is only a shadow.
+                    var card = Box(tile, list.childCount % 2 == 0 ? "taped" : "taped-back");
+                    card.AddToClassList("photo-card");
+                    Icon(card, config.Item(r.output).icon, "photo-icon").EnableInClassList("unknown", !open);
+                    Box(card, "tape");
                     var side = Box(tile, "badge-side");
                     Text(side, r.count > 1 ? $"{config.Item(r.output).displayName} ×{r.count}" : config.Item(r.output).displayName, "tile-name");
                     Text(side, open ? $"{shop.Def.title}، {Lasting(Mathf.RoundToInt(shop.Seconds(r)))}" : wait, "badge-line");
                     var line = Box(side, "stars");
                     foreach (var input in r.inputs)
                     {
-                        Icon(line, config.Item(input.id).icon, "book-icon");
+                        Icon(line, config.Item(input.id).icon, "book-icon").EnableInClassList("unknown", !open);
                         Text(line, $"×{input.count}", "book-count");
                     }
                 }

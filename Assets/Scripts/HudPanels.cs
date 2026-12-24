@@ -76,6 +76,17 @@ namespace Qarya
             if (scroll != null) { var s = scroll; s.schedule.Execute(() => s.scrollOffset = offset); }
         }
 
+        /// <summary>A scrolling page of a ruled notebook.</summary>
+        VisualElement Notebook()
+        {
+            var page = Scroll("grid");
+            page.AddToClassList("page");
+            page.style.backgroundImage = pageImage;
+            page.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.Repeat);
+            page.style.backgroundSize = new BackgroundSize(Length.Percent(100), new Length(384));
+            return page;
+        }
+
         VisualElement Scroll(string cls)
         {
             scroll = new ScrollView(ScrollViewMode.Vertical) { touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped, mouseWheelScrollSize = 60 };

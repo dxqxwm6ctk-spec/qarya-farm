@@ -20,6 +20,7 @@ namespace Qarya
             var hand = Element("goal").panel.visualTree.Q(className: "hand");
             bool Hand() => hand.resolvedStyle.display == DisplayStyle.Flex;
             Check("the hand points at a plot", Hand() && game.hud.Guiding);
+            var fieldside = game.jiddo.errand[2].position;
             yield return Shot("start_1");
 
             yield return Swipe(new[] { 0, 1, 2, 5, 4, 3 });
@@ -28,11 +29,17 @@ namespace Qarya
             yield return Shot("start_2_planted");
             yield return Tap(PlotPos(1));
             Check("tapping a growing plot changes nothing", Count(PlotStatus.Growing) == 6);
+            bool There() => Vector3.Distance(game.jiddo.transform.position, fieldside) < 0.05f && !game.jiddo.Walking;
+            for (float t = 0; t < 12 && !There(); t += Time.deltaTime) yield return null;
+            Check("grandfather comes along to the field", There());
+            yield return Shot("start_2_jiddo_at_the_field");
             Wait(21);
             yield return new WaitForSeconds(0.6f);
             Check("all ripe", Count(PlotStatus.Ripe) == 6 && Hand());
             for (int p = 0; p < 6; p++) yield return Tap(PlotPos(p));
             Check("harvested 6, now the first order", game.Farm.StockOf("wheat") == 6 && game.Farm.Goal.id == "deliver");
+            for (float t = 0; t < 8 && !game.jiddo.AtWork; t += Time.deltaTime) yield return null;
+            Check("and on to the order board", game.jiddo.AtWork);
             yield return Shot("start_3_order_goal");
             yield return Click("orders");
             yield return new WaitForSeconds(0.5f);
@@ -44,6 +51,8 @@ namespace Qarya
             yield return Click("close");
             yield return new WaitForSeconds(0.9f);
             yield return Shot("start_5_after_delivery");
+            for (float t = 0; t < 8 && game.jiddo.AtWork; t += Time.deltaTime) yield return null;
+            Check("later he goes back to his own day", !game.jiddo.called && !game.jiddo.AtWork);
 
             Grant(2, 200);
             yield return new WaitForSeconds(0.2f);
@@ -150,6 +159,27 @@ namespace Qarya
             game.rig.LookAt(game.rig.focus);
             yield return new WaitForSeconds(1);
             yield return Shot("shop_all_owned");
+            // With everything built: how much of each place is in view when the camera goes there?
+            var back = game.cam.transform.position - game.rig.focus;
+            static bool Walks(Spot s) => s.kind is Spot.Kind.Person or Spot.Kind.Customer or Spot.Kind.Donkey or Spot.Kind.Animal or Spot.Kind.Pet;
+            foreach (var spot in FindObjectsByType<Spot>().Where(s => s.gameObject.activeInHierarchy && !Walks(s)))
+            {
+                if (!spot.TryGetComponent(out BoxCollider box)) continue;
+                int seen = 0, all = 0;
+                for (int x = -2; x <= 2; x++)
+                    for (int y = 0; y <= 2; y++)
+                    {
+                        var to = box.transform.TransformPoint(box.center + new Vector3(x * 0.2f * box.size.x, (y * 0.4f - 0.4f) * box.size.y, 0));
+                        var eye = spot.transform.position + back;
+                        var first = Physics.RaycastAll(eye, to - eye, 200).OrderBy(h => h.distance).Select(h => h.collider.GetComponentInParent<Spot>())
+                            .FirstOrDefault(s => s && !Walks(s));
+                        all++;
+                        if (first == spot) seen++;
+                    }
+                string free = $"{spot.name} ({spot.kind}) at {spot.transform.position.x:0.0}, {spot.transform.position.z:0.0}: {100 * seen / all}% in view";
+                if (spot.kind is Spot.Kind.Workshop or Spot.Kind.Stall or Spot.Kind.OrderBoard or Spot.Kind.Well or Spot.Kind.Bus) Check(free, seen >= all * 0.6f);
+                else Debug.Log($"AUTOTEST info: {free}");
+            }
         }
 
         /// <summary>What must move while a workshop works. late is after most of the time has passed.</summary>
@@ -323,12 +353,15 @@ namespace Qarya
                 Shop(id).Start(Shop(id).Def.recipes[0]);
             }
             yield return Click("seed-tomato");
+            game.Farm.Skip(1);
             coins = State.coins;
             Shift(-3600);
             yield return Reopen();
             yield return new WaitForSeconds(0.5f);
             Check("coming back shows what happened", game.hud.PanelOpen && game.Farm.Away.plots == 3 && game.Farm.Away.made.Count == 2);
             Check("nothing was lost", State.coins == coins && Shop("oven").Data.owned && State.level == 6);
+            var news = Element("away-ok").panel.visualTree.Query<Label>(className: "news-text").ToList();
+            Check("and it names who came by", game.Farm.Away.came.Count == 1 && news.Any(l => l.text.Contains(State.orders[1].customer)));
             yield return Shot("menu_5_away");
             yield return Click("away-ok");
 
@@ -726,6 +759,7 @@ namespace Qarya
             foreach (var p in s.plots) p.plantedAtMs += by;
             foreach (var t in s.trees) t.startedAtMs += by;
             foreach (var w in s.workshops) w.startedAtMs += by;
+            foreach (var o in s.orders.Where(o => o.Waiting)) o.readyAtMs += by;
             SaveFile.Write(s);
         }
 

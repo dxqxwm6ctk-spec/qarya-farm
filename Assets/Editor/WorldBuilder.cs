@@ -46,7 +46,7 @@ namespace Qarya.EditorTools
         public static readonly Vector3 Vine = new Vector3(-5.2f, 0, 6.8f);
         /// <summary>Along the main path, from the stop to out of sight.</summary>
         public static readonly Vector2[] BusRoad = { V(11.7f, -9.2f), V(16, -12), V(34, -18), V(62, -27) };
-        public static readonly Vector2 Loom = V(18.2f, -0.8f), Market = V(14.3f, 6.9f), Cannon = V(6.9f, 11.4f), Pond = V(29.5f, -8.6f), Goats = V(-20.6f, 14.8f), Dog = V(-6.75f, -2.5f);
+        public static readonly Vector2 Loom = V(16.4f, 1.0f), Market = V(14.3f, 6.9f), Cannon = V(6.9f, 11.4f), Pond = V(29.5f, -8.6f), Goats = V(-20.6f, 14.8f), Dog = V(-6.75f, -2.5f);
         /// <summary>Bushes of wild thyme on the hill.</summary>
         public static readonly Vector2[] Thyme = { V(-16.9f, 12.4f), V(-19.4f, 10.9f) };
 

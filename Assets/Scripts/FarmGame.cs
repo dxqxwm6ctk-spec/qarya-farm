@@ -21,6 +21,7 @@ namespace Qarya
         public Camera cam;
         public CameraRig rig;
         public Juice juice;
+        [Tooltip("Comes along in the first minutes.")] public Villager jiddo;
 
         /// <summary>Added to the clock. Only the automated playtest changes it.</summary>
         [NonSerialized] public long clockOffsetMs;
@@ -39,7 +40,8 @@ namespace Qarya
             Farm = new FarmLogic(config, SaveFile.Load(), () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + clockOffsetMs);
             Farm.LeveledUp += OnLevelUp;
             Farm.GoalFinished += OnGoal;
-            Farm.Achieved += (a, step) => hud.Notice(hud.trophyIcon, a.title, $"{a.text}: {a.targets[step - 1]}");
+            Farm.Achieved += (a, step) => hud.Notice(a.stamp, a.title, $"{a.text}: {a.targets[step - 1]}", true);
+            hud.Stamped += juice.Stamp;
             hud.Bind(config, Farm);
             StartVillage();
             StartLife();
@@ -249,7 +251,7 @@ namespace Qarya
             {
                 case Spot.Kind.Stall: hud.OpenStorage(); break;
                 case Spot.Kind.OrderBoard: hud.OpenOrders(); break;
-                case Spot.Kind.Customer: hud.OpenOrders(new LineDef(spot.who, FarmStory.Saying(spot.who, juice.day.NightAmount, juice.day.time < 0.2f))); break;
+                case Spot.Kind.Customer: hud.OpenOrders(new LineDef(spot.who, FarmStory.Saying(spot.who, juice.day.NightAmount, juice.day.time < 0.2f, Farm))); break;
                 case Spot.Kind.Place: TapPlace(spot); break;
                 case Spot.Kind.Home: TapHome(spot); break;
                 case Spot.Kind.House: hud.OpenHouse(); break;
@@ -406,6 +408,7 @@ namespace Qarya
         {
             juice.Goal();
             hud.Notice(hud.Face("jiddo"), "عفارم عليك!", $"هدية جدّك: {goal.coins} ذهب");
+            if (goal.guide) jiddo.Cheer();
         }
 
         void Restart()

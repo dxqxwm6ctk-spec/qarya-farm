@@ -154,3 +154,5 @@ wet = buf.copy()
 for d, g in ((.09, .2), (.19, .12)): wet += np.roll(smooth(buf, 5), int(d * SR)) * g
 save("dabke", wet, .7)
 x = np.zeros(int(1.2 * SR)); put(x, reed(B["D"] * 2, .2) * .3, 0); put(x, pluck(N["a"] * 4, .6, .7), .0); put(x, pluck(N["d"] * 4, .8, .7), .14); save("feast", x, .5)
+# A wooden stamp on paper
+a = t(.22); save("stamp", np.sin(2 * np.pi * (70 + 90 * np.exp(-a * 60)) * a) * np.exp(-a * 26) + .55 * band(noise(.22), 300, 2400) * np.exp(-a * 70), .6)

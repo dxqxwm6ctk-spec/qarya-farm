@@ -8,7 +8,7 @@ namespace Qarya
     public partial class Hud : MonoBehaviour
     {
         public StyleSheet style;
-        public Texture2D coinIcon, starIcon, ordersIcon, storageIcon, settingsIcon, trophyIcon, handIcon, canIcon, bookIcon, woodPanel, goldPanel, paperPanel, logo;
+        public Texture2D coinIcon, starIcon, ordersIcon, storageIcon, settingsIcon, trophyIcon, handIcon, canIcon, bookIcon, woodPanel, goldPanel, paperPanel, pageImage, logo;
         [Tooltip("Portraits, named face_ and the id.")] public Texture2D[] faces;
 
         FarmConfig config;
@@ -248,9 +248,15 @@ namespace Qarya
             e.schedule.Execute(() => e.RemoveFromClassList("pop")).StartingIn(110);
         }
 
+        readonly System.Collections.Generic.List<(Vector2 at, float born, string text)> said = new System.Collections.Generic.List<(Vector2, float, string)>();
+
         public void FloatText(Vector2 screen, string message)
         {
             var at = ToPanel(screen);
+            said.RemoveAll(s => Time.time - s.born > 0.9f);
+            if (said.Exists(s => s.text == message && (s.at - at).magnitude < 60)) return;
+            while (said.Exists(s => Mathf.Abs(s.at.x - at.x) < 170 && Mathf.Abs(s.at.y - at.y) < 40)) at.y += 42;
+            said.Add((at, Time.time, message));
             var label = Text(floats, message, "float");
             label.style.left = at.x - 150;
             const float life = 1.1f;

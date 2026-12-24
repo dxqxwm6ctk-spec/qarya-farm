@@ -354,10 +354,10 @@ MonoBehaviour:
     xp: 1
     seasons: 02000000
     stages:
-    - {fileID: 3471222179831120986, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
-    - {fileID: 7714235104295643074, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
-    - {fileID: 2031797694600503815, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
-    - {fileID: 8940480096038213057, guid: e31c251781895b74ea91a61060154b27, type: 3}
+    - {fileID: 2481527231943807522, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
+    - {fileID: 1720259034937284923, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
+    - {fileID: 8910315625522230710, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
+    - {fileID: 1222885627322300349, guid: e31c251781895b74ea91a61060154b27, type: 3}
   - id: tomato
     displayName: "\u0628\u0646\u062F\u0648\u0631\u0629"
     level: 2
@@ -366,10 +366,10 @@ MonoBehaviour:
     xp: 1
     seasons: 01000000
     stages:
-    - {fileID: 4805743610191773230, guid: f46fa5bffd2c7c94ba65206ff7897c77, type: 3}
-    - {fileID: 1468213663355838681, guid: 9adf45a1e0d02ba4bbcba0266eed0cd1, type: 3}
-    - {fileID: 8234364735934075027, guid: cf20ca9792a22604cbe758b3938a4eab, type: 3}
-    - {fileID: 3784105925565639860, guid: 15fc3cd83af61804698a8f62e04af059, type: 3}
+    - {fileID: 1317139004150096863, guid: f46fa5bffd2c7c94ba65206ff7897c77, type: 3}
+    - {fileID: 631157775662644184, guid: 9adf45a1e0d02ba4bbcba0266eed0cd1, type: 3}
+    - {fileID: 5207443532991695575, guid: cf20ca9792a22604cbe758b3938a4eab, type: 3}
+    - {fileID: 6528572006875630553, guid: 15fc3cd83af61804698a8f62e04af059, type: 3}
   - id: mint
     displayName: "\u0646\u0639\u0646\u0639"
     level: 8
@@ -378,10 +378,10 @@ MonoBehaviour:
     xp: 2
     seasons: 00000000
     stages:
-    - {fileID: 7040076520325174240, guid: 3e778732a93fc4c45aeda16e584b56a0, type: 3}
-    - {fileID: 7256396067526445818, guid: 53f92bf1643d049419d326354e7318b5, type: 3}
-    - {fileID: 277952552550477626, guid: d304147a39eb97e44b736bfc0584618f, type: 3}
-    - {fileID: 2893013697071979512, guid: 033ad609d9a2c824b8c18621a3002b3e, type: 3}
+    - {fileID: 9014969332309693154, guid: 3e778732a93fc4c45aeda16e584b56a0, type: 3}
+    - {fileID: 4317469541143427906, guid: 53f92bf1643d049419d326354e7318b5, type: 3}
+    - {fileID: 3763488890231771641, guid: d304147a39eb97e44b736bfc0584618f, type: 3}
+    - {fileID: 2632883339988007679, guid: 033ad609d9a2c824b8c18621a3002b3e, type: 3}
   - id: onion
     displayName: "\u0628\u0635\u0644"
     level: 12
@@ -390,10 +390,10 @@ MonoBehaviour:
     xp: 3
     seasons: 03000000
     stages:
-    - {fileID: 9044799911428399152, guid: 4d7b301a96ffc9142b64486584db8ee3, type: 3}
-    - {fileID: 8488733096251527547, guid: 203263884b2ef5943881953a3c37a6a3, type: 3}
-    - {fileID: 7363562843023276571, guid: e07ab57a5461c76459541e3dc17fe1d6, type: 3}
-    - {fileID: 243379148847921808, guid: 60f6b4fc36390374b9aec1996646817a, type: 3}
+    - {fileID: 5498723496451059966, guid: 4d7b301a96ffc9142b64486584db8ee3, type: 3}
+    - {fileID: 364947635016276738, guid: 203263884b2ef5943881953a3c37a6a3, type: 3}
+    - {fileID: 3536158813291461324, guid: e07ab57a5461c76459541e3dc17fe1d6, type: 3}
+    - {fileID: 186350409935160273, guid: 60f6b4fc36390374b9aec1996646817a, type: 3}
   - id: cucumber
     displayName: "\u062E\u064A\u0627\u0631"
     level: 12
@@ -402,10 +402,10 @@ MonoBehaviour:
     xp: 3
     seasons: 00000000
     stages:
-    - {fileID: 5791228433168422477, guid: 1788eccd49a52bb40877c586ddd50462, type: 3}
-    - {fileID: 8789700916213312442, guid: 6616444d1d5b03b4ea7dbe1a5b32e9a4, type: 3}
-    - {fileID: 6140641341925374780, guid: d03f40da624e99042bbaf769ca5b951b, type: 3}
-    - {fileID: 1746204717320051237, guid: 51e58cc1157b3f94e94b17d475ff9663, type: 3}
+    - {fileID: 2992074203548321224, guid: 1788eccd49a52bb40877c586ddd50462, type: 3}
+    - {fileID: 6504335981849035693, guid: 6616444d1d5b03b4ea7dbe1a5b32e9a4, type: 3}
+    - {fileID: 2794891585720093697, guid: d03f40da624e99042bbaf769ca5b951b, type: 3}
+    - {fileID: 3201177600727137167, guid: 51e58cc1157b3f94e94b17d475ff9663, type: 3}
   - id: lentil
     displayName: "\u0639\u062F\u0633"
     level: 16
@@ -414,10 +414,10 @@ MonoBehaviour:
     xp: 5
     seasons: 0200000003000000
     stages:
-    - {fileID: 2607233042888783932, guid: 0da139393dd466345906e72ed9de71ea, type: 3}
-    - {fileID: 206356436777708777, guid: 160d80d993a1048428594f112948bc1e, type: 3}
-    - {fileID: 1607801064614200648, guid: 45508298873c1a747ac0aa7ebd8e4160, type: 3}
-    - {fileID: 8063062264260514015, guid: b974fdcd409a8b042a280c218e8f1718, type: 3}
+    - {fileID: 6014998704067759415, guid: 0da139393dd466345906e72ed9de71ea, type: 3}
+    - {fileID: 8014880868814661347, guid: 160d80d993a1048428594f112948bc1e, type: 3}
+    - {fileID: 664442224109696372, guid: 45508298873c1a747ac0aa7ebd8e4160, type: 3}
+    - {fileID: 1139142947758868135, guid: b974fdcd409a8b042a280c218e8f1718, type: 3}
   - id: watermelon
     displayName: "\u0628\u0637\u064A\u062E"
     level: 27
@@ -426,10 +426,10 @@ MonoBehaviour:
     xp: 12
     seasons: 01000000
     stages:
-    - {fileID: 7308990424060904806, guid: 2713311bdaacf8e4d8f26479dbea16cc, type: 3}
-    - {fileID: 2262188640582182744, guid: d402054e7726f9445823744ee63074fc, type: 3}
-    - {fileID: 4472199507754557015, guid: b1f13a18aff47de4f96c3fb464b885f2, type: 3}
-    - {fileID: 5917842670257256880, guid: 1a0022bf909d4d5449ffb824f35f545d, type: 3}
+    - {fileID: 8299677729057386575, guid: 2713311bdaacf8e4d8f26479dbea16cc, type: 3}
+    - {fileID: 3555158574132008697, guid: d402054e7726f9445823744ee63074fc, type: 3}
+    - {fileID: 9111750015884303060, guid: b1f13a18aff47de4f96c3fb464b885f2, type: 3}
+    - {fileID: 8133863916770739060, guid: 1a0022bf909d4d5449ffb824f35f545d, type: 3}
   trees:
   - itemId: olive
     displayName: "\u0634\u062C\u0631 \u0627\u0644\u0632\u064A\u062A\u0648\u0646"
@@ -910,10 +910,12 @@ MonoBehaviour:
     levelsLater: 6
     timeFactor: 0.85
     extraSlots: 1
+    bonusEvery: 0
   - priceFactor: 6
     levelsLater: 12
     timeFactor: 0.7
     extraSlots: 1
+    bonusEvery: 4
   lands:
   - id: land1
     title: "\u0623\u0631\u0636 \u062C\u062F\u064A\u062F\u0629"
@@ -1592,191 +1594,229 @@ MonoBehaviour:
     text: "\u0627\u062D\u0635\u062F \u0645\u0646 \u0627\u0644\u0623\u0631\u0636"
     counter: harvest
     targets: 14000000c8000000e8030000
+    stamp: {fileID: 2800000, guid: aebb103de226e5b48bca0d1ea2c37603, type: 3}
   - id: plant
     title: "\u0627\u0644\u0623\u0631\u0636 \u0628\u062A\u0639\u0631\u0641\u0647"
     text: "\u0627\u0632\u0631\u0639 \u0623\u062D\u0648\u0627\u0636"
     counter: plant
     targets: 14000000c8000000e8030000
+    stamp: {fileID: 2800000, guid: 878a6b812bd94cb4ba8d4be05296a2dc, type: 3}
   - id: wheat
     title: "\u0645\u0644\u0643 \u0627\u0644\u0633\u0646\u0627\u0628\u0644"
     text: "\u0627\u062D\u0635\u062F \u0642\u0645\u062D"
     counter: get:wheat
     targets: 0f0000009600000020030000
+    stamp: {fileID: 2800000, guid: 5b42b390184e49e4a828c010bb1ec0df, type: 3}
   - id: tomato
     title: "\u062E\u062F\u0648\u062F \u0627\u0644\u0628\u0646\u062F\u0648\u0631\u0629"
     text: "\u0627\u062D\u0635\u062F \u0628\u0646\u062F\u0648\u0631\u0629"
     counter: get:tomato
     targets: 0a00000064000000f4010000
+    stamp: {fileID: 2800000, guid: b488b9f44a4461c458a96f2f8a0ee390, type: 3}
   - id: olive
     title: "\u0627\u0628\u0646 \u0627\u0644\u0632\u064A\u062A\u0648\u0646\u0629"
     text: "\u0627\u0642\u0637\u0641 \u0632\u064A\u062A\u0648\u0646"
     counter: get:olive
     targets: 0c0000007800000058020000
+    stamp: {fileID: 2800000, guid: 3b89ab1e9780c8a4889e02a144867539, type: 3}
   - id: oil
     title: "\u0632\u064A\u062A\u0647 \u0628\u0632\u064A\u062A\u0648\u0646\u0647"
     text: "\u0627\u0639\u0635\u0631 \u0632\u064A\u062A"
     counter: get:oil
     targets: 0300000028000000c8000000
+    stamp: {fileID: 2800000, guid: 64fb4c07a2334204896fb1fe37e726ad, type: 3}
   - id: egg
     title: "\u0635\u0627\u062D\u0628 \u0627\u0644\u062F\u064A\u0643"
     text: "\u0644\u0645\u0651 \u0628\u064A\u0636"
     counter: get:egg
     targets: 0c0000007800000058020000
+    stamp: {fileID: 2800000, guid: e58c99d10a7a87042ba906368fe8561c, type: 3}
   - id: bread
     title: "\u0631\u064A\u062D\u0629 \u0627\u0644\u0637\u0627\u0628\u0648\u0646"
     text: "\u0627\u062E\u0628\u0632 \u062E\u0628\u0632"
     counter: get:bread
     targets: 050000003c0000002c010000
+    stamp: {fileID: 2800000, guid: 37e786d6ca9e239409bd563dde37a412, type: 3}
   - id: mint
     title: "\u0631\u064A\u062D\u0629 \u0627\u0644\u0646\u0639\u0646\u0639"
     text: "\u0627\u062D\u0635\u062F \u0646\u0639\u0646\u0639"
     counter: get:mint
     targets: 0a00000064000000f4010000
+    stamp: {fileID: 2800000, guid: cddd98db648329b4e888bccce12a9ebc, type: 3}
   - id: milk
     title: "\u0635\u0627\u062D\u0628 \u0627\u0644\u063A\u0646\u0645"
     text: "\u0627\u062D\u0644\u0628 \u062D\u0644\u064A\u0628"
     counter: get:milk
     targets: 0a00000064000000f4010000
+    stamp: {fileID: 2800000, guid: 89afe040ef0cfc14f869ed352573930f, type: 3}
   - id: cheese
     title: "\u0645\u0644\u0643 \u0627\u0644\u062C\u0628\u0646\u0629"
     text: "\u0627\u0639\u0645\u0644 \u062C\u0628\u0646\u0629"
     counter: get:cheese
     targets: 030000001e00000096000000
+    stamp: {fileID: 2800000, guid: 8ee02f7a99ba7cf4e94f9a1ed4355261, type: 3}
   - id: jameed
     title: "\u0643\u0631\u0643 \u0628\u062A\u0634\u0647\u062F"
     text: "\u0646\u0634\u0651\u0641 \u062C\u0645\u064A\u062F"
     counter: get:jameed
     targets: 030000001e00000096000000
+    stamp: {fileID: 2800000, guid: 4c6800c83e84a66478268ca04a19ae8b, type: 3}
   - id: water
     title: "\u0633\u0642\u0627\u064A\u0629 \u0627\u0644\u062E\u064A\u0631"
     text: "\u0627\u0633\u0642\u064A \u0623\u062D\u0648\u0627\u0636"
     counter: water
     targets: 0a0000009600000020030000
+    stamp: {fileID: 2800000, guid: 0ba8967a1577df945894d4ed0a91e9b7, type: 3}
   - id: land
     title: "\u0623\u0631\u0636 \u0627\u0644\u062C\u062F\u0648\u062F"
     text: "\u0648\u0633\u0651\u0639 \u0623\u0631\u0636\u0643"
     counter: land
     targets: 010000000200000003000000
+    stamp: {fileID: 2800000, guid: 1a2cbc0c7c05ef24f842fee5fadfc9f8, type: 3}
   - id: upgrade
     title: "\u0625\u064A\u062F \u0645\u0639\u0644\u0651\u0645"
     text: "\u0637\u0648\u0651\u0631 \u0627\u0644\u0648\u0631\u0634"
     counter: upgrade
     targets: 01000000050000000a000000
+    stamp: {fileID: 2800000, guid: 5c7cd4aec36c6374cbe9ea48dad0ca0b, type: 3}
   - id: deliver
     title: "\u0645\u0627 \u0628\u064A\u0631\u062F \u062D\u062F\u0627"
     text: "\u0633\u0644\u0651\u0645 \u0637\u0644\u0628\u0627\u062A"
     counter: deliver
     targets: 0500000032000000fa000000
+    stamp: {fileID: 2800000, guid: 22efe5bb1c0c24e418247cc77dc05c48, type: 3}
   - id: earn
     title: "\u062C\u064A\u0628\u062A\u0647 \u0645\u0644\u064A\u0627\u0646\u0629"
     text: "\u0627\u0643\u0633\u0628 \u0630\u0647\u0628"
     counter: earn
     targets: c8000000b80b0000a8610000
+    stamp: {fileID: 2800000, guid: 82c55dbe294512f44bab473d894d1df7, type: 3}
   - id: sell
     title: "\u0623\u0628\u0648 \u0627\u0644\u0628\u0633\u0637\u0629"
     text: "\u0628\u064A\u0639 \u063A\u0631\u0627\u0636 \u0639\u0627\u0644\u0628\u0633\u0637\u0629"
     counter: sell
     targets: 0a0000006400000058020000
+    stamp: {fileID: 2800000, guid: 467b1e03568a3244283d719778b30c76, type: 3}
   - id: level
     title: "\u0643\u0628\u064A\u0631 \u0627\u0644\u0628\u0644\u062F"
     text: "\u0627\u0648\u0635\u0644 \u0645\u0633\u062A\u0648\u0649"
     counter: level
     targets: 030000000a00000019000000
+    stamp: {fileID: 2800000, guid: b281848cea905e145b90fdd6fe983c3f, type: 3}
   - id: gold
     title: "\u0635\u064A\u062F \u062B\u0645\u064A\u0646"
     text: "\u0633\u0644\u0651\u0645 \u0637\u0644\u0628\u0627\u062A \u0630\u0647\u0628\u064A\u0629"
     counter: gold
     targets: 010000000a00000032000000
+    stamp: {fileID: 2800000, guid: e69603b2e770fe84fb3fc07493c2e52c, type: 3}
   - id: heart
     title: "\u0643\u0644\u0647\u0645 \u062D\u0628\u0627\u064A\u0628\u0647"
     text: "\u0627\u0643\u0633\u0628 \u0642\u0644\u0648\u0628 \u0623\u0647\u0644 \u0627\u0644\u0642\u0631\u064A\u0629"
     counter: heart
     targets: 030000000c0000001e000000
+    stamp: {fileID: 2800000, guid: 187cc527172a66a4f8e1f86e4df9480c, type: 3}
   - id: repair
     title: "\u0645\u0639\u0645\u0651\u0631 \u0627\u0644\u0628\u0644\u062F"
     text: "\u0631\u0645\u0651\u0645 \u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u0642\u0631\u064A\u0629"
     counter: repair
     targets: 030000000900000012000000
+    stamp: {fileID: 2800000, guid: 0d16f16784e8d2e468ec552845240d01, type: 3}
   - id: decor
     title: "\u0630\u0648\u0642\u0647 \u0631\u0641\u064A\u0639"
     text: "\u0627\u0634\u062A\u0631\u064A \u0632\u064A\u0646\u0629"
     counter: decor
     targets: 030000000f00000028000000
+    stamp: {fileID: 2800000, guid: 22416f9fa59cde841b5b6d332a5f1bdf, type: 3}
   - id: photo
     title: "\u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u0639\u064A\u0644\u0629"
     text: "\u0644\u0627\u0642\u064A \u0635\u0648\u0631 \u0642\u062F\u064A\u0645\u0629"
     counter: photo
     targets: 020000000500000008000000
+    stamp: {fileID: 2800000, guid: 083b322c3e9c2db43bb01ea06c896ef9, type: 3}
   - id: house
     title: "\u0628\u064A\u062A \u0643\u0631\u0645"
     text: "\u0643\u0628\u0651\u0631 \u0628\u064A\u062A \u062C\u062F\u0651\u0643"
     counter: house
     targets: 010000000200000003000000
+    stamp: {fileID: 2800000, guid: ca03cc4646134c545ab213df7dde044c, type: 3}
   - id: golden
     title: "\u063A\u0644\u0651\u0629 \u0630\u0647\u0628"
     text: "\u0627\u062D\u0635\u062F \u0645\u062D\u0635\u0648\u0644 \u0630\u0647\u0628\u064A"
     counter: golden
     targets: 010000001900000096000000
+    stamp: {fileID: 2800000, guid: e1d6f7e995d89894183ff08886a44155, type: 3}
   - id: pet
     title: "\u062D\u0646\u0648\u0646"
     text: "\u0631\u0628\u0651\u062A \u0639\u0644\u0649 \u0627\u0644\u062D\u064A\u0648\u0627\u0646\u0627\u062A"
     counter: pet
     targets: 050000003c0000002c010000
+    stamp: {fileID: 2800000, guid: 3097ef01511a7f44086a1de0c7b44758, type: 3}
   - id: honey
     title: "\u0635\u0627\u062D\u0628 \u0627\u0644\u0646\u062D\u0644"
     text: "\u0627\u0642\u0637\u0641 \u0639\u0633\u0644"
     counter: get:honey
     targets: 0500000032000000fa000000
+    stamp: {fileID: 2800000, guid: c056ae704fdbc2b4e8f24cd005b7955b, type: 3}
   - id: cook
     title: "\u0646\u0641\u064E\u0633 \u0627\u0644\u062A\u064A\u062A\u0627"
     text: "\u0627\u0637\u0628\u062E \u0637\u0628\u062E\u0627\u062A"
     counter: batch:kitchen
     targets: 0500000032000000fa000000
+    stamp: {fileID: 2800000, guid: 99b04507e9377524e8b1bc7de3c2eb31, type: 3}
   - id: pantry
     title: "\u0628\u064A\u062A \u0627\u0644\u0645\u0648\u0646\u0629"
     text: "\u0643\u0628\u0651\u0633 \u0645\u0648\u0646\u0629"
     counter: batch:pantry
     targets: 030000001900000078000000
+    stamp: {fileID: 2800000, guid: 9303645aa34ffad48ae4b67b5d226963, type: 3}
   - id: bus
     title: "\u062A\u0627\u062C\u0631 \u0639\u0645\u0651\u0627\u0646"
     text: "\u0639\u0628\u0651\u064A \u0628\u0627\u0635\u0627\u062A"
     counter: bus
     targets: 010000000a00000032000000
+    stamp: {fileID: 2800000, guid: ef856ccfff095af428c108e889c7bb0f, type: 3}
   - id: rain
     title: "\u0627\u0628\u0646 \u0627\u0644\u0645\u0637\u0631"
     text: "\u0627\u0644\u0645\u0637\u0631 \u0633\u0642\u0649 \u0623\u062D\u0648\u0627\u0636"
     counter: rain
     targets: 050000003c0000002c010000
+    stamp: {fileID: 2800000, guid: 5406288c702600645be20abf0bf58483, type: 3}
   - id: market
     title: "\u0634\u0647\u0628\u0646\u062F\u0631 \u0627\u0644\u0633\u0648\u0642"
     text: "\u0628\u064A\u0639 \u0628\u0633\u0648\u0642 \u0627\u0644\u062C\u0645\u0639\u0629"
     counter: market
     targets: 050000002800000096000000
+    stamp: {fileID: 2800000, guid: e37a6cbeff062d940bac8d2577b74a14, type: 3}
   - id: game
     title: "\u0625\u064A\u062F\u0647 \u062E\u0641\u064A\u0641\u0629"
     text: "\u0627\u0644\u0639\u0628 \u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u062F\u0627\u0631"
     counter: game
     targets: 010000000a00000028000000
+    stamp: {fileID: 2800000, guid: de1b7e1aaa602aa418e3c5376459653e, type: 3}
   - id: feast
     title: "\u0643\u0644 \u0639\u0627\u0645 \u0648\u0625\u0646\u062A \u0628\u062E\u064A\u0631"
     text: "\u0647\u062F\u0627\u064A\u0627 \u0631\u0645\u0636\u0627\u0646 \u0648\u0627\u0644\u0639\u064A\u062F"
     counter: feast
     targets: 010000000a0000001e000000
+    stamp: {fileID: 2800000, guid: 396ffb128670c5b438d6ffe4519d7de2, type: 3}
   - id: rug
     title: "\u0646\u0633\u0651\u0627\u062C \u0627\u0644\u0628\u0644\u062F"
     text: "\u0627\u0646\u0633\u062C \u0628\u0633\u0637"
     counter: get:rug
     targets: 010000000a00000032000000
+    stamp: {fileID: 2800000, guid: aadb3151581ab674188cf3a13fd53ab5, type: 3}
   - id: fish
     title: "\u0635\u064A\u0651\u0627\u062F \u0627\u0644\u0648\u0627\u062F\u064A"
     text: "\u0635\u064A\u062F \u0633\u0645\u0643"
     counter: get:fish
     targets: 0400000028000000c8000000
+    stamp: {fileID: 2800000, guid: e1869e489ef6b8e4a9c0bd7588fb6abe, type: 3}
   - id: skip
     title: "\u0646\u064A\u0642\u0629"
     text: "\u0628\u062F\u0651\u0644 \u0637\u0644\u0628\u0627\u062A"
     counter: skip
     targets: 030000001900000064000000
+    stamp: {fileID: 2800000, guid: 3eaeff54bb4d4df439baebeeffd8f02f, type: 3}
   places:
   - id: spring
     title: "\u0627\u0644\u0639\u064A\u0646"

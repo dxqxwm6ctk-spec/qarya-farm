@@ -7,10 +7,12 @@ namespace Qarya
     /// <summary>What happened while the game was closed.</summary>
     public class AwayReport
     {
-        public int minutes, plots, trees, newOrders;
+        public int minutes, plots, trees;
+        /// <summary>The order places where somebody new stands now.</summary>
+        public List<int> came = new List<int>();
         public bool bus;
         public List<Stack> made = new List<Stack>();
-        public bool Any => bus || plots + trees + newOrders + made.Count > 0;
+        public bool Any => bus || plots + trees + came.Count + made.Count > 0;
     }
 
     /// <summary>Levels, goals, achievements and the look back after a break.</summary>
@@ -114,7 +116,7 @@ namespace Qarya
                 foreach (var g in w.Data.done.Skip(before).GroupBy(o => o)) Away.made.Add(new Stack(g.Key, g.Count() * w.Recipe(g.Key).count));
             }
             Away.bus = Bus.phase == BusPhase.Selling && BusSecondsLeft == 0;
-            Away.newOrders = State.orders.Count(o => o.Waiting && OrderSecondsLeft(o) == 0);
+            for (int i = 0; i < State.orders.Count; i++) if (State.orders[i].Waiting && OrderSecondsLeft(State.orders[i]) == 0) Away.came.Add(i);
         }
     }
 }

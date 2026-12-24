@@ -139,7 +139,7 @@ namespace Qarya
         void TapPerson(Spot spot)
         {
             spot.GetComponent<Person>().Cheer();
-            hud.Talk(new[] { new LineDef(spot.who, FarmStory.Saying(spot.who, juice.day.NightAmount, juice.day.time < 0.2f)) });
+            hud.Talk(new[] { new LineDef(spot.who, FarmStory.Saying(spot.who, juice.day.NightAmount, juice.day.time < 0.2f, Farm)) });
         }
 
         // ---------- repairs ----------

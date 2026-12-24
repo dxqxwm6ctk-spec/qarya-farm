@@ -146,6 +146,22 @@ namespace Qarya.Tests
         }
 
         [Test]
+        public void SmallTalk_FollowsSeasonWeatherAndFeast()
+        {
+            var farm = Rich(5);
+            string All() => string.Concat(Enumerable.Range(0, 300).Select(_ => FarmStory.Saying("teta", 0, false, farm)));
+            FarmLogic.Fixed = Weather.Sun;
+            StringAssert.Contains("الدحنون", All());
+            farm.Begin(Season.Winter);
+            StringAssert.Contains("العدس", All());
+            StringAssert.DoesNotContain("الدحنون", All());
+            FarmLogic.Fixed = Weather.Rain;
+            StringAssert.Contains("شمسية", All());
+            FarmLogic.FixedFeast = Feast.Eid;
+            StringAssert.Contains("الكعك", All());
+        }
+
+        [Test]
         public void SmallGames_PayOnceInAWhile()
         {
             var farm = Rich(5);

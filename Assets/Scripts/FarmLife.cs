@@ -60,9 +60,17 @@ namespace Qarya
         {
             Count($"batch:{shop.id}");
             if (shop.animals > 0) State.manure = Math.Min(config.manureMost, State.manure + 1);
+            // The best tools waste nothing.
+            var tools = config.tiers.Take(WorkshopOf(shop.id).Data.tier).LastOrDefault();
+            if (tools != null && tools.bonusEvery > 0 && CounterOf($"batch:{shop.id}") % tools.bonusEvery == 0) More(got, output);
             // The cat keeps mice off the flour.
             string friend = shop.id == "oven" ? "cat" : shop.id;
-            if (PetHearts(friend) == 0 || Room < 1 || random(100) >= PetLuck(friend)) return;
+            if (PetHearts(friend) > 0 && random(100) < PetLuck(friend)) More(got, output);
+        }
+
+        void More(List<Stack> got, string output)
+        {
+            if (Room < 1) return;
             got.Find(g => g.id == output).count++;
             Gain(output, 1);
         }

@@ -409,6 +409,11 @@ namespace Qarya.Tests
             Assert.IsTrue(press.Upgrade());
             Assert.IsNull(press.Next);
             Assert.AreEqual(5, Make(Reload(farm.State)).WorkshopOf("press").Slots);
+            // The best press gives one more every fourth time.
+            now += 60_000; farm.Tick(); press.Collect();
+            int oil = 0;
+            for (int i = 0; i < 8; i++) { Give(farm, "olive", 4); press.Start(press.Def.recipes[0]); now += 60_000; farm.Tick(); oil += press.Collect().Sum(g => g.count); }
+            Assert.AreEqual(8 * press.Def.recipes[0].count + 2, oil);
         }
 
         /// <summary>One round of a sensible player: everything ripe is taken, everything empty is filled, surplus is sold.</summary>

@@ -9,6 +9,44 @@ namespace Qarya
     /// <summary>Seasons, weather, market, feasts, pets, far areas, loom, greenhouse, wedding and small games.</summary>
     public partial class AutoTest
     {
+        /// <summary>Pictures of a finished farm without any buttons, to judge the art by.</summary>
+        IEnumerator Look()
+        {
+            yield return SkipIntro();
+            Grant(30, 500_000);
+            State.store = game.config.stores.Length - 1;
+            foreach (var w in State.workshops) w.owned = true;
+            foreach (var t in State.trees) t.owned = true;
+            foreach (var l in game.config.lands) State.lands.Add(l.id);
+            foreach (var p in game.config.places.Take(5)) while (!game.Farm.Restored(p.id)) { foreach (var i in p.steps[game.Farm.PlaceStep(p)].items) Give(i.id, i.count); if (!game.Farm.Restore(p)) break; }
+            for (int i = 0; i < 22; i++) game.Farm.Plant(i, game.config.crops[i % game.config.crops.Length].id);
+            Wait(400);
+            game.hud.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement.style.opacity = 0;
+            yield return new WaitForSeconds(3);
+            foreach (var (name, time) in new[] { ("dawn", 0.02f), ("day", 0.25f), ("sunset", 0.58f), ("night", 0.78f) })
+            {
+                day.time = time;
+                yield return LookAt(new Vector3(1.1f, 0, 1.3f));
+                yield return new WaitForSeconds(0.4f);
+                yield return Shot($"look_1_{name}");
+            }
+            day.time = 0.1f;
+            yield return LookAt(new Vector3(13, 0, 14));
+            yield return Shot("look_2_village");
+            foreach (var (name, at, from) in new[]
+            {
+                ("house", new Vector3(0.5f, 1.5f, 5.2f), new Vector3(-4.6f, 3.0f, -7.2f)), ("field", new Vector3(0.5f, 0.5f, -0.5f), new Vector3(-4, 2.6f, -5.6f)),
+                ("press", View("press").transform.position + Vector3.up, new Vector3(-4, 3.2f, -6)), ("coop", View("coop").transform.position + Vector3.up * 0.5f, new Vector3(-2.6f, 2.4f, -4.2f)),
+                ("jiddo", game.juice.villagers[0].transform.position + Vector3.up * 0.9f, Quaternion.Euler(0, 25, 0) * game.juice.villagers[0].transform.forward * 3 + Vector3.up * 0.8f),
+                ("teta", game.juice.villagers[1].transform.position + Vector3.up * 0.9f, Quaternion.Euler(0, -25, 0) * game.juice.villagers[1].transform.forward * 3 + Vector3.up * 0.8f),
+                ("dog", game.dog.animal.transform.position + Vector3.up * 0.4f, Quaternion.Euler(0, 40, 0) * game.dog.animal.transform.forward * 2 + Vector3.up * 0.8f),
+                ("sheep", View("sheep").transform.position + Vector3.up * 0.5f, new Vector3(-2.6f, 2.4f, -4.2f)), ("cat", View("oven").transform.position + Vector3.up * 0.7f, new Vector3(-2.4f, 2.2f, -2.8f))
+            }) yield return CloseUp($"look_3_{name}", at, from);
+            float frames = Time.frameCount, start = Time.realtimeSinceStartup;
+            yield return new WaitForSeconds(3);
+            Debug.Log($"AUTOTEST info: {(Time.frameCount - frames) / (Time.realtimeSinceStartup - start):0} fps with everything built");
+        }
+
         /// <summary>The year, the calendar, the market and the feasts.</summary>
         IEnumerator Year()
         {

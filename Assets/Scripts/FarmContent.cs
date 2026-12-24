@@ -102,7 +102,7 @@ namespace Qarya
         static TierDef[] Tiers => new[]
         {
             new TierDef { priceFactor = 2, levelsLater = 6, timeFactor = 0.85f, extraSlots = 1 },
-            new TierDef { priceFactor = 6, levelsLater = 12, timeFactor = 0.7f, extraSlots = 1 },
+            new TierDef { priceFactor = 6, levelsLater = 12, timeFactor = 0.7f, extraSlots = 1, bonusEvery = 4 },
         };
 
         static LandDef[] Lands => new[]

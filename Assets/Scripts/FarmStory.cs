@@ -123,9 +123,31 @@ namespace Qarya
         static readonly Random dice = new Random();
         static string One(params string[] of) => of[dice.Next(of.Length)];
 
-        /// <summary>Small talk that fits the hour. night runs from 0 at day to 1.</summary>
-        public static string Saying(string who, float night, bool morning)
+        /// <summary>What everybody talks about this week: a feast first, then the weather, then the season.</summary>
+        static string OfTheDay(FarmLogic farm)
         {
+            if (farm.Feast == Feast.Ramadan) return One("رمضان كريم! بتفطر عنّا اليوم؟", "ريحة القطايف مالية الحارة.", "استنى المدفع، قرّب.");
+            if (farm.Feast == Feast.Eid) return One("كل عام وإنت بخير!", "دقّيت عالجيران؟ العيدية بتستناك.", "ذوق الكعك، لسا سخن.");
+            if (farm.MarketOpen && dice.Next(2) == 0) return One("اليوم سوق الجمعة، شو نازل عالبسطة؟", "لحّق السوق قبل ما يسكّر.");
+            return farm.Weather switch
+            {
+                Weather.Rain => One("يا مطر يا خير! الأرض شربت لحالها.", "خذ شمسية، الدنيا غرقت.", "هالمطرة ذهب للزيتون."),
+                Weather.Snow => One("ثلّجت! الولاد من الصبح برّا.", "صوبة وكستنا، وما بدنا إشي ثاني."),
+                Weather.Wind => One("هالهوا بيطيّر الطربوش!", "امسك الغسيل قبل ما يصل الوادي."),
+                _ => farm.Season switch
+                {
+                    Season.Spring => One("شفت الدحنون عالتلة؟ الربيع عنّا غير.", "بالربيع حتى الحمار بيبتسم.", "النعنع بهالوقت بيطلع لحاله."),
+                    Season.Summer => One("شمس الصيف بتحمّر البندورة وبتحمّرنا.", "حزّ بطيخ وفي، وخلص الكلام.", "اقعد بالظل، الشغل ما بيهرب."),
+                    Season.Autumn => One("إجا موسم الزيتون، جهّز السلالم!", "ورق التين صفّر، يعني قرّبت العونة.", "زيت الخريف أول قطفة، ما بيتعوّض."),
+                    _ => One("برد! شاي بمرمية وبنكمّل.", "الشتا للعدس، والعدس للشتا.", "اللي خزّن مونة، نام دافي.")
+                }
+            };
+        }
+
+        /// <summary>Small talk that fits the hour, the weather and the season. night runs from 0 at day to 1.</summary>
+        public static string Saying(string who, float night, bool morning, FarmLogic farm = null)
+        {
+            if (farm != null && dice.Next(5) < 2) return OfTheDay(farm);
             bool dark = night > 0.6f;
             if (dice.Next(3) == 0 && (dark || morning)) return dark ? One("مسا الخير، لسا سهران؟", "الليل هون إله صوت، اسمعه.", "شوف النجوم، بالمدينة ما في هيك.") : One("صباح الخير والورد!", "يسعد صباحك، الشاي عالنار.", "اللي بيصحى بكّير، بتصحى معه الأرض.");
             return who switch

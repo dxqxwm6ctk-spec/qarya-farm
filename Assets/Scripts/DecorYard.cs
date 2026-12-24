@@ -62,6 +62,8 @@ namespace Qarya
             }
         }
 
+        static readonly Vector2 Front = new Vector2(-0.707f, -0.707f);
+
         /// <summary>Nothing grows through a decoration. The ground heals when the piece is gone.</summary>
         void ClearGround()
         {
@@ -80,7 +82,10 @@ namespace Qarya
                     var p = at[first];
                     foreach (var s in spots)
                     {
-                        if ((p.x - s.x) * (p.x - s.x) + (p.z - s.z) * (p.z - s.z) > (s.y + 0.15f) * (s.y + 0.15f)) continue;
+                        // A little more towards the camera, where tall grass would stand in front of a rug.
+                        var off = new Vector2(p.x - s.x, p.z - s.z);
+                        off += Front * Mathf.Clamp(-Vector2.Dot(off, Front), -0.5f, 0);
+                        if (off.sqrMagnitude > (s.y + 0.15f) * (s.y + 0.15f)) continue;
                         for (int v = first; v < first + coverSize[f]; v++) at[v].y -= 60;
                         break;
                     }
