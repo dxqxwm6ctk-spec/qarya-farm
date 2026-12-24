@@ -176,3 +176,55 @@
 Button.badge-tile { margin-top: 0; }
 .book-icon { width: 46px; height: 46px; margin-left: 4px; }
 .book-count { font-size: 26px; -unity-font-style: bold; color: rgb(94, 45, 16); margin-left: 16px; }
+.badge-gold .badge-icon { background-color: rgba(255, 205, 96, 0.9); border-radius: 40px; border-width: 4px; border-color: rgb(255, 250, 225); }
+.card-gold { background-color: rgb(255, 238, 184); border-width: 6px; border-color: rgb(240, 172, 30); }
+.gold-time { font-size: 26px; -unity-font-style: bold; color: rgb(168, 96, 0); }
+Button.card-head { background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 0 0 4px 0; padding: 0; }
+.greeting { flex-direction: row-reverse; align-items: center; margin: -8px 30px 12px 30px; padding: 6px 20px; background-color: rgba(255, 252, 240, 0.85); border-radius: 26px; }
+.greeting-text { flex-shrink: 1; font-size: 28px; color: rgb(94, 45, 16); white-space: normal; -unity-text-align: middle-right; }
+.moment .top { translate: 0 -260px; }
+.moment .bottom { translate: 0 260px; }
+.moment .badges { opacity: 0; }
+.moment .hand { display: none; }
+.moment-title { position: absolute; left: 0; right: 0; top: 11%; font-size: 58px; -unity-font-style: bold; color: rgb(255, 240, 200); -unity-text-align: middle-center; text-shadow: 0 4px 12px rgba(40, 18, 5, 0.95); opacity: 0; }
+.talk-area { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: flex-end; padding-bottom: 46px; background-color: rgba(28, 14, 6, 0.12); }
+.talk-box { width: 1120px; min-height: 210px; padding: 24px 40px 30px 40px; flex-direction: row-reverse; align-items: center; -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 40; -unity-slice-bottom: 40; -unity-slice-scale: 1px; }
+.talk-portrait { width: 176px; height: 176px; margin-left: 26px; margin-top: -40px; transition: scale 0.2s ease-out-back; }
+.talk-pop { scale: 0.8; transition: none; }
+.talk-side { flex-grow: 1; flex-shrink: 1; }
+.talk-name { font-size: 34px; -unity-font-style: bold; color: rgb(168, 84, 20); -unity-text-align: middle-right; }
+.talk-line { font-size: 35px; color: rgb(74, 36, 12); white-space: normal; -unity-text-align: middle-right; }
+.talk-more { position: absolute; left: 48px; bottom: 32px; font-size: 21px; color: rgb(160, 115, 75); }
+.talk-skip { position: absolute; left: 34px; top: -52px; margin: 0; padding: 6px 24px; font-size: 25px; color: rgb(255, 246, 222); background-color: rgba(52, 28, 12, 0.82); border-radius: 18px; border-width: 0; }
+.talk-photo { width: 672px; height: 480px; margin-bottom: 24px; rotate: -2deg; }
+.heart { width: 48px; height: 48px; margin-left: 6px; }
+.likes { flex-direction: row-reverse; align-items: center; margin-right: 34px; }
+.heart-track { height: 18px; margin: 0 120px 6px 120px; border-radius: 9px; background-color: rgba(94, 45, 16, 0.2); }
+.heart-track .slot-fill { height: 18px; border-radius: 9px; background-color: rgb(222, 74, 62); align-self: flex-end; }
+.tales { padding: 6px 20px; }
+.tale { font-size: 28px; color: rgb(94, 45, 16); white-space: normal; -unity-text-align: middle-right; margin-bottom: 10px; padding: 10px 22px; background-color: rgba(255, 252, 240, 0.85); border-radius: 20px; }
+.slot-small { font-size: 23px; -unity-font-style: bold; color: rgb(94, 45, 16); white-space: normal; -unity-text-align: middle-center; }
+.centred { -unity-text-align: middle-center; margin-top: 14px; }
+.swatch { width: 66px; height: 66px; border-radius: 33px; }
+.photo-tile { width: 236px; height: 236px; margin: 0 8px 16px 8px; padding: 10px; align-items: center; background-color: rgba(255, 252, 240, 0.9); border-radius: 14px; border-width: 3px; border-color: rgb(205, 160, 100); }
+.photo { width: 204px; height: 146px; align-items: center; justify-content: center; background-color: rgba(190, 150, 100, 0.25); }
+.photo-missing { font-size: 70px; color: rgba(94, 45, 16, 0.5); }
+.photo-title { font-size: 23px; -unity-font-style: bold; color: rgb(94, 45, 16); white-space: normal; -unity-text-align: middle-center; margin-top: 6px; }
+.shelf { position: absolute; left: 24px; right: 24px; bottom: 20px; height: 250px; padding: 12px 22px; background-color: rgba(52, 28, 12, 0.84); border-radius: 30px; border-width: 3px; border-color: rgba(255, 205, 96, 0.85); }
+.shelf-head { flex-direction: row-reverse; align-items: center; justify-content: space-between; height: 58px; }
+.shelf-head .small { height: 56px; margin: 0; }
+.shelf-hint { font-size: 26px; -unity-font-style: bold; color: rgb(255, 232, 184); }
+.shelf-strip { flex-grow: 1; margin-top: 8px; }
+.shelf-items { flex-direction: row-reverse; justify-content: flex-end; min-width: 100%; }
+.shelf-item { width: 142px; height: 150px; margin: 0 6px; padding: 4px; flex-shrink: 0; align-items: center; justify-content: center; background-color: rgba(255, 246, 222, 0.14); border-radius: 22px; border-width: 3px; border-color: rgba(255, 246, 222, 0.4); }
+.shelf-item:hover { background-color: rgba(255, 246, 222, 0.26); }
+.shelf-item:disabled { opacity: 0.5; }
+.shelf-icon { width: 84px; height: 84px; }
+.shelf-name { font-size: 20px; -unity-font-style: bold; color: rgb(255, 246, 222); }
+.piece-tools { position: absolute; flex-direction: row-reverse; }
+.piece { width: 120px; height: 66px; margin: 0 5px; padding: 0; font-size: 28px; -unity-font-style: bold; color: rgb(74, 38, 12); background-color: rgb(255, 214, 120); border-radius: 26px; border-width: 3px; border-color: rgb(255, 250, 230); }
+.piece:disabled { opacity: 0.45; }
+.decorating .top { translate: 0 -260px; }
+.decorating .bottom { translate: 0 300px; }
+.decorating .badges { opacity: 0; }
+.decorating .hand { display: none; }

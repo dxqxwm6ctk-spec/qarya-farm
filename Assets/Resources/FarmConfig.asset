@@ -112,6 +112,12 @@ MonoBehaviour:
     level: 27
     maxPerOrder: 3
     icon: {fileID: 2800000, guid: ce8c083e3325a2641a0013717d1b0231, type: 3}
+  - id: kaak
+    displayName: "\u0643\u0639\u0643 \u0628\u0633\u0645\u0633\u0645"
+    sellPrice: 48
+    level: 5
+    maxPerOrder: 4
+    icon: {fileID: 2800000, guid: 8dea408ada0820c479739ff1c9144d3c, type: 3}
   crops:
   - id: wheat
     displayName: "\u0642\u0645\u062D"
@@ -120,10 +126,10 @@ MonoBehaviour:
     growSeconds: 20
     xp: 1
     stages:
-    - {fileID: 7266231442024816245, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
-    - {fileID: 3585285839204379295, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
-    - {fileID: 3716102901568572051, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
-    - {fileID: 5928299145736579542, guid: e31c251781895b74ea91a61060154b27, type: 3}
+    - {fileID: 1546267703900536556, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
+    - {fileID: 1590445770569130615, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
+    - {fileID: 2538761848022126165, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
+    - {fileID: 6108884951740793140, guid: e31c251781895b74ea91a61060154b27, type: 3}
   - id: tomato
     displayName: "\u0628\u0646\u062F\u0648\u0631\u0629"
     level: 2
@@ -131,10 +137,10 @@ MonoBehaviour:
     growSeconds: 40
     xp: 1
     stages:
-    - {fileID: 1311033710219244355, guid: f46fa5bffd2c7c94ba65206ff7897c77, type: 3}
-    - {fileID: 3404242593622833982, guid: 9adf45a1e0d02ba4bbcba0266eed0cd1, type: 3}
-    - {fileID: 3382628846321378178, guid: cf20ca9792a22604cbe758b3938a4eab, type: 3}
-    - {fileID: 3224682745785035477, guid: 15fc3cd83af61804698a8f62e04af059, type: 3}
+    - {fileID: 3127988509366297170, guid: f46fa5bffd2c7c94ba65206ff7897c77, type: 3}
+    - {fileID: 3361672914169732374, guid: 9adf45a1e0d02ba4bbcba0266eed0cd1, type: 3}
+    - {fileID: 1918363247224987, guid: cf20ca9792a22604cbe758b3938a4eab, type: 3}
+    - {fileID: 1533281647107411814, guid: 15fc3cd83af61804698a8f62e04af059, type: 3}
   - id: mint
     displayName: "\u0646\u0639\u0646\u0639"
     level: 8
@@ -142,10 +148,10 @@ MonoBehaviour:
     growSeconds: 50
     xp: 2
     stages:
-    - {fileID: 1887044414961019957, guid: 3e778732a93fc4c45aeda16e584b56a0, type: 3}
-    - {fileID: 8775244827849629055, guid: 53f92bf1643d049419d326354e7318b5, type: 3}
-    - {fileID: 8998770178779922704, guid: d304147a39eb97e44b736bfc0584618f, type: 3}
-    - {fileID: 9082500413223707064, guid: 033ad609d9a2c824b8c18621a3002b3e, type: 3}
+    - {fileID: 1110458034102991839, guid: 3e778732a93fc4c45aeda16e584b56a0, type: 3}
+    - {fileID: 2763750421122127020, guid: 53f92bf1643d049419d326354e7318b5, type: 3}
+    - {fileID: 5083326021493161364, guid: d304147a39eb97e44b736bfc0584618f, type: 3}
+    - {fileID: 2497860187502092652, guid: 033ad609d9a2c824b8c18621a3002b3e, type: 3}
   - id: onion
     displayName: "\u0628\u0635\u0644"
     level: 12
@@ -153,10 +159,10 @@ MonoBehaviour:
     growSeconds: 75
     xp: 3
     stages:
-    - {fileID: 3708380874112730955, guid: 4d7b301a96ffc9142b64486584db8ee3, type: 3}
-    - {fileID: 7895595565307153767, guid: 203263884b2ef5943881953a3c37a6a3, type: 3}
-    - {fileID: 5286234813779715344, guid: e07ab57a5461c76459541e3dc17fe1d6, type: 3}
-    - {fileID: 3198762047460457855, guid: 60f6b4fc36390374b9aec1996646817a, type: 3}
+    - {fileID: 7133047374555126473, guid: 4d7b301a96ffc9142b64486584db8ee3, type: 3}
+    - {fileID: 4696915789134267515, guid: 203263884b2ef5943881953a3c37a6a3, type: 3}
+    - {fileID: 923606057364792381, guid: e07ab57a5461c76459541e3dc17fe1d6, type: 3}
+    - {fileID: 7753952100208121171, guid: 60f6b4fc36390374b9aec1996646817a, type: 3}
   - id: cucumber
     displayName: "\u062E\u064A\u0627\u0631"
     level: 12
@@ -164,10 +170,10 @@ MonoBehaviour:
     growSeconds: 90
     xp: 3
     stages:
-    - {fileID: 5821592077878943884, guid: 1788eccd49a52bb40877c586ddd50462, type: 3}
-    - {fileID: 5150823473223736996, guid: 6616444d1d5b03b4ea7dbe1a5b32e9a4, type: 3}
-    - {fileID: 7347360697441103661, guid: d03f40da624e99042bbaf769ca5b951b, type: 3}
-    - {fileID: 6876989686823851272, guid: 51e58cc1157b3f94e94b17d475ff9663, type: 3}
+    - {fileID: 1651532296896258843, guid: 1788eccd49a52bb40877c586ddd50462, type: 3}
+    - {fileID: 6098792672791554822, guid: 6616444d1d5b03b4ea7dbe1a5b32e9a4, type: 3}
+    - {fileID: 793919795675981924, guid: d03f40da624e99042bbaf769ca5b951b, type: 3}
+    - {fileID: 2996935257582734226, guid: 51e58cc1157b3f94e94b17d475ff9663, type: 3}
   - id: lentil
     displayName: "\u0639\u062F\u0633"
     level: 16
@@ -175,10 +181,10 @@ MonoBehaviour:
     growSeconds: 140
     xp: 5
     stages:
-    - {fileID: 3812220466028066171, guid: 0da139393dd466345906e72ed9de71ea, type: 3}
-    - {fileID: 2012416540600339324, guid: 160d80d993a1048428594f112948bc1e, type: 3}
-    - {fileID: 1204320671385316224, guid: 45508298873c1a747ac0aa7ebd8e4160, type: 3}
-    - {fileID: 2978206716168398906, guid: b974fdcd409a8b042a280c218e8f1718, type: 3}
+    - {fileID: 6950542122449321979, guid: 0da139393dd466345906e72ed9de71ea, type: 3}
+    - {fileID: 4315796098160943109, guid: 160d80d993a1048428594f112948bc1e, type: 3}
+    - {fileID: 4719267109907858970, guid: 45508298873c1a747ac0aa7ebd8e4160, type: 3}
+    - {fileID: 6625611255051003400, guid: b974fdcd409a8b042a280c218e8f1718, type: 3}
   - id: watermelon
     displayName: "\u0628\u0637\u064A\u062E"
     level: 27
@@ -186,10 +192,10 @@ MonoBehaviour:
     growSeconds: 330
     xp: 12
     stages:
-    - {fileID: 3183118433574070025, guid: 2713311bdaacf8e4d8f26479dbea16cc, type: 3}
-    - {fileID: 1472970935183481231, guid: d402054e7726f9445823744ee63074fc, type: 3}
-    - {fileID: 1792544453260393740, guid: b1f13a18aff47de4f96c3fb464b885f2, type: 3}
-    - {fileID: 5341761060874785141, guid: 1a0022bf909d4d5449ffb824f35f545d, type: 3}
+    - {fileID: 2452483940741344535, guid: 2713311bdaacf8e4d8f26479dbea16cc, type: 3}
+    - {fileID: 2991167741425554558, guid: d402054e7726f9445823744ee63074fc, type: 3}
+    - {fileID: 8084110883260387632, guid: b1f13a18aff47de4f96c3fb464b885f2, type: 3}
+    - {fileID: 596193294429389122, guid: 1a0022bf909d4d5449ffb824f35f545d, type: 3}
   trees:
   - itemId: olive
     displayName: "\u0634\u062C\u0631 \u0627\u0644\u0632\u064A\u062A\u0648\u0646"
@@ -222,6 +228,7 @@ MonoBehaviour:
     slots: 3
     recipes:
     - output: oil
+      friend: 
       count: 1
       level: 3
       seconds: 40
@@ -238,6 +245,7 @@ MonoBehaviour:
     slots: 3
     recipes:
     - output: egg
+      friend: 
       count: 3
       level: 4
       seconds: 35
@@ -254,6 +262,7 @@ MonoBehaviour:
     slots: 3
     recipes:
     - output: bread
+      friend: 
       count: 1
       level: 5
       seconds: 30
@@ -261,6 +270,17 @@ MonoBehaviour:
       inputs:
       - id: wheat
         count: 3
+    - output: kaak
+      friend: sameer
+      count: 1
+      level: 5
+      seconds: 45
+      xp: 6
+      inputs:
+      - id: wheat
+        count: 3
+      - id: egg
+        count: 1
   - id: sheep
     title: "\u062D\u0638\u064A\u0631\u0629 \u0627\u0644\u063A\u0646\u0645"
     start: "\u0623\u0637\u0639\u0645 \u0627\u0644\u063A\u0646\u0645"
@@ -270,6 +290,7 @@ MonoBehaviour:
     slots: 3
     recipes:
     - output: milk
+      friend: 
       count: 2
       level: 10
       seconds: 60
@@ -278,6 +299,7 @@ MonoBehaviour:
       - id: wheat
         count: 5
     - output: wool
+      friend: 
       count: 1
       level: 10
       seconds: 120
@@ -296,6 +318,7 @@ MonoBehaviour:
     slots: 3
     recipes:
     - output: labneh
+      friend: 
       count: 1
       level: 11
       seconds: 60
@@ -304,6 +327,7 @@ MonoBehaviour:
       - id: milk
         count: 2
     - output: cheese
+      friend: 
       count: 1
       level: 13
       seconds: 100
@@ -312,6 +336,7 @@ MonoBehaviour:
       - id: milk
         count: 3
     - output: jameed
+      friend: 
       count: 1
       level: 15
       seconds: 200
@@ -369,16 +394,173 @@ MonoBehaviour:
   customers:
   - id: umkhaled
     name: "\u0623\u0645 \u062E\u0627\u0644\u062F"
+    job: "\u0623\u062D\u0644\u0649 \u0646\u0627\u0637\u0642\u0629 \u0639\u0627\u0644\u0635\u0628\u062D\u060C
+      \u0648\u0628\u064A\u062A\u0647\u0627 \u0628\u064A\u0641\u0648\u062D \u062E\u0628\u0632"
+    likes: bread
+    gifts:
+    - tale
+    - coins:150
+    - decor:roses
+    - tale
+    - decor:arch
+    tales:
+    - "\u0628\u062A\u0639\u0631\u0641\u061F \u0623\u0646\u0627 \u0643\u0646\u062A
+      \u0623\u0639\u062C\u0646 \u0644\u0633\u062A\u064A\u0646 \u0632\u0644\u0645\u0629
+      \u0623\u064A\u0627\u0645 \u0627\u0644\u062D\u0635\u064A\u062F\u0629\u060C \u0648\u0644\u0627
+      \u0645\u0631\u0629 \u062D\u0631\u0642\u062A \u0631\u063A\u064A\u0641."
+    - "\u062E\u0630 \u0647\u062F\u0648\u0644\u060C \u0645\u0646 \u0628\u064A\u0639
+      \u0627\u0644\u0628\u064A\u0636. \u0644\u0627 \u062A\u0642\u0648\u0644 \u0644\u0623\u060C
+      \u0628\u0632\u0639\u0644."
+    - "\u0642\u0637\u0641\u062A\u0644\u0643 \u0648\u0631\u062F \u0645\u0646 \u062D\u0627\u0643\u0648\u0631\u062A\u064A\u060C
+      \u0628\u064A\u062D\u0628 \u0627\u0644\u0634\u0645\u0633."
+    - "\u062E\u0627\u0644\u062F \u0627\u0628\u0646\u064A \u0627\u062A\u0635\u0644\u060C
+      \u0628\u064A\u0633\u0623\u0644: \u0635\u062D\u064A\u062D \u0631\u062C\u0639\u062A
+      \u0627\u0644\u0639\u064A\u0646\u061F \u0642\u0644\u062A\u0644\u0647 \u062A\u0639\u0627\u0644
+      \u0648\u0634\u0648\u0641."
+    - "\u0647\u0627\u064A \u0627\u0644\u0642\u0648\u0633 \u0643\u0627\u0646\u062A
+      \u0639\u0628\u0627\u0628 \u062F\u0627\u0631\u064A \u064A\u0648\u0645 \u0639\u0631\u0633\u064A.
+      \u0625\u0646\u062A \u0623\u0648\u0644\u0649 \u0641\u064A\u0647\u0627."
   - id: abusaleem
     name: "\u0623\u0628\u0648 \u0633\u0644\u064A\u0645"
+    job: "\u0628\u064A\u0639\u0631\u0641 \u0627\u0644\u0632\u064A\u062A \u0645\u0646
+      \u0631\u064A\u062D\u062A\u0647"
+    likes: oil
+    gifts:
+    - tale
+    - decor:jar
+    - coins:300
+    - tale
+    - decor:bench
+    tales:
+    - "\u0627\u0644\u0632\u064A\u062A \u0627\u0644\u0635\u062D \u0628\u064A\u0644\u0633\u0639\u0643
+      \u0647\u0648\u0646\u060C \u0628\u0622\u062E\u0631 \u0627\u0644\u062D\u0644\u0642.
+      \u0647\u064A\u0643 \u0628\u062A\u0639\u0631\u0641 \u0625\u0646\u0647 \u062D\u064A\u0651."
+    - "\u0647\u0627\u064A \u0627\u0644\u062C\u0631\u0629 \u0645\u0646 \u0639\u0645\u0631
+      \u062C\u062F\u0651\u064A. \u0627\u0632\u0631\u0639 \u0641\u064A\u0647\u0627\u060C
+      \u062D\u0631\u0627\u0645 \u062A\u0636\u0644 \u0641\u0627\u0636\u064A\u0629."
+    - "\u0628\u0639\u062A \u0627\u0644\u062A\u0646\u0643\u062A\u064A\u0646 \u0627\u0644\u0644\u064A
+      \u0643\u0646\u062A \u0645\u062E\u0628\u0651\u064A\u0647\u0645\u060C \u0648\u0647\u0627\u064A
+      \u062D\u0635\u0651\u062A\u0643."
+    - "\u0643\u0646\u062A \u0646\u0627\u0648\u064A \u0623\u0628\u064A\u0639 \u0623\u0631\u0636\u064A
+      \u0627\u0644\u0633\u0646\u0629. \u0647\u0633\u0647 \u0645\u0632\u0651\u0642\u062A
+      \u0627\u0644\u0648\u0631\u0642\u0629."
+    - "\u0639\u0645\u0644\u062A\u0644\u0643 \u0645\u0642\u0639\u062F \u0645\u0646
+      \u062E\u0634\u0628 \u0632\u064A\u062A\u0648\u0646\u0629 \u0623\u0628\u0648\u064A.
+      \u0627\u0642\u0639\u062F \u0639\u0644\u064A\u0647 \u0648\u062A\u0630\u0643\u0651\u0631\u0646\u064A."
   - id: fatima
     name: "\u0627\u0644\u062D\u062C\u0651\u0629 \u0641\u0627\u0637\u0645\u0629"
+    job: "\u062D\u0643\u064A\u0645\u0629 \u0627\u0644\u0642\u0631\u064A\u0629 \u0628\u0627\u0644\u0623\u0639\u0634\u0627\u0628"
+    likes: mint
+    gifts:
+    - tale
+    - coins:150
+    - decor:sunflowers
+    - tale
+    - decor:majlis
+    tales:
+    - "\u0627\u0644\u0646\u0639\u0646\u0639 \u0644\u0644\u0645\u0639\u062F\u0629\u060C
+      \u0648\u0627\u0644\u0645\u064A\u0631\u0645\u064A\u0629 \u0644\u0644\u062D\u0632\u0646.
+      \u0648\u0627\u0644\u062D\u0643\u064A \u0627\u0644\u062D\u0644\u0648 \u0644\u0644\u0627\u062B\u0646\u064A\u0646."
+    - "\u062D\u0641\u064A\u062F\u064A \u0645\u0627 \u0639\u0627\u062F \u064A\u0633\u0639\u0644
+      \u0645\u0646 \u0646\u0639\u0646\u0639\u0627\u062A\u0643. \u062E\u0630\u060C
+      \u0647\u0627\u064A \u0646\u0630\u0631."
+    - "\u0647\u062F\u0648\u0644 \u0628\u0630\u0648\u0631 \u0639\u0628\u0651\u0627\u062F
+      \u0634\u0645\u0633 \u0645\u0646 \u0623\u064A\u0627\u0645 \u0623\u0645\u064A."
+    - "\u0628\u062D\u0643\u0648\u0627 \u0625\u0646\u064A \u0639\u062C\u0651\u0632\u062A.
+      \u0628\u0633 \u0623\u0646\u0627 \u0643\u0644 \u064A\u0648\u0645 \u0627\u0644\u0635\u0628\u062D
+      \u0628\u0645\u0634\u064A \u0644\u062D\u062F \u0627\u0644\u0639\u064A\u0646\u060C
+      \u0648\u0628\u0631\u062C\u0639 \u0623\u0635\u063A\u0631 \u0628\u0633\u0646\u0629."
+    - "\u0641\u0631\u0634\u062A\u0644\u0643 \u062C\u0644\u0633\u0629 \u0632\u064A
+      \u0627\u0644\u0644\u064A \u0643\u0627\u0646\u062A \u0628\u062F\u064A\u0648\u0627\u0646
+      \u0623\u0628\u0648\u064A. \u0627\u0644\u0642\u0639\u062F\u0629 \u0628\u062F\u0647\u0627
+      \u0646\u0627\u0633\u060C \u0648\u0627\u0644\u0646\u0627\u0633 \u0635\u0627\u0631\u0648\u0627
+      \u064A\u062C\u0648\u0627."
   - id: mukhtar
     name: "\u0627\u0644\u0645\u062E\u062A\u0627\u0631"
+    job: "\u0625\u0630\u0627 \u0645\u0627 \u0628\u064A\u0639\u0631\u0641 \u0627\u0644\u062E\u0628\u0631\u060C
+      \u0645\u0627 \u0635\u0627\u0631"
+    likes: egg
+    gifts:
+    - tale
+    - coins:250
+    - decor:lantern
+    - tale
+    - decor:fountain
+    tales:
+    - "\u0623\u0646\u0627 \u0645\u062E\u062A\u0627\u0631 \u0645\u0646 \u0623\u0631\u0628\u0639\u064A\u0646
+      \u0633\u0646\u0629. \u0645\u0646\u0647\u0645 \u0639\u0634\u0631\u064A\u0646
+      \u0643\u0646\u062A \u0645\u062E\u062A\u0627\u0631 \u0639\u0644\u0649 \u062D\u0627\u0644\u064A
+      \u0648\u0639\u0644\u0649 \u0627\u0644\u062F\u064A\u0643."
+    - "\u0647\u0627\u064A \u0645\u0646 \u0635\u0646\u062F\u0648\u0642 \u0627\u0644\u0642\u0631\u064A\u0629.
+      \u0623\u0648\u0644 \u0645\u0631\u0629 \u0628\u064A\u0643\u0648\u0646 \u0641\u064A\u0647
+      \u0625\u0634\u064A \u0646\u0639\u0637\u064A\u0647!"
+    - "\u0627\u0644\u0641\u0627\u0646\u0648\u0633 \u0647\u0627\u062F \u0643\u0627\u0646
+      \u0639\u0644\u0649 \u0628\u0627\u0628 \u0627\u0644\u0645\u0636\u0627\u0641\u0629.
+      \u0636\u0648\u0651\u064A \u0641\u064A\u0647 \u0637\u0631\u064A\u0642\u0643."
+    - "\u0625\u062C\u0627\u0646\u064A \u0643\u062A\u0627\u0628 \u0645\u0646 \u0627\u0644\u0645\u062D\u0627\u0641\u0638\u0629:
+      \u0634\u0648 \u0642\u0635\u0629 \u0642\u0631\u064A\u062A\u0643\u0645\u061F
+      \u0643\u062A\u0628\u062A\u0644\u0647\u0645: \u062A\u0639\u0627\u0644\u0648\u0627
+      \u0627\u0634\u0631\u0628\u0648\u0627 \u0642\u0647\u0648\u0629."
+    - "\u0627\u0644\u0646\u0627\u0641\u0648\u0631\u0629 \u0643\u0646\u062A \u0645\u062E\u0628\u0651\u064A\u0647\u0627
+      \u0644\u064A\u0648\u0645 \u064A\u0633\u062A\u0627\u0647\u0644. \u0627\u0644\u064A\u0648\u0645
+      \u0628\u064A\u0633\u062A\u0627\u0647\u0644."
   - id: sameer
     name: "\u0633\u0645\u064A\u0631 \u0627\u0644\u062E\u0628\u0651\u0627\u0632"
+    job: "\u0628\u064A\u0635\u062D\u0649 \u0642\u0628\u0644 \u0627\u0644\u062F\u064A\u0643"
+    likes: wheat
+    gifts:
+    - tale
+    - recipe:kaak
+    - coins:300
+    - tale
+    - decor:swing
+    tales:
+    - "\u0633\u0631\u0651 \u0627\u0644\u062E\u0628\u0632\u061F \u0628\u062A\u062D\u0643\u064A
+      \u0645\u0639\u0647 \u0648\u0647\u0648 \u0628\u0627\u0644\u0646\u0627\u0631.
+      \u0644\u0627 \u062A\u0636\u062D\u0643\u060C \u062C\u0631\u0651\u0628!"
+    - "\u062A\u0639\u0627\u0644 \u0623\u0639\u0644\u0651\u0645\u0643 \u0643\u0639\u0643
+      \u0627\u0644\u0633\u0645\u0633\u0645: \u0642\u0645\u062D \u0648\u0628\u064A\u0636\u0629
+      \u0648\u0635\u0628\u0631. \u0648\u0635\u0641\u0629 \u0623\u0628\u0648\u064A\u060C
+      \u0648\u0635\u0627\u0631\u062A \u0648\u0635\u0641\u062A\u0643."
+    - "\u0628\u0639\u062A \u0643\u0639\u0643 \u0627\u0644\u064A\u0648\u0645 \u0623\u0643\u062B\u0631
+      \u0645\u0646 \u0643\u0644 \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u0645\u0627\u0636\u064A\u0629.
+      \u0647\u0627\u064A \u062D\u0635\u0651\u062A\u0643."
+    - "\u0643\u0646\u062A \u0628\u062F\u0651\u064A \u0623\u0641\u062A\u062D \u0645\u062E\u0628\u0632
+      \u0628\u0639\u0645\u0651\u0627\u0646. \u0628\u0633 \u0645\u064A\u0646 \u0628\u064A\u0635\u062D\u0651\u064A
+      \u0627\u0644\u0642\u0631\u064A\u0629 \u0625\u0630\u0627 \u0631\u062D\u062A\u061F"
+    - "\u0639\u0645\u0644\u062A \u0645\u0631\u062C\u064A\u062D\u0629 \u0644\u0644\u0648\u0644\u0627\u062F\u060C
+      \u0648\u0637\u0644\u0639\u062A \u0623\u0646\u0627 \u0623\u0648\u0644 \u0648\u0627\u062D\u062F
+      \u062C\u0631\u0651\u0628\u0647\u0627."
   - id: layla
     name: "\u0644\u064A\u0644\u0649 \u0627\u0644\u0645\u0639\u0644\u0651\u0645\u0629"
+    job: "\u0628\u062A\u0633\u062A\u0646\u0649 \u0627\u0644\u062C\u0631\u0633 \u064A\u0631\u0646\u0651"
+    likes: tomato
+    gifts:
+    - tale
+    - decor:tiles
+    - coins:300
+    - tale
+    - decor:dovecote
+    tales:
+    - "\u0628\u0643\u062A\u0628 \u0639\u0646 \u0627\u0644\u0642\u0631\u064A\u0629
+      \u062F\u0641\u062A\u0631. \u0648\u0635\u0644\u062A \u0644\u0644\u0635\u0641\u062D\u0629
+      \u0627\u0644\u0644\u064A \u0625\u062C\u064A\u062A \u0641\u064A\u0647\u0627
+      \u0625\u0646\u062A."
+    - "\u0627\u0644\u0648\u0644\u0627\u062F \u0644\u0648\u0651\u0646\u0648\u0627
+      \u0647\u0627\u0644\u0628\u0644\u0627\u0637 \u0628\u062D\u0635\u0651\u0629 \u0627\u0644\u0641\u0646.
+      \u0643\u0644 \u0648\u062D\u062F\u0629 \u0625\u0644\u0647\u0627 \u0627\u0633\u0645."
+    - "\u0631\u0628\u062D\u0646\u0627 \u0645\u0633\u0627\u0628\u0642\u0629 \u0627\u0644\u0645\u062D\u0627\u0641\u0638\u0629
+      \u0644\u0623\u062C\u0645\u0644 \u062D\u0643\u0627\u064A\u0629! \u0648\u0647\u0627\u064A
+      \u062D\u0635\u0651\u0629 \u0628\u0637\u0644 \u0627\u0644\u062D\u0643\u0627\u064A\u0629."
+    - "\u0648\u0644\u062F \u0633\u0623\u0644\u0646\u064A: \u0645\u0633\u060C \u0627\u0644\u0642\u0631\u064A\u0629
+      \u0643\u0627\u0646\u062A \u062F\u0627\u064A\u0645\u0627\u064B \u0647\u064A\u0643
+      \u062D\u0644\u0648\u0629\u061F \u0645\u0627 \u0639\u0631\u0641\u062A \u0634\u0648
+      \u0623\u062C\u0627\u0648\u0628\u060C \u0641\u0636\u062D\u0643\u062A."
+    - "\u0628\u0631\u062C \u0627\u0644\u062D\u0645\u0627\u0645 \u0647\u062F\u064A\u0629
+      \u0645\u0646 \u0635\u0641\u0651\u064A. \u0628\u064A\u0642\u0648\u0644\u0648\u0627
+      \u0627\u0644\u062D\u0645\u0627\u0645 \u0645\u0627 \u0628\u064A\u0633\u0643\u0646
+      \u0625\u0644\u0627 \u0627\u0644\u0645\u0643\u0627\u0646 \u0627\u0644\u0644\u064A
+      \u0646\u0627\u0633\u0647 \u0628\u0627\u0642\u064A\u064A\u0646."
   goals:
   - id: plant
     text: "\u0627\u0633\u062D\u0628 \u0625\u0635\u0628\u0639\u0643 \u0648\u0627\u0632\u0631\u0639
@@ -464,6 +646,14 @@ MonoBehaviour:
     coins: 20
     focus: coop
     guide: 0
+  - id: spring
+    text: "\u0631\u062C\u0651\u0639 \u0627\u0644\u0645\u064A\u0651 \u0644\u0644\u0639\u064A\u0646"
+    counter: place:spring
+    target: 3
+    level: 4
+    coins: 40
+    focus: spring
+    guide: 0
   - id: oven
     text: "\u0631\u0645\u0651\u0645 \u0627\u0644\u0637\u0627\u0628\u0648\u0646"
     counter: own:oven
@@ -497,6 +687,14 @@ MonoBehaviour:
     coins: 40
     focus: land1
     guide: 0
+  - id: decor
+    text: "\u0632\u064A\u0651\u0646 \u0645\u0632\u0631\u0639\u062A\u0643 \u0628\u0642\u0637\u0639\u062A\u064A\u0646"
+    counter: decor
+    target: 2
+    level: 7
+    coins: 50
+    focus: 
+    guide: 0
   - id: mint
     text: "\u0627\u062D\u0635\u062F 6 \u0636\u0645\u0645 \u0646\u0639\u0646\u0639"
     counter: get:mint
@@ -504,6 +702,22 @@ MonoBehaviour:
     level: 8
     coins: 40
     focus: seeds:mint
+    guide: 0
+  - id: shop
+    text: "\u0631\u0645\u0651\u0645 \u062F\u0643\u0627\u0646 \u0647\u0627\u0646\u064A"
+    counter: place:shop
+    target: 3
+    level: 8
+    coins: 100
+    focus: shop
+    guide: 0
+  - id: house
+    text: "\u0631\u0645\u0651\u0645 \u0628\u064A\u062A \u062C\u062F\u0651\u0643"
+    counter: house
+    target: 1
+    level: 9
+    coins: 100
+    focus: house
     guide: 0
   - id: upgrade
     text: "\u0637\u0648\u0651\u0631 \u0623\u064A \u0648\u0631\u0634\u0629 \u0639\u0646\u062F\u0643"
@@ -553,6 +767,14 @@ MonoBehaviour:
     coins: 120
     focus: dairy
     guide: 0
+  - id: school
+    text: "\u0631\u0645\u0651\u0645 \u0627\u0644\u0645\u062F\u0631\u0633\u0629"
+    counter: place:school
+    target: 3
+    level: 13
+    coins: 300
+    focus: school
+    guide: 0
   - id: land2
     text: "\u0627\u0634\u062A\u0631\u064A \u0627\u0644\u0623\u0631\u0636 \u0627\u0644\u062B\u0627\u0646\u064A\u0629"
     counter: land
@@ -576,6 +798,30 @@ MonoBehaviour:
     level: 16
     coins: 150
     focus: seeds:lentil
+    guide: 0
+  - id: madafa
+    text: "\u0631\u0645\u0651\u0645 \u0627\u0644\u0645\u0636\u0627\u0641\u0629"
+    counter: place:madafa
+    target: 3
+    level: 18
+    coins: 600
+    focus: madafa
+    guide: 0
+  - id: square
+    text: "\u0631\u062C\u0651\u0639 \u0627\u0644\u0633\u0627\u062D\u0629 \u0644\u0623\u0647\u0644\u0647\u0627"
+    counter: place:square
+    target: 3
+    level: 23
+    coins: 1200
+    focus: square
+    guide: 0
+  - id: home
+    text: "\u0643\u0645\u0651\u0644 \u0628\u064A\u062A \u0627\u0644\u0639\u064A\u0644\u0629"
+    counter: house
+    target: 3
+    level: 26
+    coins: 2000
+    focus: house
     guide: 0
   - id: land3
     text: "\u0627\u0634\u062A\u0631\u064A \u0627\u0644\u0623\u0631\u0636 \u0627\u0644\u062B\u0627\u0644\u062B\u0629"
@@ -707,15 +953,509 @@ MonoBehaviour:
     text: "\u0627\u0648\u0635\u0644 \u0645\u0633\u062A\u0648\u0649"
     counter: level
     targets: 030000000a00000019000000
+  - id: gold
+    title: "\u0635\u064A\u062F \u062B\u0645\u064A\u0646"
+    text: "\u0633\u0644\u0651\u0645 \u0637\u0644\u0628\u0627\u062A \u0630\u0647\u0628\u064A\u0629"
+    counter: gold
+    targets: 010000000a00000032000000
+  - id: heart
+    title: "\u0643\u0644\u0647\u0645 \u062D\u0628\u0627\u064A\u0628\u0647"
+    text: "\u0627\u0643\u0633\u0628 \u0642\u0644\u0648\u0628 \u0623\u0647\u0644 \u0627\u0644\u0642\u0631\u064A\u0629"
+    counter: heart
+    targets: 030000000c0000001e000000
+  - id: repair
+    title: "\u0645\u0639\u0645\u0651\u0631 \u0627\u0644\u0628\u0644\u062F"
+    text: "\u0631\u0645\u0651\u0645 \u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u0642\u0631\u064A\u0629"
+    counter: repair
+    targets: 03000000090000000f000000
+  - id: decor
+    title: "\u0630\u0648\u0642\u0647 \u0631\u0641\u064A\u0639"
+    text: "\u0627\u0634\u062A\u0631\u064A \u0632\u064A\u0646\u0629"
+    counter: decor
+    targets: 030000000f00000028000000
+  - id: photo
+    title: "\u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u0639\u064A\u0644\u0629"
+    text: "\u0644\u0627\u0642\u064A \u0635\u0648\u0631 \u0642\u062F\u064A\u0645\u0629"
+    counter: photo
+    targets: 020000000500000008000000
+  - id: house
+    title: "\u0628\u064A\u062A \u0643\u0631\u0645"
+    text: "\u0643\u0628\u0651\u0631 \u0628\u064A\u062A \u062C\u062F\u0651\u0643"
+    counter: house
+    targets: 010000000200000003000000
   - id: skip
     title: "\u0646\u064A\u0642\u0629"
     text: "\u0628\u062F\u0651\u0644 \u0637\u0644\u0628\u0627\u062A"
     counter: skip
     targets: 030000001900000064000000
+  places:
+  - id: spring
+    title: "\u0627\u0644\u0639\u064A\u0646"
+    perk: "\u0627\u0644\u0645\u0631\u0634\u0651\u0629 \u0628\u062A\u0633\u0642\u064A
+      4 \u0623\u062D\u0648\u0627\u0636 \u0632\u064A\u0627\u062F\u0629"
+    level: 4
+    steps:
+    - coins: 40
+      items:
+      - id: wheat
+        count: 4
+    - coins: 70
+      items:
+      - id: tomato
+        count: 4
+    - coins: 100
+      items:
+      - id: oil
+        count: 1
+  - id: shop
+    title: "\u062F\u0643\u0627\u0646 \u0647\u0627\u0646\u064A"
+    perk: "\u0627\u0644\u0628\u0633\u0637\u0629 \u0628\u062A\u0628\u064A\u0639 \u0623\u063A\u0644\u0649
+      10%"
+    level: 8
+    steps:
+    - coins: 350
+      items:
+      - id: bread
+        count: 3
+    - coins: 500
+      items:
+      - id: oil
+        count: 3
+    - coins: 700
+      items:
+      - id: egg
+        count: 8
+  - id: school
+    title: "\u0627\u0644\u0645\u062F\u0631\u0633\u0629"
+    perk: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0628\u062A\u0639\u0637\u064A
+      \u062E\u0628\u0631\u0629 \u0623\u0643\u062B\u0631 10%"
+    level: 13
+    steps:
+    - coins: 1800
+      items:
+      - id: milk
+        count: 4
+    - coins: 2600
+      items:
+      - id: bread
+        count: 5
+    - coins: 3600
+      items:
+      - id: cheese
+        count: 2
+  - id: madafa
+    title: "\u0627\u0644\u0645\u0636\u0627\u0641\u0629"
+    perk: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0628\u062A\u062F\u0641\u0639
+      \u0623\u0643\u062B\u0631 10%"
+    level: 18
+    steps:
+    - coins: 6000
+      items:
+      - id: wool
+        count: 3
+    - coins: 8000
+      items:
+      - id: lentil
+        count: 8
+    - coins: 11000
+      items:
+      - id: jameed
+        count: 3
+  - id: square
+    title: "\u0627\u0644\u0633\u0627\u062D\u0629"
+    perk: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0630\u0647\u0628\u064A\u0629
+      \u0628\u062A\u064A\u062C\u064A \u0623\u0643\u062B\u0631"
+    level: 23
+    steps:
+    - coins: 15000
+      items:
+      - id: cucumber
+        count: 10
+    - coins: 20000
+      items:
+      - id: mint
+        count: 10
+    - coins: 26000
+      items:
+      - id: labneh
+        count: 6
+  chapters:
+  - id: spring
+    title: "\u0627\u0644\u0639\u064A\u0646 \u0627\u0644\u0644\u064A \u0646\u0634\u0641\u062A"
+    level: 4
+    about: spring
+    coins: 60
+    opening:
+    - who: jiddo
+      text: "\u0634\u0627\u064A\u0641 \u0647\u0627\u0644\u0639\u064A\u0646\u061F
+        \u0643\u0627\u0646\u062A \u062A\u0633\u0642\u064A \u0627\u0644\u0642\u0631\u064A\u0629
+        \u0643\u0644\u0647\u0627. \u064A\u0648\u0645 \u0627\u0646\u0633\u062F\u0651\u062A
+        \u0645\u064A\u0651\u062A\u0647\u0627\u060C \u0628\u0644\u0651\u0634\u0648\u0627
+        \u0627\u0644\u0646\u0627\u0633 \u064A\u0631\u062D\u0644\u0648\u0627\u060C
+        \u062F\u0627\u0631 \u0648\u0631\u0627 \u062F\u0627\u0631."
+    - who: teta
+      text: "\u0648\u0625\u062D\u0646\u0627 \u0636\u0644\u0651\u064A\u0646\u0627.
+        \u0642\u0644\u062A \u0644\u062C\u062F\u0651\u0643: \u0627\u0644\u0623\u0631\u0636
+        \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0631\u0641 \u0627\u0633\u0645\u0643
+        \u0645\u0627 \u0628\u062A\u0646\u062A\u0631\u0643."
+    - who: jiddo
+      text: "\u0627\u0644\u0645\u064A\u0651 \u0644\u0633\u0627 \u062A\u062D\u062A
+        \u0627\u0644\u062D\u062C\u0627\u0631\u060C \u0628\u0633\u0645\u0639\u0647\u0627
+        \u0628\u0627\u0644\u0644\u064A\u0644. \u0633\u0627\u0639\u062F\u0646\u064A
+        \u0646\u0646\u0638\u0651\u0641\u0647\u0627."
+    ending:
+    - who: fatima
+      text: "\u0631\u062C\u0639\u062A \u0627\u0644\u0645\u064A\u0651! \u0648\u0627\u0644\u0644\u0647
+        \u0634\u0631\u0628\u062A \u0645\u0646\u0647\u0627 \u0648\u0623\u0646\u0627
+        \u0639\u0631\u0648\u0633."
+    - who: jiddo
+      text: "\u0633\u0645\u0639\u062A\u0647\u0627\u061F \u0647\u0627\u064A \u0623\u0648\u0644
+        \u0648\u062D\u062F\u0629 \u0631\u062C\u0639\u062A \u0639\u0644\u0649 \u0627\u0644\u0628\u0644\u062F."
+  - id: shop
+    title: "\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u062F\u0643\u0627\u0646"
+    level: 8
+    about: shop
+    coins: 200
+    opening:
+    - who: hani
+      text: "\u0645\u0631\u062D\u0628\u0627\u060C \u0623\u0646\u0627 \u0647\u0627\u0646\u064A.
+        \u0623\u0628\u0648\u064A \u0633\u0643\u0651\u0631 \u0647\u0627\u0644\u062F\u0643\u0627\u0646
+        \u0648\u0623\u062E\u0630\u0646\u0627 \u0639\u0644\u0649 \u0639\u0645\u0651\u0627\u0646.
+        \u0648\u0645\u0646 \u064A\u0648\u0645\u0647\u0627 \u0627\u0644\u0645\u0641\u062A\u0627\u062D
+        \u0628\u062C\u064A\u0628\u062A\u064A."
+    - who: umkhaled
+      text: "\u0643\u0627\u0646 \u0623\u0628\u0648\u0643 \u064A\u0639\u0637\u064A\u0646\u0627
+        \u0627\u0644\u0633\u0643\u0651\u0631 \u0628\u0627\u0644\u062F\u064E\u0651\u064A\u0646\u060C
+        \u0648\u0639\u0645\u0631\u0647 \u0645\u0627 \u0643\u062A\u0628 \u0625\u0634\u064A
+        \u0628\u0627\u0644\u062F\u0641\u062A\u0631."
+    - who: hani
+      text: "\u0633\u0645\u0639\u062A \u0625\u0646 \u0627\u0644\u0639\u064A\u0646
+        \u0631\u062C\u0639\u062A. \u0642\u0644\u062A: \u0625\u0630\u0627 \u0627\u0644\u0645\u064A\u0651
+        \u0631\u062C\u0639\u062A\u060C \u0644\u064A\u0634 \u0623\u0646\u0627 \u0644\u0623\u061F"
+    ending:
+    - who: hani
+      text: "\u0641\u062A\u062D \u0627\u0644\u0628\u0627\u0628 \u0645\u0646 \u0623\u0648\u0644
+        \u0644\u0641\u0651\u0629! \u0643\u0623\u0646\u0647 \u0643\u0627\u0646 \u064A\u0633\u062A\u0646\u0651\u0627\u0646\u064A."
+    - who: teta
+      text: "\u0646\u0648\u0651\u0631 \u062F\u0643\u0627\u0646\u0643 \u064A\u0627
+        \u0647\u0627\u0646\u064A. \u0648\u0623\u0648\u0644 \u0643\u064A\u0633 \u0633\u0643\u0651\u0631
+        \u0639\u0644\u064A\u0651."
+  - id: school
+    title: "\u0627\u0644\u062C\u0631\u0633"
+    level: 13
+    about: school
+    coins: 700
+    opening:
+    - who: layla
+      text: "\u0622\u062E\u0631 \u0635\u0641 \u062F\u0631\u0651\u0633\u062A\u0647
+        \u0647\u0648\u0646 \u0643\u0627\u0646 \u0641\u064A\u0647 \u062B\u0644\u0627\u062B
+        \u0648\u0644\u0627\u062F. \u0627\u0644\u062C\u0631\u0633 \u0648\u0642\u0639
+        \u0628\u0639\u062F\u0647\u0627 \u0628\u0623\u0633\u0628\u0648\u0639\u060C
+        \u0648\u0645\u0627 \u062D\u062F\u0627 \u0631\u0641\u0639\u0647."
+    - who: mukhtar
+      text: "\u0648\u0625\u0630\u0627 \u0631\u0645\u0651\u0645\u0646\u0627\u0647\u0627\u060C
+        \u0645\u064A\u0646 \u0628\u062F\u0647 \u064A\u062A\u0639\u0644\u0651\u0645
+        \u0641\u064A\u0647\u0627\u061F"
+    - who: layla
+      text: "\u0625\u062D\u0646\u0627 \u0628\u0646\u0631\u0646\u0651 \u0627\u0644\u062C\u0631\u0633
+        \u064A\u0627 \u0645\u062E\u062A\u0627\u0631\u060C \u0648\u0627\u0644\u0648\u0644\u0627\u062F
+        \u0628\u064A\u0639\u0631\u0641\u0648\u0627 \u0627\u0644\u0637\u0631\u064A\u0642."
+    ending:
+    - who: layla
+      text: "\u0633\u0627\u0645\u0639\u064A\u0646\u061F \u0647\u0627\u062F \u0635\u0648\u062A
+        \u0627\u0644\u062C\u0631\u0633! \u0648\u0641\u064A \u0648\u0644\u062F\u064A\u0646
+        \u0648\u0627\u0642\u0641\u064A\u0646 \u0639\u0627\u0644\u0628\u0627\u0628
+        \u0645\u0646 \u0627\u0644\u0635\u0628\u062D."
+    - who: jiddo
+      text: "\u0627\u0644\u0642\u0631\u064A\u0629 \u0627\u0644\u0644\u064A \u0641\u064A\u0647\u0627
+        \u0648\u0644\u0627\u062F\u060C \u0645\u0627 \u0628\u062A\u0645\u0648\u062A."
+  - id: madafa
+    title: "\u0636\u0648\u0651 \u0627\u0644\u0645\u0636\u0627\u0641\u0629"
+    level: 18
+    about: madafa
+    coins: 2000
+    opening:
+    - who: mukhtar
+      text: "\u0628\u0647\u0627\u0644\u0645\u0636\u0627\u0641\u0629 \u0627\u0646\u062D\u0644\u0651\u062A
+        \u0643\u0644 \u0645\u0634\u0643\u0644\u0629 \u0628\u0627\u0644\u0628\u0644\u062F.
+        \u0644\u062D\u062F \u0645\u0627 \u0648\u0635\u0644\u062A \u0627\u0644\u0645\u0634\u0643\u0644\u0629
+        \u0627\u0644\u0644\u064A \u0645\u0627 \u0642\u062F\u0631\u0646\u0627 \u0639\u0644\u064A\u0647\u0627:
+        \u0627\u0644\u0643\u0644 \u0628\u062F\u0647 \u064A\u0631\u0648\u062D."
+    - who: abusaleem
+      text: "\u0623\u0646\u0627 \u0622\u062E\u0631 \u0648\u0627\u062D\u062F \u0637\u0641\u0649
+        \u0627\u0644\u0636\u0648\u0651 \u0641\u064A\u0647\u0627. \u0648\u0636\u0644\u0651\u064A\u062A
+        \u0632\u0639\u0644\u0627\u0646 \u0645\u0646 \u062D\u0627\u0644\u064A."
+    - who: jiddo
+      text: "\u0628\u0646\u0634\u0639\u0644\u0647 \u0645\u0631\u0629 \u062B\u0627\u0646\u064A\u0629\u060C
+        \u0648\u0628\u062A\u0635\u0628\u0651 \u0625\u0646\u062A \u0623\u0648\u0644
+        \u0641\u0646\u062C\u0627\u0646."
+    ending:
+    - who: abusaleem
+      text: "\u062A\u0641\u0636\u0651\u0644\u0648\u0627\u060C \u0627\u0644\u0642\u0647\u0648\u0629
+        \u0639\u0627\u0644\u0646\u0627\u0631 \u0648\u0627\u0644\u062F\u0644\u0651\u0629
+        \u0645\u0627 \u0628\u062A\u0628\u0631\u062F."
+    - who: mukhtar
+      text: "\u0625\u062C\u0627\u0646\u064A \u062B\u0644\u0627\u062B \u0639\u064A\u0644
+        \u0627\u0644\u064A\u0648\u0645 \u064A\u0633\u0623\u0644\u0648\u0627 \u0639\u0646
+        \u062F\u0648\u0631\u0647\u0645 \u0627\u0644\u0642\u062F\u064A\u0645\u0629.
+        \u062B\u0644\u0627\u062B!"
+  - id: square
+    title: "\u0634\u062C\u0631\u0629 \u0627\u0644\u0633\u0627\u062D\u0629"
+    level: 23
+    about: square
+    coins: 5000
+    opening:
+    - who: fatima
+      text: "\u062A\u062D\u062A \u0647\u0627\u0644\u0634\u062C\u0631\u0629 \u062E\u0637\u0628\u0646\u064A
+        \u0623\u0628\u0648 \u0627\u0644\u0639\u0628\u062F\u060C \u0627\u0644\u0644\u0647
+        \u064A\u0631\u062D\u0645\u0647. \u0648\u0644\u0645\u0627 \u0642\u0637\u0639\u0648\u0647\u0627\u060C
+        \u062D\u0633\u0651\u064A\u062A \u0627\u0644\u0628\u0644\u062F \u0643\u0644\u0647\u0627
+        \u0627\u0646\u0642\u0637\u0639\u062A."
+    - who: sameer
+      text: "\u0627\u0644\u062C\u0630\u0639 \u0644\u0633\u0627 \u0623\u062E\u0636\u0631
+        \u0645\u0646 \u062C\u0648\u0651\u0627\u060C \u0634\u0641\u062A\u0647 \u0628\u0639\u064A\u0646\u064A!"
+    - who: teta
+      text: "\u0627\u0644\u0634\u062C\u0631\u0629 \u0627\u0644\u0644\u064A \u062C\u0630\u0631\u0647\u0627
+        \u0623\u062E\u0636\u0631\u060C \u0628\u062F\u0647\u0627 \u0628\u0633 \u062D\u062F\u0627
+        \u064A\u0635\u062F\u0651\u0642\u0647\u0627."
+    ending:
+    - who: umkhaled
+      text: "\u0627\u0644\u0633\u0627\u062D\u0629 \u0636\u0648\u0651\u062A! \u0627\u0644\u064A\u0648\u0645
+        \u0627\u0644\u0639\u0634\u0627 \u0647\u0648\u0646\u060C \u0648\u0643\u0644
+        \u062F\u0627\u0631 \u0628\u062A\u062C\u064A\u0628 \u0635\u062D\u0646."
+    - who: jiddo
+      text: "\u0645\u0646 \u0632\u0645\u0627\u0646 \u0645\u0627 \u0633\u0645\u0639\u062A
+        \u0627\u0644\u0642\u0631\u064A\u0629 \u0628\u062A\u0636\u062D\u0643 \u0628\u0635\u0648\u062A
+        \u0648\u0627\u062D\u062F."
+  - id: home
+    title: "\u0623\u0631\u0636 \u0627\u0644\u062C\u062F"
+    level: 26
+    about: house
+    coins: 12000
+    opening:
+    - who: teta
+      text: "\u0648\u0635\u0644\u0646\u064A \u0645\u0643\u062A\u0648\u0628 \u0645\u0646
+        \u062E\u0627\u0644\u0643: \u0628\u062F\u0647\u0645 \u064A\u0631\u062C\u0639\u0648\u0627
+        \u0643\u0644\u0647\u0645. \u0628\u0633 \u0648\u064A\u0646 \u0628\u062F\u0647\u0645
+        \u064A\u0646\u0627\u0645\u0648\u0627 \u064A\u0627 \u062D\u0628\u064A\u0628\u064A\u061F"
+    - who: jiddo
+      text: "\u0627\u0644\u0628\u064A\u062A \u0627\u0644\u0644\u064A \u0628\u064A\u0648\u0633\u0639
+        \u0642\u0644\u0648\u0628\u0646\u0627\u060C \u0628\u0646\u062E\u0644\u0651\u064A\u0647
+        \u064A\u0648\u0633\u0639\u0647\u0645."
+    - who: jiddo
+      text: "\u0643\u0645\u0651\u0644 \u0627\u0644\u062F\u0627\u0631\u060C \u0648\u062E\u0644\u0651\u064A
+        \u0627\u0644\u0636\u0648\u0651 \u0634\u0627\u0639\u0644 \u0639\u0627\u0644\u0628\u0627\u0628."
+    ending:
+    - who: teta
+      text: "\u062D\u0637\u0651\u064A\u062A \u062B\u0645\u0646 \u0641\u0631\u0627\u0634
+        \u0632\u064A\u0627\u062F\u0629\u060C \u0648\u0645\u0627 \u0643\u0641\u0651\u0648\u0627.
+        \u0627\u0644\u062D\u0645\u062F \u0644\u0644\u0647 \u0625\u0646\u0647\u0645
+        \u0645\u0627 \u0643\u0641\u0651\u0648\u0627."
+    - who: jiddo
+      text: "\u0643\u0646\u062A \u062E\u0627\u064A\u0641 \u0623\u0643\u0648\u0646
+        \u0622\u062E\u0631 \u0648\u0627\u062D\u062F \u0628\u064A\u0639\u0631\u0641
+        \u0627\u0633\u0645 \u0647\u0627\u0644\u0623\u0631\u0636."
+    - who: jiddo
+      text: "\u0647\u0633\u0647 \u0635\u0627\u0631\u062A \u062A\u0639\u0631\u0641
+        \u0627\u0633\u0645\u0643 \u0625\u0646\u062A."
+  house:
+  - title: "\u0628\u064A\u062A \u0627\u0644\u062C\u062F \u0627\u0644\u0642\u062F\u064A\u0645"
+    level: 1
+    price: 0
+    beauty: 0
+  - title: "\u062A\u0631\u0645\u064A\u0645 \u0648\u0639\u0631\u064A\u0634\u0629"
+    level: 9
+    price: 1200
+    beauty: 16
+  - title: "\u0639\u0644\u0651\u064A\u0629 \u0648\u0642\u0628\u0651\u0629"
+    level: 17
+    price: 8000
+    beauty: 32
+  - title: "\u0642\u0648\u0633 \u0627\u0644\u0648\u0631\u062F \u0648\u0627\u0644\u0636\u0648"
+    level: 26
+    price: 35000
+    beauty: 56
+  photos:
+  - id: donkey
+    title: "\u0623\u0628\u0648 \u0635\u0627\u0628\u0631 \u0627\u0644\u0623\u0648\u0644"
+    text: "\u0647\u0627\u062F \u0623\u0646\u0627 \u0648\u0623\u0628\u0648 \u0635\u0627\u0628\u0631
+      \u0627\u0644\u0623\u0648\u0644. \u0643\u0627\u0646 \u064A\u0639\u0631\u0641
+      \u0637\u0631\u064A\u0642 \u0627\u0644\u0645\u0639\u0635\u0631\u0629 \u0623\u062D\u0633\u0646
+      \u0645\u0646\u064A."
+    hint: "\u0628\u064A\u0646 \u062D\u062C\u0627\u0631 \u0627\u0644\u0645\u0639\u0635\u0631\u0629"
+    counter: get:oil
+    target: 6
+    picture: {fileID: 2800000, guid: 7c27e5efb0fcb4045a5d055c13e8ea11, type: 3}
+  - id: well
+    title: "\u0639\u0646\u062F \u0627\u0644\u0628\u064A\u0631"
+    text: "\u0623\u0646\u0627 \u0648\u0623\u062E\u062A\u064A \u0639\u0646\u062F \u0627\u0644\u0628\u064A\u0631.
+      \u0643\u0646\u0651\u0627 \u0646\u062A\u0633\u0627\u0628\u0642 \u0645\u064A\u0646
+      \u064A\u0639\u0628\u0651\u064A \u0623\u0648\u0644\u060C \u0648\u0643\u0646\u062A
+      \u0623\u062E\u0633\u0631 \u062F\u0627\u064A\u0645\u0627\u064B."
+    hint: "\u0628\u0642\u0627\u0639 \u0627\u0644\u0628\u064A\u0631"
+    counter: water
+    target: 20
+    picture: {fileID: 2800000, guid: b1c83f1f1ae324e4a9ed588d825a5f66, type: 3}
+  - id: harvest
+    title: "\u0645\u0648\u0633\u0645 \u0627\u0644\u0632\u064A\u062A\u0648\u0646"
+    text: "\u0623\u0648\u0644 \u0645\u0648\u0633\u0645 \u0625\u0644\u0646\u0627 \u0633\u0648\u0627
+      \u0623\u0646\u0627 \u0648\u0627\u0644\u062A\u064A\u062A\u0627. \u0637\u0644\u0639
+      \u0627\u0644\u0632\u064A\u062A \u0623\u062E\u0636\u0631\u060C \u0648\u0627\u0644\u062A\u0639\u0628
+      \u0645\u0627 \u062D\u0633\u0651\u064A\u0646\u0627 \u0641\u064A\u0647."
+    hint: "\u0628\u064A\u0646 \u0623\u063A\u0635\u0627\u0646 \u0627\u0644\u0632\u064A\u062A\u0648\u0646"
+    counter: get:olive
+    target: 45
+    picture: {fileID: 2800000, guid: e6f51aef9c4882447a2bef200c897c6e, type: 3}
+  - id: house
+    title: "\u0633\u0642\u0641 \u0627\u0644\u062F\u0627\u0631"
+    text: "\u064A\u0648\u0645 \u0633\u0643\u0651\u0631\u0646\u0627 \u0633\u0642\u0641
+      \u0627\u0644\u062F\u0627\u0631. \u0627\u0644\u0642\u0631\u064A\u0629 \u0643\u0644\u0647\u0627
+      \u0625\u062C\u062A\u060C \u0648\u0623\u0628\u0648\u064A \u0628\u0643\u0649
+      \u0648\u062D\u0643\u0649 \u0625\u0646\u0647 \u063A\u0628\u0631\u0629."
+    hint: "\u0648\u0631\u0627 \u0627\u0644\u0634\u0648\u0643 \u0628\u0627\u0644\u0623\u0631\u0636
+      \u0627\u0644\u062C\u062F\u064A\u062F\u0629"
+    counter: land
+    target: 1
+    picture: {fileID: 2800000, guid: 2e8893b3109853a48b6e5f7e2f15eeb3, type: 3}
+  - id: shop
+    title: "\u062F\u0643\u0627\u0646 \u0623\u0628\u0648 \u0647\u0627\u0646\u064A"
+    text: "\u0623\u0628\u0648 \u0647\u0627\u0646\u064A \u0639\u0628\u0627\u0628 \u062F\u0643\u0627\u0646\u0647.
+      \u0627\u0644\u0648\u0644\u062F \u0627\u0644\u0644\u064A \u0628\u064A\u062A\u0637\u0644\u0651\u0639
+      \u0639\u0627\u0644\u0633\u0643\u0627\u0643\u0631\u061F \u0647\u0627\u062F \u0623\u0646\u0627."
+    hint: "\u0628\u064A\u0646 \u0631\u0641\u0648\u0641 \u0627\u0644\u062F\u0643\u0627\u0646"
+    counter: place:shop
+    target: 2
+    picture: {fileID: 2800000, guid: 84ab09a01258b9a4e973dce2549eeda6, type: 3}
+  - id: school
+    title: "\u0635\u0641 \u0633\u0646\u0629 1962"
+    text: "\u0623\u0648\u0644 \u0635\u0641 \u0628\u0627\u0644\u0645\u062F\u0631\u0633\u0629.
+      \u062E\u0645\u0633 \u0648\u0644\u0627\u062F \u0648\u0643\u062A\u0627\u0628
+      \u0648\u0627\u062D\u062F\u060C \u0648\u0643\u0646\u0651\u0627 \u0646\u062D\u0641\u0638\u0647
+      \u0643\u0644\u0647."
+    hint: "\u0628\u062F\u0631\u062C \u0627\u0644\u0645\u062F\u0631\u0633\u0629"
+    counter: place:school
+    target: 2
+    picture: {fileID: 2800000, guid: 91c2fe21c5aa7014bb7e5a346ad3b97f, type: 3}
+  - id: wedding
+    title: "\u0639\u0631\u0633\u0646\u0627 \u0628\u0627\u0644\u0633\u0627\u062D\u0629"
+    text: "\u0639\u0631\u0633\u064A \u0623\u0646\u0627 \u0648\u0627\u0644\u062A\u064A\u062A\u0627
+      \u0628\u0627\u0644\u0633\u0627\u062D\u0629. \u062B\u0644\u0627\u062B \u0623\u064A\u0627\u0645
+      \u062F\u0628\u0643\u0629\u060C \u0648\u0631\u062C\u0644\u064A \u0644\u0644\u064A\u0648\u0645
+      \u0628\u062A\u0648\u062C\u0639\u0646\u064A."
+    hint: "\u0628\u0622\u062E\u0631 \u0627\u0644\u0645\u062E\u0632\u0646"
+    counter: store
+    target: 4
+    picture: {fileID: 2800000, guid: 19029aa555d95524699dec1457e84437, type: 3}
+  - id: family
+    title: "\u0627\u0644\u0639\u064A\u0644\u0629 \u0643\u0644\u0647\u0627"
+    text: "\u0622\u062E\u0631 \u0635\u0648\u0631\u0629 \u0642\u0628\u0644 \u0645\u0627
+      \u064A\u062A\u0641\u0631\u0651\u0642\u0648\u0627. \u0643\u0646\u062A \u0623\u0648\u0639\u062F\u0647\u0645
+      \u0643\u0644 \u0633\u0646\u0629 \u0625\u0646\u0647\u0627 \u0628\u062A\u062A\u0639\u0627\u062F."
+    hint: "\u0628\u0639\u0644\u0651\u064A\u0629 \u0627\u0644\u0628\u064A\u062A"
+    counter: house
+    target: 2
+    picture: {fileID: 2800000, guid: c5e93369d14ae1a41bae5ccc09165ac4, type: 3}
+  decor:
+  - id: jar
+    title: "\u062C\u0631\u0629 \u062C\u0647\u0646\u0645\u064A\u0629"
+    level: 3
+    beauty: 2
+    price: 50
+    radius: 0.45
+    icon: {fileID: 2800000, guid: a4457a8a90e7e1b49b0ca4c2bb2cb810, type: 3}
+  - id: fence
+    title: "\u0633\u064A\u0627\u062C"
+    level: 4
+    beauty: 1
+    price: 30
+    radius: 1
+    icon: {fileID: 2800000, guid: 1313fde91bdfacb4eaf87d4fa3e7eec4, type: 3}
+  - id: tiles
+    title: "\u0628\u0644\u0627\u0637 \u0645\u0644\u0648\u0651\u0646"
+    level: 4
+    beauty: 1
+    price: 25
+    radius: 0.65
+    icon: {fileID: 2800000, guid: 3037ba709a1252a4f8befccaa4b3539f, type: 3}
+  - id: roses
+    title: "\u062D\u0648\u0636 \u0648\u0631\u062F"
+    level: 5
+    beauty: 4
+    price: 120
+    radius: 0.65
+    icon: {fileID: 2800000, guid: 76ca195a7f859a6488c5863d42d84e20, type: 3}
+  - id: bench
+    title: "\u0645\u0642\u0639\u062F \u062E\u0634\u0628"
+    level: 6
+    beauty: 4
+    price: 160
+    radius: 0.7
+    icon: {fileID: 2800000, guid: 41f11ab31d8237949ab3a1d897873743, type: 3}
+  - id: lantern
+    title: "\u0641\u0627\u0646\u0648\u0633"
+    level: 7
+    beauty: 5
+    price: 220
+    radius: 0.35
+    icon: {fileID: 2800000, guid: a6ad120af0ee5b149a21f88acc140ee8, type: 3}
+  - id: sunflowers
+    title: "\u0639\u0628\u0651\u0627\u062F \u0634\u0645\u0633"
+    level: 8
+    beauty: 6
+    price: 280
+    radius: 0.6
+    icon: {fileID: 2800000, guid: 3e949a737751ec044a1e0a977e2b1919, type: 3}
+  - id: scarecrow
+    title: "\u0641\u0632\u0651\u0627\u0639\u0629"
+    level: 9
+    beauty: 7
+    price: 400
+    radius: 0.6
+    icon: {fileID: 2800000, guid: 1bc9b2039affce6428d776bd2bb8ca0a, type: 3}
+  - id: swing
+    title: "\u0645\u0631\u062C\u064A\u062D\u0629"
+    level: 11
+    beauty: 10
+    price: 900
+    radius: 1.1
+    icon: {fileID: 2800000, guid: 7106519342af9fe4f82666b2016aecd0, type: 3}
+  - id: majlis
+    title: "\u062C\u0644\u0633\u0629 \u0639\u0631\u0628\u064A\u0629"
+    level: 13
+    beauty: 13
+    price: 1600
+    radius: 1.1
+    icon: {fileID: 2800000, guid: fdea8085ac7575a4bb87567080deacc5, type: 3}
+  - id: arch
+    title: "\u0642\u0648\u0633 \u0648\u0631\u062F"
+    level: 15
+    beauty: 16
+    price: 2600
+    radius: 0.8
+    icon: {fileID: 2800000, guid: 1ff011b7358bca8429817a0031478fce, type: 3}
+  - id: dovecote
+    title: "\u0628\u0631\u062C \u062D\u0645\u0627\u0645"
+    level: 18
+    beauty: 20
+    price: 5000
+    radius: 0.75
+    icon: {fileID: 2800000, guid: 695d0e244191b6248b905cd6e66d655b, type: 3}
+  - id: fountain
+    title: "\u0646\u0627\u0641\u0648\u0631\u0629"
+    level: 21
+    beauty: 30
+    price: 11000
+    radius: 1
+    icon: {fileID: 2800000, guid: c4aa31eda011b6344a777690b0bbd710, type: 3}
+  friendSteps: 0300000008000000100000001c0000002d000000
   orders:
     slots: 3
     coinFactor: 1.6
     nextSeconds: 8
     skipSeconds: 45
+    goldLevel: 5
+    goldOneIn: 9
+    goldFactor: 1.8
+    goldSeconds: 900
   xpPerLevel: 0a0000001e0000003c0000006400000096000000dc0000002c0100009001000008020000bc020000840300007e04000078050000a40600000208000060090000f00a0000b20c0000740e0000681000008e120000b41400000c17000064190000201c0000dc1e0000fc2100001c250000a0280000
   levelCoins: 10

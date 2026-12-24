@@ -28,6 +28,9 @@ namespace Qarya
             var shop = workshops.FirstOrDefault(w => config.workshops[w.spot.index].id == focus);
             if (shop) return shop.transform.position;
             var kind = trees.Where(t => config.trees[t.spot.index].itemId == focus).ToArray();
+            if (focus == "house") return house.transform.position;
+            var ruin = places.FirstOrDefault(p => config.places[p.spot.index].id == focus);
+            if (ruin) return ruin.transform.position;
             var tree = kind.FirstOrDefault(t => Farm.TreeStatus(t.spot.index) is SiteStatus.Ready or SiteStatus.ForSale) ?? kind.FirstOrDefault();
             return tree ? tree.transform.position : null;
         }
@@ -36,6 +39,7 @@ namespace Qarya
         {
             var goal = Farm.Goal;
             if (goal == null || rig.InIntro || (!hud.Guiding && Time.time > pointUntil)) { hud.Point(null); return; }
+            if (InScene || yard.Open) { hud.Point(null); return; }
             if (hud.PanelOpen)
             {
                 int ready = Enumerable.Range(0, Farm.State.orders.Count).FirstOrDefault(Farm.CanDeliver);
@@ -44,6 +48,7 @@ namespace Qarya
             }
             switch (goal.focus)
             {
+                case "": if (!hud.PointAt("decorate")) hud.Point(null); break;
                 case "plot": PointAtPlot(goal.id == "harvest"); break;
                 case { } f when f.StartsWith("seeds:"):
                     if (hud.Seed == f[6..]) PointAtPlot(false);

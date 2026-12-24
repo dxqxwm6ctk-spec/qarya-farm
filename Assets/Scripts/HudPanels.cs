@@ -23,7 +23,10 @@ namespace Qarya
         bool closeOnClick;
 
         public bool PanelOpen => content != null;
-        public void OpenOrders() => Open("طلبات أهل القرية", BuildOrders);
+        LineDef greeting;
+        public void OpenOrders() { greeting = null; Open("طلبات أهل القرية", BuildOrders); }
+        /// <summary>The orders, with a word from the customer who was tapped.</summary>
+        public void OpenOrders(LineDef from) { greeting = from; Open("طلبات أهل القرية", BuildOrders); }
         public void OpenStorage() => Open("المخزن", BuildStorage);
         public void ClosePanel() => Open(null, null);
 
@@ -91,6 +94,12 @@ namespace Qarya
 
         void BuildOrders()
         {
+            if (greeting != null)
+            {
+                var strip = Box(window, "greeting");
+                Icon(strip, Face(greeting.who), "face");
+                Text(strip, greeting.text, "greeting-text");
+            }
             var row = Box(window, "cards");
             for (int i = 0; i < farm.State.orders.Count; i++)
             {
@@ -105,7 +114,15 @@ namespace Qarya
                     live += () => wait.text = $"{farm.OrderSecondsLeft(order)} ثانية";
                     continue;
                 }
-                var head = Box(card, "card-head");
+                card.EnableInClassList("card-gold", order.Gold);
+                if (order.Gold)
+                {
+                    var left = Text(card, "", "gold-time");
+                    live += () => left.text = $"طلب ذهبي: {farm.GoldSecondsLeft(order) / 60}:{farm.GoldSecondsLeft(order) % 60:00}";
+                }
+                var head = new Button(() => OpenFriend(Array.FindIndex(config.customers, c => c.name == order.customer))) { name = $"who-{i}" };
+                head.AddToClassList("card-head");
+                card.Add(head);
                 Icon(head, Face(order.customer), "face");
                 Text(head, order.customer, "card-name");
                 foreach (var line in order.lines) Need(card, line.cropId, farm.StockOf(line.cropId), line.count);
@@ -149,7 +166,7 @@ namespace Qarya
                 Text(names, count.ToString(), "tile-count");
                 var price = Box(names, "reward");
                 Icon(price, coinIcon, "reward-icon");
-                Text(price, item.sellPrice.ToString(), "reward-text");
+                Text(price, farm.PriceOf(item).ToString(), "reward-text");
                 var buttons = Box(tile, "tile-buttons");
                 SellButton(buttons, "بيع 1", $"sell-one-{item.id}", item.id, 1, count > 0);
                 SellButton(buttons, "بيع الكل", $"sell-all-{item.id}", item.id, count, count > 0);

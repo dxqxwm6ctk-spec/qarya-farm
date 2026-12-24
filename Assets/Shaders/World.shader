@@ -13,7 +13,7 @@ Shader "Qarya/World"
             float _WindStrength;
         CBUFFER_END
         float _QaryaNight;
-        float4 _QaryaLamps[8]; // xyz position, w reach
+        float4 _QaryaLamps[12]; // xyz position, w reach
         float3 _LightDirection;
 
         float3 WorldWithWind(float3 os, float weight)
@@ -85,7 +85,7 @@ Shader "Qarya/World"
                 float back = pow(saturate(dot(-view, sun.direction) * 0.5 + 0.5), 3) * leaf * sun.shadowAttenuation;
                 float rim = pow(1 - saturate(dot(n, view)), 4) * saturate(n.y + 0.3);
                 float3 light = SampleSH(n) + sun.color * (lit + back * 0.5 + rim * 0.22 * sun.shadowAttenuation);
-                UNITY_LOOP for (int k = 0; k < 8; k++)
+                UNITY_LOOP for (int k = 0; k < 12; k++)
                 {
                     float3 to = _QaryaLamps[k].xyz - i.ws;
                     float fall = saturate(1 - dot(to, to) / max(_QaryaLamps[k].w * _QaryaLamps[k].w, 0.01));

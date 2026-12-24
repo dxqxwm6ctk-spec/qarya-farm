@@ -147,6 +147,7 @@ namespace Qarya.Tests
                 {
                     var farm = Rich(30);
                     farm.State.coins = 100_000;
+                    if (recipe.friend != "") farm.Once($"recipe:{recipe.output}");
                     var shop = farm.WorkshopOf(def.id);
                     Assert.IsFalse(shop.Start(recipe), "not owned");
                     Assert.IsTrue(shop.Buy(), def.id);
@@ -298,7 +299,7 @@ namespace Qarya.Tests
             foreach (var g in config.goals.Where(g => g.counter.Contains(':')))
             {
                 var id = g.counter.Split(':')[1];
-                Assert.IsTrue(config.Item(id) != null || config.Workshop(id) != null, g.id);
+                Assert.IsTrue(config.Item(id) != null || config.Workshop(id) != null || config.Place(id) != null, g.id);
             }
         }
 
@@ -415,9 +416,14 @@ namespace Qarya.Tests
             // Needs of the open orders and of the workshops come first.
             var need = new System.Collections.Generic.Dictionary<string, int>();
             void Want(string id, int n) { need.TryGetValue(id, out int had); need[id] = had + n; }
+            // What the next repair needs is not cooked or baked away.
+            var saved = new Stack[0];
             foreach (var line in farm.State.orders.SelectMany(o => o.lines)) Want(line.cropId, line.count);
             foreach (var w in farm.Workshops.Where(w => w.Data.owned))
-                foreach (var r in w.Def.recipes.Where(r => r.level <= farm.State.level)) foreach (var i in r.inputs) Want(i.id, i.count);
+                foreach (var r in w.Def.recipes.Where(farm.Knows)) foreach (var i in r.inputs) Want(i.id, i.count);
+
+            if (config.places.FirstOrDefault(p => farm.PlaceOpen(p) && !farm.Restored(p.id)) is { } ruin) saved = ruin.steps[farm.PlaceStep(ruin)].items;
+            foreach (var i in saved) Want(i.id, i.count);
 
             for (int i = 0; i < 3; i++) farm.Deliver(i);
             var crops = config.crops.Where(c => c.level <= farm.State.level).ToArray();
@@ -437,9 +443,13 @@ namespace Qarya.Tests
                 if (w.Buy()) bought?.Invoke(w.Def.id);
                 w.Collect();
                 // The recipe there is least of goes first.
-                foreach (var r in w.Def.recipes.OrderBy(r => farm.StockOf(r.output))) w.Start(r);
+                foreach (var r in w.Def.recipes.OrderBy(r => farm.StockOf(r.output)))
+                    if (r.inputs.All(i => farm.StockOf(i.id) - i.count >= saved.Where(s => s.id == i.id).Sum(s => s.count))) w.Start(r);
                 if (w.Next != null && farm.State.coins > w.NextPrice * 2 && w.Upgrade()) bought?.Invoke(w.Def.id + "+");
             }
+            foreach (var place in config.places) if (farm.State.coins > (farm.Restored(place.id) ? 0 : place.steps[farm.PlaceStep(place)].coins * 1.3f) && farm.Restore(place)) bought?.Invoke(place.id);
+            if (farm.NextHouse != null && farm.State.coins > farm.NextHouse.price * 1.5f && farm.GrowHouse()) bought?.Invoke("house");
+            if (farm.Chapter is { } c && farm.ChapterReady(c)) farm.EndChapter(c);
             foreach (var land in config.lands) if (farm.BuyLand(land)) bought?.Invoke(land.id);
             if (farm.NextStore != null && farm.State.coins > farm.NextStore.price * 1.5f) farm.GrowStore();
             foreach (var item in config.items)
@@ -480,6 +490,102 @@ namespace Qarya.Tests
             TestContext.WriteLine($"PACE two weeks, seed {seed}, level/coins per day:{days} | bought at level:{bought} | goal {farm.Goal?.id}");
             Assert.AreEqual(0, stuck, "every visit must bring progress");
             Assert.GreaterOrEqual(farm.State.level, 24);
+        }
+
+        [Test]
+        public void Places_AreRepairedInOrder_AndHelp()
+        {
+            var farm = Rich(30);
+            var (spring, shop) = (config.places[0], config.places[1]);
+            Assert.IsFalse(farm.Restore(spring), "needs goods");
+            Assert.IsFalse(farm.PlaceOpen(shop), "the spring comes first");
+            while (!farm.Restored(spring.id))
+            {
+                foreach (var i in spring.steps[farm.PlaceStep(spring)].items) Give(farm, i.id, i.count);
+                Assert.IsTrue(farm.Restore(spring));
+            }
+            Assert.IsFalse(farm.Restore(spring));
+            Assert.AreEqual((config.waterPerFill + 4, true), (farm.WaterMax, farm.PlaceOpen(shop)));
+            Assert.AreEqual(spring.id, farm.Chapter.about);
+            Assert.IsTrue(farm.ChapterReady(farm.Chapter));
+            farm.EndChapter(farm.Chapter);
+            Assert.AreEqual("shop", farm.Chapter.about);
+        }
+
+        [Test]
+        public void Friends_GiveWhatTheyPromise()
+        {
+            var farm = Rich(12);
+            foreach (var who in config.customers)
+            {
+                Assert.AreEqual((config.friendSteps.Length, config.friendSteps.Length), (who.gifts.Length, who.tales.Length), who.id);
+                foreach (var g in who.gifts.Select(g => g.Split(':')))
+                    Assert.IsTrue(g[0] == "tale" || g[0] == "coins" && int.Parse(g[1]) > 0 || g[0] == "decor" && config.Decor(g[1]) != null || g[0] == "recipe" && config.Item(g[1]) != null, string.Join(":", g));
+            }
+            var sameer = config.Customer("سمير الخبّاز");
+            int hearts = 0;
+            farm.Befriended += (_, h) => hearts = h;
+            var kaak = farm.WorkshopOf("oven").Recipe("kaak");
+            Assert.IsFalse(farm.Knows(kaak));
+            for (int i = 0; i < 8; i++)
+            {
+                var o = farm.State.orders[0];
+                o.customer = sameer.name; o.lines.Clear(); o.lines.Add(new StockData { cropId = "wheat", count = 1 });
+                Give(farm, "wheat", 1);
+                Assert.IsTrue(farm.Deliver(0));
+            }
+            Assert.AreEqual((2, true), (hearts, farm.Knows(kaak)));
+        }
+
+        [Test]
+        public void GoldenOrders_ComePayMore_AndLeave()
+        {
+            var farm = Make(null, 4);
+            farm.State.level = 20;
+            OrderData gold = null;
+            for (int i = 0; i < 400 && gold == null; i++)
+            {
+                foreach (int s in new[] { 0, 1, 2 }) farm.Skip(s);
+                now += 46_000;
+                farm.Tick();
+                Assert.LessOrEqual(farm.State.orders.Count(o => o.Gold), 1);
+                gold = farm.State.orders.FirstOrDefault(o => o.Gold);
+            }
+            Assert.IsNotNull(gold);
+            Assert.Greater(gold.coins, gold.lines.Sum(l => l.count * config.Item(l.cropId).sellPrice) * 2.5f);
+            now += (long)(config.orders.goldSeconds * 1000) + 1000;
+            farm.Tick();
+            Assert.IsFalse(gold.Gold);
+        }
+
+        [Test]
+        public void Decorations_CostOnce_AndBringBeauty()
+        {
+            var farm = Rich(10);
+            var (jar, bench) = (config.Decor("jar"), config.Decor("bench"));
+            int coins = farm.State.coins;
+            var piece = farm.PlaceDecor(jar, 5, 5, 0);
+            Assert.AreEqual((coins - jar.price, jar.beauty), (farm.State.coins, farm.Beauty));
+            Assert.IsFalse(farm.DecorFits(bench, 5.3f, 5));
+            Assert.IsTrue(farm.DecorFits(jar, 5.3f, 5, piece));
+            farm.StoreDecor(piece);
+            Assert.AreEqual((1, 0), (farm.Stored("jar"), farm.Beauty));
+            farm.PlaceDecor(jar, 7, 7, 2);
+            Assert.AreEqual((coins - jar.price, 1), (farm.State.coins, farm.State.decor.Count), "a stored piece is free");
+            Assert.IsNull(farm.PlaceDecor(config.Decor("fountain"), 0, 0, 0), "level 21");
+        }
+
+        [Test]
+        public void Story_IsComplete()
+        {
+            Assert.AreEqual(6, config.chapters.Length);
+            foreach (var c in config.chapters)
+            {
+                Assert.IsTrue(c.about == "house" || config.Place(c.about) != null, c.id);
+                Assert.IsTrue(c.opening.Length > 0 && c.ending.Length > 0);
+            }
+            foreach (var p in config.photos) Assert.IsTrue(p.counter != "" && p.text != "" && p.hint != "");
+            for (int level = 2; level <= 30; level++) TestContext.WriteLine($"level {level}: {string.Join(", ", config.UnlocksAt(level))}");
         }
     }
 }

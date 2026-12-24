@@ -872,3 +872,214 @@ cyl("red", (.14, -.2, .12), .15, .05, 20, (math.pi / 2, 0, .3)); cyl("cuke2", (.
 for i in range(6): a = i * 1.05; ball("dark", (.13 + .08 * math.cos(a), -.235, .12 + .08 * math.sin(a)), .012, 1.3, 1)
 export("item_watermelon", ao=.2)
 box("red", (0, .02, .2), (.44, .1, .4), (-.25, 0, 0), .02); box("cream", (.012, -.01, .2), (.4, .09, .36), (-.25, 0, 0), .01); box("red", (0, -.06, .2), (.44, .03, .4), (-.25, 0, 0), .015); box("gold", (0, -.085, .22), (.2, .02, .16), (-.25, 0, 0), .01); export("item_book", ao=.2)
+
+# ---------- batch 3: the village ----------
+def painted(name, door, frame, dome, floor2, extra=None):
+    old = COLORS["door"], COLORS["frame"]; COLORS["door"], COLORS["frame"] = door, frame
+    if ONLY and not name.startswith(tuple(ONLY)): COLORS["door"], COLORS["frame"] = old; return
+    if extra: extra()
+    house(name, dome, floor2); COLORS["door"], COLORS["frame"] = old
+R.seed(83)
+painted("house_1", "3E62A8", "2C467C", True, False); painted("house_2", "5E8C4A", "446A36", True, False); painted("house_3", "B5552E", "8A3D20", True, False); painted("house_4", "8E5BB5", "694388", True, False)
+def props_bread():
+    box("wood", (2.35, -.9, .5), (.7, .5, .06)); [cyl("wood2", (2.35 + a * .28, -.9 + b * .18, .24), .03, .5, 6) for a in (-1, 1) for b in (-1, 1)]
+    for i in range(3): ball("crust", (2.2 + i * .15, -.9, .56), .12, .4, 2)
+def props_oil(): [(ball("clay", (2.2 + i * .35, -1.1 + (i % 2) * .3, .28), .2, 1.4, 2), cyl("clay2", (2.2 + i * .35, -1.1 + (i % 2) * .3, .6), .07, .14, 9)) for i in range(3)]
+def props_herbs():
+    for i in range(3): box("wood2", (2.25, -1.1 + i * .6, .16), (.8, .4, .3)); foliage(["mintl", "mintl2"], [((2.25, -1.1 + i * .6, .42), .22)], 50, .035, .1)
+def props_seat(): box("wood", (2.3, -.8, .42), (.55, 1.4, .08)); box("wood", (2.6, -.8, .75), (.07, 1.4, .5)); box("red", (2.3, -.8, .5), (.5, 1.3, .08)); [cyl("wood2", (2.3 + a * .22, -.8 + b * .6, .2), .04, .4, 6) for a in (-1, 1) for b in (-1, 1)]
+def props_sacks(): [(ball("sand", (2.2 + (i % 2) * .42, -1.2 + i * .35, .26), .25, 1.1, 2), ball("gold", (2.2 + (i % 2) * .42, -1.2 + i * .35, .5), .13, .5, 2)) for i in range(3)]
+def props_books():
+    box("wood", (2.35, -.8, .5), (.75, 1.1, .06)); [cyl("wood2", (2.35 + a * .3, -.8 + b * .48, .24), .03, .5, 6) for a in (-1, 1) for b in (-1, 1)]
+    for i in range(5): box(("red", "blue", "gold", "teal", "plum")[i], (2.3 + U(-.04, .04), -1.05 + (i // 3) * .5, .56 + (i % 3) * .07), (.32, .24, .065), (0, 0, U(-.3, .3)), .01)
+painted("home_umkhaled", "D05C86", "9A3E60", True, False, props_bread); painted("home_abusaleem", "8A5A3C", "633E28", False, True, props_oil); painted("home_fatima", "7A4467", "57304A", True, False, props_herbs)
+painted("home_mukhtar", "B03A32", "7E2822", False, True, props_seat); painted("home_sameer", "D08A2E", "9A631C", False, False, props_sacks); painted("home_layla", "3F9F86", "2C7462", False, True, props_books)
+
+# what the family house gains, at the origin of the house
+R.seed(89)
+for x in (.62, 1.6):
+    for y in (-1.25, .1): cyl("wood2", (x, y, 3.1), .05, 1.2, 7)
+for y in (-1.25, .1): cyl("wood", (1.1, y, 3.7), .045, 1.35, 7, (0, math.pi / 2, 0))
+for i in range(5): cyl("wood", (.6 + i * .25, -.57, 3.76), .03, 1.65, 6, (math.pi / 2, 0, 0))
+foliage(["vineleaf", "tomatoleaf", "vineleaf"], [((.6 + (i % 4) * .33, -1.2 + (i // 4) * .45, 3.82 + U(-.06, .06)), .22) for i in range(14)], 520, .07, .13)
+for i in range(6): 
+    q = (.7 + (i % 3) * .4, -1.0 + (i // 3) * .7)
+    for k in range(8): ball("purple", (q[0] + U(-.05, .05), q[1] + U(-.05, .05), 3.62 - k * .035), .045, 1, 1)
+box("red", (1.1, -.55, 2.5), (.95, .5, .12)); box("cream", (1.1, -.35, 2.6), (.9, .12, .2)); export("house_up2", wind=lambda c: .15 if c.z > 3.4 else 0, ground=False)
+box("stone", (1.05, .78, 3.2), (1.3, 1.1, 1.6), bevel=.05); box("stone2", (1.05, .78, 4.04), (1.5, 1.3, .14)); ball("dome", (1.05, .78, 4.1), .52, .8, 3); ball("gold2", (1.05, .78, 4.56), .06, 1.4)
+window(1.05, .23, 3.2, 0, .42, .62); window(1.7, .78, 3.2, 2, .42, .62); window(.4, .78, 3.2, 1, .42, .62); export("house_up3", ground=False)
+for x in (-.95, .95): box("stone2", (x, -2.55, .95), (.26, .26, 1.9), bevel=.04)
+for i in range(11): a = math.pi * i / 10; box("stone" if i % 2 else "stone2", (.95 * math.cos(a), -2.55, 1.9 + .8 * math.sin(a)), (.3, .28, .24), (0, -a + math.pi / 2, 0), .03)
+foliage(["magenta", "magenta2", "green2", "magenta"], [((.98 * math.cos(math.pi * i / 9), -2.6, 2.0 + .85 * math.sin(math.pi * i / 9)), .24) for i in range(10)] + [((-.98, -2.6, .5 + i * .3), .18) for i in range(5)], 800, .05, .12)
+for i in range(15): x = -1.75 + i * .25; box("rope", (x, -1.56, 2.68 - .1 * abs(math.sin(i * .63))), (.25, .012, .012)); ball("window", (x, -1.56, 2.6 - .1 * abs(math.sin(i * .63))), .05, 1.2, 2)
+export("house_up4", wind=lambda c: .06, ground=False)
+
+def rubble(w, d, h, n=26):
+    for i in range(n):
+        a = U(0, 6.28); box(R.choice(["stone", "stone2", "stone3", "rock"]), (w * .5 * math.cos(a) * U(.75, 1.1), d * .5 * math.sin(a) * U(.75, 1.1), U(.08, .16)), (U(.25, .45), U(.2, .35), U(.18, .3)), (U(-.3, .3), U(-.3, .3), U(0, 3)), .04)
+def broken_wall(x, y, l, along, h):
+    n = max(2, round(l / .42))
+    for i in range(n):
+        for z in range(int(h / .3 * U(.35, 1.0)) + 1):
+            p = -l / 2 + (i + .5 + (z % 2) * .25) * l / n; box(R.choice(["stone", "stone2", "stone3"]), (x + p, y, .15 + z * .3) if along else (x, y + p, .15 + z * .3), (.42, .3, .29) if along else (.3, .42, .29), bevel=.04)
+def weeds(n, w, d):
+    for _ in range(n): foliage(["olive3", "stem", "green2"], [((U(-w / 2, w / 2), U(-d / 2, d / 2), .2), U(.16, .28))], 26, .045, .14)
+R.seed(97)
+broken_wall(0, 1.0, 3.2, True, 1.8); broken_wall(-1.5, 0, 2.0, False, 1.3); broken_wall(1.5, .2, 1.8, False, 1.0); rubble(3.4, 2.4, .3); weeds(5, 3, 2); sign(.6, -1.6); export("ruin")
+rubble(2.6, 2.0, .3, 20); broken_wall(0, .7, 2.0, True, 1.0); cyl("dark", (0, -.1, .06), .7, .04, 18); weeds(4, 2, 1.6); sign(.9, -1.2); export("spring_site")
+for i in range(40): a, q = U(0, 6.28), math.sqrt(U(0, 1)) * 2.3; box(R.choice(["stone2", "stone3", "rock"]), (q * math.cos(a), q * math.sin(a), .03), (U(.25, .5), U(.25, .5), .07), (U(-.15, .15), U(-.15, .15), U(0, 3)), .03)
+for i in range(3): cyl("trunk", (0, 0, .2 + i * .1), .3 - i * .04, .3, 9)
+weeds(7, 4, 4); sign(1.2, -1.8); export("square_site")
+
+box("stone", (0, .75, 1.0), (2.8, .5, 2.0), bevel=.05)
+for i in range(30): box(R.choice(["stone2", "dome", "stone3"]), (U(-1.25, 1.25), .49, .2 + R.randrange(6) * .3), (U(.28, .46), .05, .22), bevel=.02)
+box("stone2", (0, .75, 2.06), (3.0, .66, .16)); cyl("stone3", (0, .47, 1.1), .62, .1, 24, (math.pi / 2, 0, 0)); box("stone3", (0, .47, .7), (1.24, .1, .8)); cyl("teal", (0, .43, 1.1), .5, .08, 24, (math.pi / 2, 0, 0)); box("teal", (0, .43, .75), (1.0, .08, .7))
+for i in range(8): a = i * math.pi / 4; box("gold2", (.25 * math.cos(a), .38, 1.1 + .25 * math.sin(a)), (.13, .03, .13), (0, a, 0), 0)
+cyl("iron", (0, .3, .85), .045, .3, 8, (math.pi / 2, 0, 0)); cyl("water", (0, .13, .58), .03, .55, 8, r2=.045, smooth=True)
+for x, y, sx, sy in ((0, -.62, 2.4, .2), (0, .4, 2.4, .1), (-1.12, -.1, .2, 1.1), (1.12, -.1, .2, 1.1)): box("stone2", (x, y, .22), (sx, sy, .44), bevel=.04)
+box("water", (0, -.1, .34), (2.1, .95, .06)); box("stone3", (0, -.95, .06), (2.6, .5, .12))
+for x in (-1.45, 1.45): cyl("clay", (x, -.3, .2), .16, .4, 12, r2=.22); flowers_on(x, -.3, .5, .3)
+export("spring")
+
+def walls(w, d, h, color="stone"):
+    box(color, (0, 0, h / 2), (w, d, h), bevel=.05); box("stone3", (0, 0, .1), (w + .3, d + .3, .2)); box("stone2", (0, 0, h + .06), (w + .35, d + .35, .16))
+    for _ in range(int(w * 11)): box(R.choice(["stone2", "dome"]), (U(-w / 2 + .2, w / 2 - .2), -d / 2 - .01, .35 + R.randrange(int((h - .4) / .28)) * .28), (U(.26, .44), .05, .2), bevel=.02)
+walls(3.4, 2.4, 2.2); box("dark", (0, -1.17, 1.0), (2.5, .12, 1.7), bevel=0)
+for z in (.75, 1.25):
+    box("wood", (0, -1.2, z), (2.4, .2, .05))
+    for i in range(11): c = R.choice(["red", "gold", "teal", "cream", "blue", "tomato"]); cyl(c, (-1.1 + i * .22, -1.24, z + .14), .075, .22, 10)
+box("wood", (0, -1.55, .42), (2.6, .5, .84)); box("wood2", (0, -1.55, .87), (2.75, .62, .08))
+for i in range(9): box("cuke2" if i % 2 else "cream", (-1.52 + i * .38, -1.75, 2.0), (.38, 1.25, .05), (.42, 0, 0), .01)
+for x, c in ((-1.9, "gold"), (-2.25, "lentil"), (1.95, "olive2")): cyl("sand", (x, -1.3, .25), .24, .5, 14, r2=.27); ball(c, (x, -1.3, .5), .23, .4, 2)
+box("wood2", (0, -1.28, 2.6), (1.9, .08, .5)); box("cream", (0, -1.33, 2.6), (1.75, .04, .38)); 
+for i in range(5): ball(("red", "gold", "teal", "blue", "plum")[i], (-.6 + i * .3, -1.36, 2.6), .08, 1, 2)
+export("shop")
+
+walls(4.0, 2.3, 2.3)
+for x in (-1.4, -.5, .5, 1.4): window(x if abs(x) > 1 else x * 1.0, -1.15, 1.35, 0, .45, .8)
+box("wood2", (0, -1.2, .75), (.01, .01, .01)); 
+for x in (-.55, .55): box("stone", (x * 1.0, .2, 3.1), (.22, .5, 1.5), bevel=.04)
+box("stone2", (0, .2, 3.9), (1.45, .65, .18)); cyl("gold2", (0, .2, 3.35), .24, .36, 14, r2=.12, smooth=True); ball("gold", (0, .2, 3.15), .06)
+box("wood2", (1.55, -1.6, .75), (.06, .5, 1.5)); box("wood2", (.55, -1.6, .75), (.06, .5, 1.5)); box("dark", (1.05, -1.62, 1.05), (1.0, .06, .7)); 
+for i in range(3): box("cream", (1.05 + U(-.1, .1), -1.66, .9 + i * .16), (U(.4, .7), .01, .03), bevel=0)
+cyl("iron", (-1.75, -1.6, 1.7), .03, 3.4, 8)
+for i, c in enumerate(("black", "white", "melon")): box(c, (-1.2, -1.6, 3.2 - i * .2), (1.05, .02, .2), bevel=0)
+cyl("red", (-1.52, -1.6, 3.0), .35, .03, 3, (math.pi / 2, 0, 0)); parts[-1].rotation_euler = (math.pi / 2, math.pi / 2, 0)
+ball("white", (-1.6, -1.63, 3.0), .055, 1, 1)
+export("school", wind=lambda c: .3 * max(0, c.x * -1 - .0) if c.z > 2.75 and c.y < -1.5 else 0)
+
+# madafa: a long goat hair tent, open to the front
+for x in (-1.9, 0, 1.9):
+    cyl("wood2", (x, .0, 1.1), .045, 2.2, 7); cyl("wood2", (x, 1.3, .7), .04, 1.4, 7); cyl("wood2", (x, -1.35, .85), .04, 1.7, 7)
+def cloth(n, ys, zs, color):
+    for i in range(n):
+        x0 = -2.2 + 4.4 * i / n; x1 = x0 + 4.4 / n
+        sag = lambda x: -.12 * abs(math.sin((x + 1.9) / 1.9 * math.pi)); vs = []
+        for y, z in zip(ys, zs):
+            for x in (x0, x1): vs.append((x, y, z + sag(x)))
+        me = bpy.data.meshes.new("cloth"); f = [(k * 2, k * 2 + 1, k * 2 + 3, k * 2 + 2) for k in range(len(ys) - 1)]; me.from_pydata(vs, [], f); o = bpy.data.objects.new("cloth", me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active = o
+        m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .04; bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.ops.object.modifier_apply(modifier="s"); add(color(i))
+stripes = lambda i: ("black", "vest", "black", "cream", "red", "cream", "black")[i % 7]
+cloth(21, (-1.5, 0, 1.4), (1.7, 2.25, 1.35), stripes); cloth(21, (1.4, 1.5), (1.35, .05), lambda i: ("vest", "red", "cream", "red")[i % 4])
+box("red", (0, .0, .03), (4.0, 2.5, .05)); 
+for i in range(9): box("cream" if i % 2 else "gold2", (-1.8 + i * .45, -1.15, .06), (.3, .12, .02), bevel=0)
+for x in (-1.5, -.5, .5, 1.5): box("plum", (x, 1.0, .16), (.95, .5, .2), bevel=.06); box("red" if x < 0 else "gold2", (x, 1.25, .42), (.9, .16, .4), bevel=.06)
+for i in range(8): a = i * math.pi / 4; ball("rock", (.3 * math.cos(a), -.4 + .3 * math.sin(a), .09), .09, .8, 1)
+for i in range(3): cyl("fire" if i % 2 else "fire2", (-.06 + i * .06, -.4, .18), .06, .24, 6, r2=.004)
+for x in (-.55, .55): cyl("gold2", (x, -.4, .18), .08, .26, 12, r2=.05, smooth=True); cyl("gold2", (x + .1, -.4, .24), .018, .16, 6, (0, 1.0, 0)); ball("gold", (x, -.4, .33), .04)
+export("madafa", wind=lambda c: .05 if c.z > 1.2 else 0)
+
+for ring, (r0, n) in enumerate(((2.35, 40), (1.95, 34), (1.55, 28), (1.15, 20))):
+    for i in range(n): a = (i + ring * .5) / n * math.tau; box((("teal", "cream"), ("cream", "clay"), ("gold2", "cream"), ("clay", "teal"))[ring][i % 2], (r0 * math.cos(a), r0 * math.sin(a), .03), (.39, r0 * math.tau / n * .95, .06), (0, 0, a), .01)
+for i in range(16): a = i / 16 * math.tau; box("stone2" if i % 2 else "stone", (.85 * math.cos(a), .85 * math.sin(a), .22), (.3, .36, .44), (0, 0, a), .04)
+cyl("wood", (0, 0, .46), .98, .06, 24); cyl("soil", (0, 0, .47), .62, .08, 18); cyl("trunk", (0, 0, 1.2), .24, 1.7, 10, r2=.17)
+for a in (0, 2.1, 4.2): cyl("trunk2", (.3 * math.cos(a), .3 * math.sin(a), 2.0), .09, 1.0, 7, (-math.sin(a) * .7, math.cos(a) * .7, 0))
+crown = [((U(-.95, .95), U(-.95, .95), 2.55 + U(-.3, .5)), U(.5, .72)) for _ in range(11)]
+for c, r in crown: ball("cuke", c, r * .75, .9, 2, .08)
+foliage(["cuke", "green2", "tomatoleaf"], crown, 1500, .09, .2)
+for i in range(8): a = i * math.pi / 4; cyl("wood2", (2.6 * math.cos(a), 2.6 * math.sin(a), 1.1), .035, 2.2, 6) if i % 2 else None
+for i in range(4):
+    a0, a1 = [(2 * i + 1 + 2 * k) * math.pi / 4 for k in (0, 1)]; p0, p1 = [Vector((2.6 * math.cos(a), 2.6 * math.sin(a), 2.15)) for a in (a0, a1)]
+    for k in range(9): t = (k + .5) / 9; q = p0.lerp(p1, t); ball("window" if k % 2 else "bunt1", (q.x, q.y, q.z - .3 * math.sin(math.pi * t)), .06, 1.2, 1)
+export("square", wind=lambda c: max(0, c.z - 1.8) * .2)
+
+# ---------- decorations ----------
+R.seed(101)
+box("wood", (0, 0, .42), (1.3, .42, .07)); box("wood", (0, .2, .72), (1.3, .06, .4), (-.15, 0, 0)); [box("wood2", (a * .52, b * .14, .2), (.08, .08, .42)) for a in (-1, 1) for b in (-1, 1)]; export("decor_bench")
+box("stone2", (0, 0, .1), (1.2, .6, .2)); foliage(["green2", "cuke"], [((-.35 + i * .35, 0, .4), .26) for i in range(3)], 160, .06, .13)
+for i in range(16): ball(R.choice(["poppy", "pink", "cream"]), (U(-.5, .5), U(-.22, .22), U(.4, .68)), .075, .85, 2)
+export("decor_roses", wind=lambda c: max(0, c.z - .2) * .4)
+ball("clay", (0, 0, .42), .36, 1.1, 3); cyl("clay2", (0, 0, .82), .2, .1, 14, r2=.27); [box("cream", (.355 * math.cos(i * .52), .355 * math.sin(i * .52), .45), (.05, .05, .05), (.78, 0, i * .52), 0) for i in range(12)]
+foliage(["magenta", "magenta2", "green2"], [((0, 0, 1.0), .33)], 200, .05, .12); export("decor_jar", wind=lambda c: max(0, c.z - .8) * .4)
+cyl("wood2", (0, 0, .75), .045, 1.5, 7); cyl("wood2", (0, 0, 1.05), .035, 1.3, 7, (0, math.pi / 2, 0)); box("plum", (0, 0, .95), (.42, .22, .55), bevel=.05); box("blue", (0, 0, .58), (.36, .2, .3)); ball("sand", (0, 0, 1.42), .2, 1, 3); cyl("hay2", (0, 0, 1.55), .34, .04, 18); cyl("hay2", (0, 0, 1.66), .19, .2, 14, r2=.12)
+for s_ in (-1, 1): box("plum", (s_ * .4, 0, 1.05), (.45, .16, .17)); ball("dark", (s_ * .07, -.185, 1.45), .022, 1, 1); [box("hay", (s_ * .64, U(-.05, .05), 1.03 + U(-.05, .05)), (.16, .015, .015), (0, U(-.4, .4), 0), 0) for _ in range(6)]
+box("smile", (0, -.19, 1.35), (.1, .02, .02), bevel=0); export("decor_scarecrow", wind=lambda c: .05 * c.z)
+cyl("stone2", (0, 0, .18), .85, .36, 20); cyl("water", (0, 0, .33), .72, .08, 20); cyl("stone", (0, 0, .6), .14, .7, 12, r2=.1); cyl("stone2", (0, 0, .95), .22, .12, 16, r2=.42); cyl("water", (0, 0, 1.0), .37, .04, 16); cyl("stone", (0, 0, 1.15), .07, .3, 10); 
+for i in range(8): a = i * math.pi / 4; cyl("water", (.42 * math.cos(a), .42 * math.sin(a), .68), .018, .62, 5, (-math.sin(a) * -.25, math.cos(a) * -.25, 0))
+ball("water", (0, 0, 1.36), .1, 1.4, 2); export("decor_fountain")
+for s_ in (-1, 1): cyl("wood2", (s_ * .75, -.3, .95), .05, 2.0, 7, (-.3, 0, 0)); cyl("wood2", (s_ * .75, .3, .95), .05, 2.0, 7, (.3, 0, 0))
+cyl("wood2", (0, 0, 1.88), .05, 1.7, 7, (0, math.pi / 2, 0)); box("red", (0, 0, .55), (.9, .36, .07)); [cyl("rope", (s_ * .4, 0, 1.2), .015, 1.32, 5) for s_ in (-1, 1)]; export("decor_swing")
+for s_ in (-1, 1): box("wood2", (s_ * .6, 0, .9), (.1, .3, 1.8))
+for i in range(9): a = math.pi * i / 8; box("wood2", (.6 * math.cos(a), 0, 1.8 + .5 * math.sin(a)), (.22, .3, .08), (0, math.pi / 2 - a, 0), .01)
+foliage(["magenta", "magenta2", "green2", "pink"], [((.64 * math.cos(math.pi * i / 10), 0, 1.85 + .55 * math.sin(math.pi * i / 10)), .22) for i in range(11)] + [((s_ * .64, 0, .4 + k * .35), .17) for s_ in (-1, 1) for k in range(4)], 700, .05, .12); export("decor_arch", wind=lambda c: .1 * c.z)
+for i in range(5):
+    x, y, h = U(-.45, .45), U(-.25, .25), U(1.0, 1.45); cyl("cuke", (x, y, h / 2), .025, h, 6); foliage(["green2"], [((x, y, h * .5), .14)], 12, .09, .16)
+    cyl("dark", (x, y - .06, h), .1, .05, 14, (math.pi / 2 - .2, 0, 0)); [ball("yellow", (x + .15 * math.cos(q * .628), y - .05, h + .15 * math.sin(q * .628)), .06, .5, 1) for q in range(10)]
+export("decor_sunflowers", wind=lambda c: .35 * c.z)
+cyl("stone", (0, 0, .8), .5, 1.6, 14, r2=.4); cyl("roof", (0, 0, 1.8), .55, .45, 14, r2=.05); [box("dark", (.44 * math.cos(a), .44 * math.sin(a), z), (.12, .12, .14), (0, 0, a), 0) for z in (.8, 1.2) for a in (-2.6, -1.9, -1.2, -.5)]
+for a, z in ((-1.9, .72), (-.6, 1.62), (-2.4, 1.62)): ball("white", (.55 * math.cos(a), .55 * math.sin(a), z + .06), .08, .9, 2, 0, stretch=1.3); ball("white", (.55 * math.cos(a) + .06, .55 * math.sin(a) - .04, z + .15), .045)
+export("decor_dovecote")
+box("red", (0, 0, .03), (1.7, 1.2, .05)); [box("cream", (0, s_ * .5, .06), (1.6, .08, .015), bevel=0) for s_ in (-1, 1)]
+for x, y, r_ in ((-.65, .3, 0), (.65, .3, 0), (0, .45, 0)): box(R.choice(["plum", "teal", "gold2"]), (x, y, .16), (.42, .36, .2), (0, 0, r_), .06)
+cyl("wood", (0, -.1, .16), .28, .06, 18); cyl("gold2", (0, -.1, .3), .08, .22, 12, r2=.05, smooth=True); [cyl("cream", (.15 * math.cos(a), -.1 + .15 * math.sin(a), .22), .03, .06, 8) for a in (0, 2, 4)]; export("decor_majlis")
+
+# ---------- batch 3: works, people, small things ----------
+R.seed(107)
+for i in range(3):
+    for k in range(4 - i): box(R.choice(["stone", "stone2", "stone3"]), (-.6 + k * .42 + i * .2, U(-.04, .04), .15 + i * .29), (.4, .34, .28), (0, 0, U(-.06, .06)), .04)
+for i in range(5): box("wood", (1.25 + U(-.03, .03), -.1 + i * .02, .08 + i * .09), (.32, 1.5, .07), (0, 0, U(-.05, .05)), .01)
+ball("sand", (-1.45, -.1, .05), .5, .7, 2); cyl("iron", (-.9, -.6, .2), .15, .28, 12, r2=.19); export("materials")
+for x in (-1.7, 0, 1.7):
+    for y in (-1.5, -.7): cyl("wood2", (x, y, 1.4), .05, 2.8, 7)
+for z in (1.05, 2.15):
+    for y in (-1.5, -.7): cyl("wood2", (0, y, z), .04, 3.7, 7, (0, math.pi / 2, 0))
+    for i in range(3): box("wood", (0, -1.38 + i * .28, z + .07), (3.7, .25, .05), bevel=.01)
+for s_ in (-1, 1): cyl("wood2", (s_ * .85, -1.53, 1.55), .035, 2.4, 6, (0, s_ * .95, 0))
+for x in (-1.15, -.85): cyl("wood", (x, -1.95 + .0, 1.1), .035, 2.35, 6, (-.3, 0, 0))
+for i in range(6): cyl("wood", (-1.0, -2.2 + i * .105, .3 + i * .34), .025, .34, 6, (0, math.pi / 2, 0))
+cyl("iron", (.9, -1.1, 1.27), .12, .22, 12, r2=.15); [box("stone2", (.2 + i * .33, -1.1, 2.3), (.3, .26, .2), bevel=.03) for i in range(3)]; export("scaffold")
+# worn first look of the family house
+for z, r_ in ((1.05, .16), (1.42, -.13)): box("wood", (1.12, -1.63, z), (1.05, .05, .17), (0, r_, 0), .01)
+for _ in range(9): box(R.choice(["stone2", "stone3", "stone"]), (U(-1.75, -1.0), U(-2.1, -1.7), .1), (U(.2, .36), U(.18, .28), U(.16, .24)), (U(-.3, .3), U(-.3, .3), U(0, 3)), .03)
+box("dark", (-1.28, -1.41, 2.05), (.5, .03, .26), (0, .1, 0), .0); box("dark", (.55, -1.41, 2.1), (.03, .03, .4), (0, .5, 0), 0); box("dark", (.63, -1.41, 1.85), (.03, .03, .25), (0, -.4, 0), 0)
+box("sack", (1.0, -.2, 2.76), (1.5, 1.7, .05), (.04, .05, .1), .02) if "sack" in COLORS else box("hay", (1.0, -.2, 2.76), (1.5, 1.7, .05), (.04, .05, .1), .02)
+for q in ((.4, -.9), (1.6, -.8), (.5, .6)): box("stone3", (*q, 2.84), (.26, .22, .16), (0, 0, U(0, 3)), .03)
+
+export("house_worn", ground=False)
+
+folk("hani", "blue", vest="wood2", head="none", hair="black", tache="black", apron="cream", stout=1.12)
+folk("elder", "robe" if "robe" in COLORS else "cream", vest="black", head="agal", cloth="red", beard="white", tache="white")
+folk("kid_a", "red", head="none", hair="black"); folk("kid_b", "teal", head="none", hair="wood2")
+
+
+for a in range(26): t_ = a / 26 * math.tau; ball("crust", (.17 * math.cos(t_), .17 * math.sin(t_), .07), .075, .85, 2)
+for a in range(40): t_ = U(0, 6.28); q = .17 + U(-.045, .045); ball("cream", (q * math.cos(t_), q * math.sin(t_), .128), .012, .6, 1, stretch=1.4)
+export("kaak_one", ground=False)
+for i, (x, y) in enumerate(((-.16, .05), (.16, .02), (0, -.02))):
+    z = .06 + (i == 2) * .12
+    for a in range(22): t_ = a / 22 * math.tau; ball("crust" if i != 1 else "gold2", (x + .15 * math.cos(t_), y + .15 * math.sin(t_), z), .062, .85, 2)
+    for a in range(18): t_ = U(0, 6.28); ball("cream", (x + .15 * math.cos(t_), y + .15 * math.sin(t_), z + .05), .011, .6, 1)
+export("kaak")
+for i in range(9):
+    a = i % 3 - 1, i // 3 - 1; box(("teal", "cream", "clay", "gold2")[(i * 3) % 4], (a[0] * .4, a[1] * .4, .025), (.38, .38, .05), bevel=.01); ball("cream" if i % 2 else "red", (a[0] * .4, a[1] * .4, .05), .07, .12, 2)
+export("decor_tiles")
+for c, n in (("gold", "ring_ok"), ("red", "ring_bad")):
+    for i in range(40): a = i / 40 * math.tau; box(c, (math.cos(a), math.sin(a), .04), (.09, .17, .05), (0, 0, a), .01)
+    export(n, ground=False)
+# icons of the tools
+box("red", (0, 0, 0), (1.3, .16, 1.0), bevel=.05); box("cream", (0, -.1, 0), (1.05, .04, .76), bevel=.01); box("sky" if "sky" in COLORS else "teal", (0, -.13, .02), (.86, .03, .55), bevel=0); ball("green2", (-.2, -.13, -.2), .24, .5, 2); ball("cuke", (.2, -.14, -.22), .22, .5, 2); ball("gold", (.24, -.15, .14), .09, 1, 2); export("item_album", ground=False)
+for s_ in (-1, 1): ball("red", (s_ * .2, 0, .15), .27, 1, 3)
+for i in range(8): ball("red", (0, 0, .06 - i * .06), .36 - i * .043, .55, 3)
+export("item_heart", ground=False)
+folk("groom", "white", vest="black", sash="gold2", head="agal", cloth="white", hair="lash", tache="lash"); folk("bride", "white", sash="red", trim=["red", "gold", "red"], head="scarf", cloth="white", hair="lash", woman=True)
+cyl("wood", (0, 0, -.05), .07, 1.2, 10); box("iron", (0, 0, .52), (.62, .26, .28), bevel=.05); box("steel", (.33, 0, .52), (.1, .3, .32), bevel=.03); export("item_hammer", ground=False)

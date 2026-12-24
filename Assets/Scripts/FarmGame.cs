@@ -27,7 +27,7 @@ namespace Qarya
 
         public FarmLogic Farm { get; private set; }
 
-        enum Drag { None, Plant, Harvest, Water, Pan }
+        enum Drag { None, Plant, Harvest, Water, Pan, Decor }
         Drag drag;
         bool wasPressed, awayShown, resetting;
         Vector2 lastPos;
@@ -41,6 +41,7 @@ namespace Qarya
             Farm.GoalFinished += OnGoal;
             Farm.Achieved += (a, step) => hud.Notice(hud.trophyIcon, a.title, $"{a.text}: {a.targets[step - 1]}");
             hud.Bind(config, Farm);
+            StartVillage();
             hud.SellClicked += (item, amount) => Earned(Farm.Sell(item, amount));
             hud.DeliverClicked += Deliver;
             hud.StartClicked += Load;
@@ -64,6 +65,7 @@ namespace Qarya
             foreach (var l in lands) l.Refresh(Farm);
             for (int i = 0; i < crates.Length; i++) crates[i].SetActive(i < Farm.State.store);
             customers.Refresh(config, Farm);
+            UpdateVillage();
             if (rig.InIntro) hud.ShowIntro(rig.IntroProgress);
             else if (!awayShown)
             {
@@ -96,7 +98,7 @@ namespace Qarya
                 var who = customers.At(i);
                 bool here = who && who.Here && !Farm.State.orders[i].Waiting;
                 var item = here ? config.Item(Farm.State.orders[i].lines[0].cropId).icon : null;
-                hud.Badge(n++, here ? OnScreen(who.transform.position + Vector3.up * 2) : default, item, "", here && Farm.CanDeliver(i));
+                hud.Badge(n++, here ? OnScreen(who.transform.position + Vector3.up * 2) : default, item, "", here && Farm.CanDeliver(i), here && Farm.State.orders[i].Gold);
             }
             foreach (var l in lands)
             {
@@ -104,8 +106,23 @@ namespace Qarya
                 SiteBadge(n++, l.spot, Farm.LandStatus(def), def.level, def.price, null, "");
             }
             bool canWater = Farm.State.level >= config.waterLevel;
-            hud.Badge(n++, OnScreen(well.transform.position + Vector3.up * well.badgeHeight), canWater ? hud.canIcon : null, canWater ? $"{Farm.State.water}/{config.waterPerFill}" : "", false);
+            hud.Badge(n++, OnScreen(well.transform.position + Vector3.up * well.badgeHeight), canWater ? hud.canIcon : null, canWater ? $"{Farm.State.water}/{Farm.WaterMax}" : "", false);
+            VillageBadges(ref n);
             Guide();
+        }
+
+        void VillageBadges(ref int n)
+        {
+            foreach (var p in places)
+            {
+                var def = config.places[p.spot.index];
+                bool next = !Farm.Restored(def.id) && config.places.TakeWhile(d => d != def).All(d => Farm.Restored(d.id));
+                var at = OnScreen(p.transform.position + Vector3.up * p.spot.badgeHeight);
+                bool open = next && Farm.PlaceOpen(def);
+                hud.Badge(n++, at, open ? hud.hammerIcon : null, next && !open ? $"مستوى {def.level}" : "", open && Farm.CanRestore(def));
+            }
+            bool grow = Farm.NextHouse is { } h && h.level <= Farm.State.level && h.price <= Farm.State.coins;
+            hud.Badge(n++, OnScreen(house.transform.position + Vector3.up * 4.2f), grow ? hud.hammerIcon : null, "", grow);
         }
 
         void SiteBadge(int index, Spot spot, SiteStatus status, int level, int price, Texture2D product, string working)
@@ -122,7 +139,7 @@ namespace Qarya
 
         void HandleZoom()
         {
-            if (hud.PanelOpen) return;
+            if (hud.PanelOpen || rig.InMoment || hud.Talking) return;
             float scroll = Mouse.current?.scroll.ReadValue().y ?? 0;
             if (scroll != 0) rig.Zoom(scroll > 0 ? 0.9f : 1.1f);
 
@@ -145,11 +162,14 @@ namespace Qarya
             var previous = lastPos;
             lastPos = pos;
             if (rig.InIntro) { if (began) rig.SkipIntro(); return; }
+            if (playing != null) { if (began && playing.lines == null) EndScene(); return; }
+            if (rig.InMoment || hud.Talking) { drag = Drag.None; return; }
+            if (yard.Open) { ArrangePointer(pos, previous, began); return; }
             if (pinch > 0) { drag = Drag.None; return; }
             if (drag == Drag.Pan) { if (pos != previous) rig.Pan(previous, pos); return; }
             if (began && hud.IsOverUi(pos)) return;
             if (!began && drag == Drag.None) return;
-            if (!Physics.Raycast(cam.ScreenPointToRay(pos), out var hit))
+            if (!Physics.Raycast(cam.ScreenPointToRay(pos), out var hit) || (began && !hit.collider.GetComponentInParent<Spot>() && !hit.collider.GetComponentInParent<PlotView>()))
             {
                 if (began) drag = Drag.Pan;
                 return;
@@ -205,7 +225,12 @@ namespace Qarya
             switch (spot.kind)
             {
                 case Spot.Kind.Stall: hud.OpenStorage(); break;
-                case Spot.Kind.OrderBoard: case Spot.Kind.Customer: hud.OpenOrders(); break;
+                case Spot.Kind.OrderBoard: hud.OpenOrders(); break;
+                case Spot.Kind.Customer: hud.OpenOrders(new LineDef(spot.who, FarmStory.Saying(spot.who, juice.day.NightAmount, juice.day.time < 0.2f))); break;
+                case Spot.Kind.Place: TapPlace(spot); break;
+                case Spot.Kind.Home: hud.OpenFriend(spot.index); break;
+                case Spot.Kind.House: hud.OpenHouse(); break;
+                case Spot.Kind.Person: TapPerson(spot); break;
                 case Spot.Kind.Tree: TapTree(spot); break;
                 case Spot.Kind.Workshop: TapWorkshop(spot); break;
                 case Spot.Kind.Well: TapWell(); break;
@@ -225,7 +250,7 @@ namespace Qarya
         {
             var land = config.lands[spot.index];
             if (Farm.LandStatus(land) == SiteStatus.Locked) Refuse(spot.transform, $"الأرض بتفتح بمستوى {land.level}");
-            else if (Confirmed(spot, land.price) && Farm.BuyLand(land)) Bought(spot.transform, "مبروك الأرض!");
+            else if (Confirmed(spot, land.price) && Farm.BuyLand(land)) { Bought(spot.transform, "مبروك الأرض!"); Show(spot.transform.position, 5, "الأرض صارت إلك!"); }
         }
 
         void Full(Transform at) => Refuse(at, "المخزن مليان، بيع أو وسّعه");
@@ -287,6 +312,7 @@ namespace Qarya
             var all = Farm.Workshops[view.spot.index].Collect();
             if (all.Count == 0) Full(view.transform);
             foreach (var got in all) Gained(view.transform, got.id, got.count);
+            if (all.Count > 0) { FirstOf(view, all[0].id); if (scenes.Count > 0) hud.ClosePanel(); }
         }
 
         Spot asked;
@@ -341,6 +367,7 @@ namespace Qarya
         void OnLevelUp(int level)
         {
             juice.LevelUp();
+            quietUntil = Time.time + 3.6f;
             var opened = config.UnlocksAt(level);
             string news = opened.Length > 0 ? "انفتح: " + string.Join("، ", opened) : "أهل القرية فخورين فيك";
             hud.LevelUp(level, $"{news}  +{config.levelCoins * level} ذهب");

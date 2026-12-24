@@ -40,6 +40,8 @@ namespace Qarya
                 if (!string.IsNullOrEmpty(p.cropId) && config.Crop(p.cropId) == null) p.cropId = "";
             foreach (var o in State.orders)
                 if (o.lines.Any(l => config.Item(l.cropId) == null)) o.lines.Clear();
+            State.decor.RemoveAll(d => config.Decor(d.id) == null);
+            State.house = Math.Clamp(State.house, 0, Math.Max(0, config.house.Length - 1));
             State.stock.RemoveAll(s => config.Item(s.cropId) == null);
             ReadOldPress();
             Workshops = config.workshops.Select(def =>
@@ -82,6 +84,7 @@ namespace Qarya
             foreach (var w in Workshops) w.Settle();
             FillOrders();
             FinishGoals();
+            FindPhotos();
             bool any = changed;
             changed = false;
             return any;
@@ -139,9 +142,9 @@ namespace Qarya
             amount = Math.Min(amount, StockOf(itemId));
             if (item == null || amount <= 0) return 0;
             AddStock(itemId, -amount);
-            Earn(amount * item.sellPrice);
+            Earn(amount * PriceOf(item));
             Count("sell", amount);
-            return amount * item.sellPrice;
+            return amount * PriceOf(item);
         }
 
         // ---------- land and water ----------
@@ -169,8 +172,8 @@ namespace Qarya
 
         public bool FillCan()
         {
-            if (State.level < config.waterLevel || State.water >= config.waterPerFill) return false;
-            State.water = config.waterPerFill;
+            if (State.level < config.waterLevel || State.water >= WaterMax) return false;
+            State.water = WaterMax;
             return true;
         }
 

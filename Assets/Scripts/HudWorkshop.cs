@@ -19,14 +19,15 @@ namespace Qarya
         {
             var shop = farm.Workshops[index];
             var chosen = shop.Recipe(recipe);
-            if (chosen == null || chosen.level > farm.State.level) chosen = shop.Def.recipes[0];
+            if (chosen == null || !farm.Knows(chosen)) chosen = shop.Def.recipes[0];
 
             if (shop.Def.recipes.Length > 1)
             {
                 var tabs = Box(window, "tabs");
                 foreach (var r in shop.Def.recipes)
                 {
-                    bool open = r.level <= farm.State.level;
+                    bool open = farm.Knows(r);
+                    if (!open && r.friend != "") continue;
                     var tab = new Button(() => { recipe = r.output; RebuildPanel(); }) { name = $"recipe-{r.output}" };
                     tab.AddToClassList("tab");
                     tab.EnableInClassList("tab-on", r == chosen);
@@ -109,7 +110,8 @@ namespace Qarya
                 foreach (var r in shop.Def.recipes)
                 {
                     int level = Mathf.Max(shop.Def.level, r.level);
-                    bool open = farm.State.level >= level;
+                    bool open = farm.State.level >= level && farm.Knows(r);
+                    string wait = r.friend != "" && farm.State.level >= level ? $"سرّ {FarmStory.NameOf(config, r.friend)}، صاحبه أول" : $"{shop.Def.title}، مستوى {level}";
                     var tile = new Button(() => VisitClicked?.Invoke(index)) { name = $"book-{r.output}" };
                     tile.AddToClassList("badge-tile");
                     tile.EnableInClassList("tile-locked", !open);
@@ -117,7 +119,7 @@ namespace Qarya
                     Icon(tile, config.Item(r.output).icon, "badge-cup");
                     var side = Box(tile, "badge-side");
                     Text(side, r.count > 1 ? $"{config.Item(r.output).displayName} ×{r.count}" : config.Item(r.output).displayName, "tile-name");
-                    Text(side, open ? $"{shop.Def.title}، {shop.Seconds(r):0} ثانية" : $"{shop.Def.title}، مستوى {level}", "badge-line");
+                    Text(side, open ? $"{shop.Def.title}، {shop.Seconds(r):0} ثانية" : wait, "badge-line");
                     var line = Box(side, "stars");
                     foreach (var input in r.inputs)
                     {

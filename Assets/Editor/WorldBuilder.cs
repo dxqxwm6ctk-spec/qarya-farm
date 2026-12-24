@@ -13,7 +13,7 @@ namespace Qarya.EditorTools
         static readonly Vector2 Centre = new Vector2(1.2f, 1.6f);
         const float Step = 1.15f;
         /// <summary>The flat ground is these circles together: xy centre, z radius.</summary>
-        static readonly Vector3[] Flat = { new Vector3(1.2f, 1.6f, 12.5f), new Vector3(-10.5f, 1.5f, 9.5f), new Vector3(14, -3, 8.5f), new Vector3(13.5f, 13, 6.5f), new Vector3(-10.4f, -7, 6), new Vector3(-15, -2, 6) };
+        static readonly Vector3[] Flat = { new Vector3(1.2f, 1.6f, 12.5f), new Vector3(-10.5f, 1.5f, 9.5f), new Vector3(14, -3, 8.5f), new Vector3(13.2f, 13.4f, 7.7f), new Vector3(-10.4f, -7, 6), new Vector3(-15, -2, 6) };
         /// <summary>Metres beyond the flat ground.</summary>
         static float Outside(float x, float z) => Flat.Min(f => Vector2.Distance(V(x, z), V(f.x, f.y)) - f.z);
 
@@ -22,7 +22,10 @@ namespace Qarya.EditorTools
             new[] { V(0.5f, 3.0f), V(0.7f, 2.0f), V(3.6f, 1.7f), V(4.3f, 0.6f), V(4.4f, -2.6f), V(6.6f, -3.6f), V(9f, -7.5f), V(16, -12), V(34, -18) },
             new[] { V(6.6f, -3.6f), V(8.2f, -3.4f) },
             new[] { V(3.6f, 1.7f), V(3.7f, 3.0f), V(3.6f, 3.6f) },
-            new[] { V(3.6f, 1.7f), V(7.2f, 3.2f), V(10, 8), V(12, 16), V(9, 24), V(14, 34) },
+            new[] { V(3.6f, 1.7f), V(7.2f, 3.2f), V(10, 8), V(12.4f, 12.4f), V(14, 17), V(14.6f, 21), V(15.2f, 24), V(16, 36) },
+            new[] { V(12.4f, 12.4f), V(15.6f, 13.4f), V(19.5f, 14.8f), V(24, 15.6f), V(36, 20) },
+            new[] { V(10, 8), V(9.6f, 12.2f) },
+            new[] { V(12.4f, 12.4f), V(8.2f, 18.6f), V(8.4f, 22) },
             new[] { V(0.7f, 2.0f), V(-3.6f, 2.0f), V(-5.2f, 1.2f), V(-10, 2.6f), V(-20, 6), V(-34, 9) },
             new[] { V(-5.6f, 1.3f), V(-5.9f, -0.4f) },
             new[] { V(-7.9f, 2.0f), V(-7.7f, 3.8f) },
@@ -63,6 +66,24 @@ namespace Qarya.EditorTools
         public static readonly Vector2 CoopYard = new Vector2(-8.1f, 5.5f);
         public static readonly Vector2 Pen = new Vector2(-14.2f, 6.9f), Dairy = new Vector2(10.7f, 3.7f);
         public static readonly Vector2[] Lands = { new Vector2(-9.9f, -2.7f), new Vector2(-15.3f, -2.7f), new Vector2(-9.9f, -8.1f) };
+        /// <summary>Spring, shop, school, madafa and the square, in the order of the config.</summary>
+        public static readonly Vector2[] Village = { new Vector2(8.3f, 14.6f), new Vector2(17.4f, 10.6f), new Vector2(16.6f, 16.4f), new Vector2(11.3f, 17.9f), new Vector2(12.45f, 12.45f) };
+        /// <summary>Homes of the customers: x, z and the way they face.</summary>
+        public static readonly Vector3[] HomeSpots = { new Vector3(15.9f, 26, 200), new Vector3(22, 21.6f, 225), new Vector3(26, 15.8f, 240), new Vector3(23.4f, 8.6f, 245), new Vector3(8.4f, 24.2f, 185), new Vector3(3.9f, 18.6f, 195) };
+
+        public static Vector3 HomePlace(int i)
+        {
+            var h = HomeSpots[i];
+            return new Vector3(h.x, new[] { (-1, -1), (1, -1), (-1, 1), (1, 1), (0, 0) }.Average(c => Height(h.x + c.Item1 * 1.5f, h.y + c.Item2 * 1.5f)), h.y);
+        }
+
+        /// <summary>Flat ground where nothing stands and nobody walks.</summary>
+        public static bool OpenGround(float x, float z)
+        {
+            (Vector2 at, float r)[] more = { (V(-6.75f, 0), 1.1f), (V(-7.7f, 0.75f), 1.1f), (V(-8.6f, 1.5f), 1.1f), (V(-1.75f, 3.3f), 0.5f), (V(-3.9f, 1.75f), 0.5f), (V(4, -3.3f), 0.5f), (V(7.6f, 2.6f), 0.5f), (V(-2.9f, 5.3f), 1.2f), (V(0.6f, 2), 1.2f) };
+            return Outside(x, z) < -0.4f && !Blocked(x, z, 0) && more.All(m => Vector2.Distance(m.at, V(x, z)) > m.r) && !(x > -4.4f && x < 4.4f && z > -4.1f && z < 1.7f);
+        }
+
         static bool InLand(float x, float z) => Lands.Any(l => Mathf.Abs(x - l.x) < 2.55f && Mathf.Abs(z - l.y) < 2.55f);
         static bool InGrove(float x, float z) => x > -2.9f && x < 6.4f && z > -7.9f && z < -4.6f;
 
@@ -70,6 +91,7 @@ namespace Qarya.EditorTools
         {
             if (InFarm(x, z, 0) || InGrove(x, z) || InLand(x, z) || PathAmount(x, z) > 0.1f) return true;
             (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (Dairy, 2.4f), (Pen, 2.7f), (V(7.9f, 0.2f), 1.6f), (V(-5.6f, -1.2f), 0.9f), (CoopYard, 2.3f) };
+            if (Village.Any(v => Vector2.Distance(v, V(x, z)) < 2.5f + pad) || HomeSpots.Any(h => Vector2.Distance(V(h.x, h.y), V(x, z)) < 2.4f + pad)) return true;
             return solid.Any(s => Vector2.Distance(s.at, V(x, z)) < s.r + pad);
         }
 
@@ -84,7 +106,7 @@ namespace Qarya.EditorTools
             foreach (var (name, x, z, s) in new[]
             {
                 ("olive_tree", -11.2f, 10.6f, 1.15f), ("olive_tree_b", -20.4f, 1.6f, 1.0f), ("olive_tree", -20.4f, -5.4f, 1.05f), ("olive_tree_b", 8.4f, 5.6f, 1.15f),
-                ("olive_tree", 5.4f, 9.4f, 1.2f), ("olive_tree_b", 17.2f, 3.9f, 1.0f), ("olive_tree", 0.2f, 9.8f, 1.1f), ("cypress", -2.3f, 7.4f, 1.0f),
+                ("olive_tree", 2.0f, 13.4f, 1.2f), ("olive_tree_b", 17.2f, 3.9f, 1.0f), ("olive_tree", 0.2f, 9.8f, 1.1f), ("cypress", -2.3f, 7.4f, 1.0f),
                 ("cypress", 3.4f, 7.6f, 1.15f), ("cypress", -3.4f, 8.6f, 1.2f), ("olive_tree_b", -5.2f, -9.6f, 0.95f), ("olive_tree", -15.6f, -8.8f, 0.95f)
             }) SceneBuilder.Place(name, new Vector3(x, Height(x, z), z), R(0, 360), s, root);
 
@@ -103,12 +125,12 @@ namespace Qarya.EditorTools
             }
 
             // The village on the hill
-            foreach (var (x, z, yaw) in new[] { (15.5f, 17f, 200f), (9.5f, 20.5f, 165f), (19f, 11.5f, 230f), (14.5f, 26f, 190f), (3.5f, 25f, 175f), (23f, 20f, 215f), (-5f, 21f, 150f) })
+            foreach (var (x, z, yaw) in new[] { (28.5f, 23f, 215f), (21f, 30f, 205f), (2f, 26.5f, 175f), (10.5f, 32f, 185f), (-5f, 21f, 150f) })
             {
                 foreach (var t in root.Cast<Transform>().Where(t => t.name != "Terrain" && Vector2.Distance(V(t.position.x, t.position.z), V(x, z)) < 3.6f).ToArray())
                     Object.DestroyImmediate(t.gameObject);
                 float low = new[] { (-1, -1), (1, -1), (-1, 1), (1, 1), (0, 0) }.Average(c => Height(x + c.Item1 * 1.5f, z + c.Item2 * 1.5f));
-                SceneBuilder.Place(x > 12 && z < 22 ? "house" : "house_b", new Vector3(x, low, z), yaw, 1.05f, root);
+                SceneBuilder.Place(x > 20 ? "house" : "house_b", new Vector3(x, low, z), yaw, 1.05f, root);
             }
 
             Scatter("tuft", 15000, 30, root, world, random, 0.55f, 1.25f, 0.02f);

@@ -15,7 +15,7 @@ namespace Qarya
 
         public Light sun;
         public ParticleSystem fireflies, pollen;
-        [Tooltip("Up to 8 lights: xyz position, w reach in metres.")]
+        [Tooltip("Up to 12 lights: xyz position, w reach in metres.")]
         public Vector4[] lamps;
         [Min(10)] public float dayLengthSeconds = 300;
         [Range(0, 1)] public float time;
@@ -23,7 +23,7 @@ namespace Qarya
 
         static readonly int Night = Shader.PropertyToID("_QaryaNight"), Top = Shader.PropertyToID("_QaryaSkyTop"),
             Horizon = Shader.PropertyToID("_QaryaSkyHorizon"), SunColor = Shader.PropertyToID("_QaryaSunColor"), SunDir = Shader.PropertyToID("_QaryaSunDir"), Lamps = Shader.PropertyToID("_QaryaLamps");
-        readonly Vector4[] lampBuffer = new Vector4[8];
+        readonly Vector4[] lampBuffer = new Vector4[12];
 
         void Update()
         {
@@ -51,7 +51,7 @@ namespace Qarya
             RenderSettings.ambientGroundColor = Color.Lerp(a.ambientGround, b.ambientGround, t);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientGroundColor, 0.5f);
             RenderSettings.fogColor = horizon;
-            System.Array.Copy(lamps, lampBuffer, Mathf.Min(lamps.Length, 8));
+            System.Array.Copy(lamps, lampBuffer, Mathf.Min(lamps.Length, 12));
             Shader.SetGlobalVectorArray(Lamps, lampBuffer);
             Shader.SetGlobalFloat(Night, night);
             Shader.SetGlobalColor(Top, Color.Lerp(a.skyTop, b.skyTop, t));

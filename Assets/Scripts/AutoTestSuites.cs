@@ -202,7 +202,7 @@ namespace Qarya
                 yield return LookAt(spot.transform.position);
                 Vector2 at = Over(spot.transform, 1);
                 Check($"{spot.name} can be brought on screen", at.x > 90 && at.x < Screen.width - 90 && at.y > 130 && at.y < Screen.height - 60);
-                if (spot.kind == Spot.Kind.Customer) continue;
+                if (spot.kind is Spot.Kind.Customer or Spot.Kind.Person) continue;
                 bool reachable = new[] { 0.3f, 0.8f, 1.3f }.All(h => Physics.Raycast(game.cam.ScreenPointToRay(Over(spot.transform, h)), out var hit) && hit.collider.GetComponentInParent<Spot>() == spot);
                 Check($"{spot.name} is not covered by another place", reachable);
             }
@@ -345,6 +345,7 @@ namespace Qarya
             {
                 yield return Visit(land, 0.3f);
                 yield return Tap(Over(land.transform, 0.3f));
+                yield return SeeScenes();
                 Check($"{land.name} is bought with two taps", game.Farm.Owns(game.config.lands[land.spot.index]));
             }
             yield return new WaitForSeconds(0.8f);
@@ -391,6 +392,183 @@ namespace Qarya
             yield return new WaitForSeconds(1);
             Check("a recipe leads to its place", !game.hud.PanelOpen && Over(View("coop").transform, 1).x > 200);
             yield return Shot("land_8_all");
+        }
+
+        PlaceView Ruin(string id) => game.places.First(p => game.config.places[p.spot.index].id == id);
+
+        /// <summary>The story from its first scene, repairs, friends, photos, the house, golden orders.</summary>
+        IEnumerator Village()
+        {
+            yield return SkipIntro();
+            State.level = 4;
+            State.coins = 5000;
+            foreach (var g in game.config.goals) if (g.guide) game.Farm.Once($"goal:{g.id}");
+            while (!game.hud.Talking) yield return null;
+            yield return new WaitForSeconds(0.9f);
+            yield return Shot("village_1_first_scene");
+            Check("the story opens at level 4", game.rig.InMoment && State.done.Contains("scene:spring"));
+            yield return SeeScenes();
+            Check("the scene ends and gives the farm back", !game.rig.InMoment && !game.hud.Talking);
+
+            var spring = Ruin("spring");
+            yield return Visit(spring);
+            yield return new WaitForSeconds(0.4f);
+            Check("a tap on the ruin opens its window", game.hud.PanelOpen);
+            yield return Click("restore");
+            Check("nothing happens without the goods", game.Farm.PlaceStep(game.config.places[0]) == 0);
+            Give("wheat", 10); Give("tomato", 10); Give("oil", 2);
+            game.hud.Refresh();
+            yield return Shot("village_2_repair_window");
+            yield return Click("restore");
+            yield return Click("restore");
+            yield return Click("close");
+            yield return CloseUp("village_3_scaffold", spring.transform.position + Vector3.up, new Vector3(-5, 4.5f, -6));
+            Check("the works are visible", spring.works.All(w => w.activeInHierarchy));
+            yield return Visit(spring);
+            yield return Click("restore");
+            while (!game.hud.Talking) yield return null;
+            yield return new WaitForSeconds(0.6f);
+            yield return Shot("village_4_spring_done");
+            yield return SeeScenes();
+            Check("the spring runs, its people are back and the chapter ended", spring.site.after.activeInHierarchy && spring.life[0].activeInHierarchy && State.done.Contains("chapter:spring") && game.Farm.WaterMax == 10);
+
+            // Everything repaired.
+            Grant(30, 500_000);
+            foreach (var p in game.config.places) while (!game.Farm.Restored(p.id)) { foreach (var i in p.steps[game.Farm.PlaceStep(p)].items) Give(i.id, i.count); if (!game.Farm.Restore(p)) { Check($"{p.id} can be repaired", false); break; } }
+            yield return LookAt(new Vector3(13.2f, 0, 14));
+            yield return new WaitForSeconds(2);
+            yield return Shot("village_5_square_day");
+            foreach (var view in game.places) yield return CloseUp($"village_place_{game.config.places[view.spot.index].id}", view.transform.position + Vector3.up * 1.1f, new Vector3(-6.4f, 5.2f, -7.4f));
+            day.time = 0.8f;
+            yield return new WaitForSeconds(1);
+            yield return Shot("village_6_square_night");
+            day.time = 0.25f;
+            yield return Tap(Over(game.places[1].life[0].transform, 1));
+            yield return new WaitForSeconds(0.5f);
+            Check("people talk when tapped", game.hud.Talking);
+            yield return Shot("village_7_talk");
+            yield return SeeScenes();
+
+            yield return Tap(Over(game.homes[2], 1.5f));
+            yield return new WaitForSeconds(0.4f);
+            Check("a home opens the friend window", game.hud.PanelOpen);
+            yield return Click("close");
+            State.stock.Clear();
+            State.store = 6;
+            for (int n = 0; n < 8; n++)
+            {
+                var order = State.orders[0];
+                order.customer = "سمير الخبّاز";
+                order.lines.Clear();
+                order.lines.Add(new StockData { cropId = "wheat", count = 1 });
+                Give("wheat", 1);
+                game.Farm.Deliver(0);
+            }
+            Check("friendship grows with deliveries and teaches a recipe", game.Farm.Hearts(game.config.customers[4]) == 2 && game.Farm.Knows(Shop("oven").Recipe("kaak")));
+            yield return new WaitForSeconds(0.5f);
+            yield return SeeScenes();
+            yield return Tap(Over(game.homes[2], 1.5f));
+            yield return Click("friend-sameer");
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("village_8_friend");
+            yield return Click("close");
+
+            // A golden order.
+            game.rig.LookAt(game.rig.focus);
+            var gold = State.orders[1];
+            gold.lines.Clear();
+            gold.lines.Add(new StockData { cropId = "wheat", count = 3 });
+            gold.customer = "المختار"; gold.coins = 90; gold.xp = 20; gold.goldUntilMs = game.Farm.Now + 600_000;
+            Give("wheat", 5);
+            game.hud.Refresh();
+            yield return new WaitForSeconds(1);
+            game.hud.OpenOrders(new LineDef("mukhtar", FarmStory.Saying("mukhtar", 0, false)));
+            yield return new WaitForSeconds(0.4f);
+            yield return Shot("village_9_golden_order");
+            yield return Click("close");
+            Wait(700);
+            yield return Frames();
+            Check("a golden order leaves in peace", !State.orders[1].Gold);
+
+            // The house.
+            yield return CloseUp("village_house_1", game.house.transform.position + Vector3.up * 1.8f, new Vector3(-6.5f, 5, -8));
+            yield return LookAt(game.rig.focus);
+            yield return Tap(Over(game.house.transform, 1.2f));
+            yield return Click("doors-3");
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("village_house_window");
+            for (int i = 0; i < 3; i++) { game.hud.OpenHouse(); yield return Click("grow-house"); yield return SeeScenes(); }
+            Check("the house is complete in the chosen colour", State.house == 3 && game.house.parts.All(p => p.activeInHierarchy) && game.house.colours[3].activeInHierarchy);
+            yield return CloseUp("village_house_4", game.house.transform.position + Vector3.up * 1.8f, new Vector3(-6.5f, 5, -8));
+            day.time = 0.8f;
+            yield return new WaitForSeconds(0.5f);
+            yield return CloseUp("village_house_4_night", game.house.transform.position + Vector3.up * 1.8f, new Vector3(-6.5f, 5, -8));
+            day.time = 0.25f;
+
+            // Photos.
+            State.done.Remove("photo:donkey");
+            game.Farm.Count("get:oil", 10);
+            while (!game.hud.Talking) yield return null;
+            yield return new WaitForSeconds(0.4f);
+            yield return Shot("village_photo_found");
+            yield return SeeScenes();
+            yield return Click("album");
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("village_album");
+            Check("the album opens", game.hud.PanelOpen);
+            yield return Reopen();
+            Check("the village is saved", game.Farm.Restored("square") && State.house == 3 && State.doors == 3 && game.Farm.Hearts(game.config.customers[4]) == 2);
+        }
+
+        /// <summary>Buying, moving, turning and storing decorations.</summary>
+        IEnumerator Decorating()
+        {
+            yield return SkipIntro();
+            Grant(30, 60_000);
+            yield return Click("decorate");
+            yield return new WaitForSeconds(0.8f);
+            Check("the shelf opens", game.yard.Open);
+            yield return Click("decor-roses");
+            Check("the piece finds free ground", game.yard.Held != null && game.yard.Fits);
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("decor_1_holding");
+            int coins = State.coins;
+            yield return Click("decor-turn");
+            yield return Click("decor-put");
+            Check("putting it down costs its price", State.decor.Count == 1 && State.coins == coins - game.config.Decor("roses").price && State.decor[0].turn == 5);
+            // On the field it must not fit.
+            yield return Click("decor-bench");
+            Vector2 from = game.cam.WorldToScreenPoint(game.yard.At), to = PlotPos(1);
+            Send(from, UnityEngine.InputSystem.TouchPhase.Began); yield return Frames();
+            Send((from + to) / 2, UnityEngine.InputSystem.TouchPhase.Moved); yield return Frames();
+            Send(to, UnityEngine.InputSystem.TouchPhase.Moved); yield return Frames();
+            Send(to, UnityEngine.InputSystem.TouchPhase.Ended); yield return Frames();
+            Debug.Log($"AUTOTEST info: bench at {game.yard.At}, from {from}, to {to}, plot {game.plots[1].transform.position}, free {game.yard.Fits}");
+            Check("a field is no place for a bench", !game.yard.Fits);
+            yield return Shot("decor_2_blocked");
+            yield return Click("decor-put");
+            Check("it stays in the hand", State.decor.Count == 1);
+            yield return Click("decor-store");
+
+            // A garden with every piece.
+            var spots = new[] { (-4.5f, -6.5f), (-4.5f, -5f), (-6f, -6f), (-6f, -4.2f), (6.5f, -7.5f), (8f, -8f), (9.5f, -9f), (11f, -8f), (7.5f, -10f), (5.5f, -9.5f), (12.5f, -5.5f), (13f, -3f), (14f, -7.5f) };
+            for (int i = 0; i < game.config.decor.Length; i++) game.Farm.PlaceDecor(game.config.decor[i], spots[i].Item1, spots[i].Item2, 4);
+            State.coins += 10_000;
+            yield return Frames();
+            Check("every piece stands on the ground", State.decor.Count == 14 && game.Farm.BeautyBonus > 10);
+            var bench = State.decor.First(d => d.id == "fountain");
+            yield return LookAt(new Vector3(bench.x, 0, bench.z));
+            yield return Tap(game.cam.WorldToScreenPoint(new Vector3(bench.x, 0.5f, bench.z)));
+            Check("a tap picks a piece up", game.yard.Moved == bench);
+            yield return Click("decor-store");
+            Check("and it can be stored", bench.stored && game.Farm.Stored("fountain") == 1);
+            yield return Click("decor-done");
+            yield return LookAt(new Vector3(9, 0, -5));
+            yield return new WaitForSeconds(0.6f);
+            Check("arranging ends", !game.yard.Open);
+            yield return Shot("decor_3_garden");
+            yield return Reopen();
+            Check("decorations are saved", State.decor.Count == 14 && game.Farm.Stored("fountain") == 1);
         }
 
         /// <summary>Moves everything in the save into the past.</summary>

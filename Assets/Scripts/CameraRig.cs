@@ -24,7 +24,17 @@ namespace Qarya
 
         Camera cam;
         float clock, zoom = 1, zoomTarget = 1, kick;
-        Vector3 pan, panTarget;
+        Vector3 pan, panTarget, momentAt;
+        float moment, momentSize;
+        bool holding;
+
+        /// <summary>0 in the play view, 1 fully at a special view.</summary>
+        public float MomentShare => Mathf.SmoothStep(0, 1, moment);
+        public bool InMoment => holding || moment > 0;
+
+        /// <summary>Glides to a place and stays there until EndMoment. size is about the height of what should fill the view.</summary>
+        public void BeginMoment(Vector3 at, float size) { momentAt = at; momentSize = size; holding = true; }
+        public void EndMoment() => holding = false;
 
         void Awake() => cam = GetComponent<Camera>();
 
@@ -40,6 +50,8 @@ namespace Qarya
             pan = panTarget;
         }
 
+        /// <summary>The ground in the middle of the view.</summary>
+        public Vector3 Centre => new Vector3(focus.x + pan.x, 0, focus.z + pan.z);
         public void LookAt(Vector3 place) => panTarget = Inside(place - focus);
         /// <summary>True once the view has stopped sliding.</summary>
         public bool Settled => (pan - panTarget).sqrMagnitude < 0.0004f;
@@ -86,6 +98,15 @@ namespace Qarya
             // A barely visible drift keeps the frame alive.
             if (!Options.Calm) play.position += new Vector3(Mathf.Sin(Time.time * 0.23f), Mathf.Sin(Time.time * 0.31f) * 0.6f, 0) * 0.12f;
             play.fov -= Mathf.Sin(kick * Mathf.PI) * 0.35f;
+            moment = Mathf.MoveTowards(moment, holding ? 1 : 0, dt / 0.8f);
+            if (moment > 0)
+            {
+                float turn = Options.Calm ? 0 : Mathf.Sin(Time.time * 0.35f) * 7;
+                var look = momentAt + Vector3.up * (momentSize * 0.42f);
+                var close = new Shot { position = look - Quaternion.Euler(21, yaw + turn, 0) * Vector3.forward * (momentSize * 3.1f), lookAt = look, fov = 32 };
+                float k = MomentShare;
+                play = new Shot { position = Vector3.Lerp(play.position, close.position, k), lookAt = Vector3.Lerp(play.lookAt, close.lookAt, k), fov = Mathf.Lerp(play.fov, close.fov, k) };
+            }
             Apply(play);
         }
 

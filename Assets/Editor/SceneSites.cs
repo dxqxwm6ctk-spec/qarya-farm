@@ -136,7 +136,7 @@ namespace Qarya.EditorTools
             int slots = Slots(config, "oven");
             var table = new Vector2(1.55f, -1.05f);
             yard.Part("bread_table", table.x, table.y, 0, -8);
-            oven.finished = yard.Goods(slots, new[] { "bread_stack" }, i => new Vector3(table.x - 0.64f + i * 0.32f, table.y + i % 2 * 0.1f - 0.05f, 0.66f), 0.9f);
+            oven.finished = yard.Goods(slots, new[] { "bread_stack", "kaak" }, i => new Vector3(table.x - 0.64f + i * 0.32f, table.y + i % 2 * 0.1f - 0.05f, 0.66f), 0.9f);
             oven.tiers = yard.Tiers(new Vector2(-1.3f, 0.35f), new Vector2(0.3f, 1.25f));
             oven.waiting = yard.Parts(slots - 1, "dough_tray", i => new Vector3(-0.95f - i % 2 * 0.45f, -0.85f - i / 2 * 0.45f, 0), 0, 0.9f);
             oven.fire = yard.Part("oven_fire", 0, -0.95f, 0.3f).transform;
@@ -235,15 +235,15 @@ namespace Qarya.EditorTools
         static CustomerLine Customers(FarmConfig config)
         {
             var line = new GameObject("Customers").AddComponent<CustomerLine>();
-            line.road = new[] { new Vector3(-21, 0, 6.2f), new Vector3(-15, 0, 4.2f), new Vector3(-10, 0, 2.6f) };
+            line.road = new[] { new Vector3(11.6f, 0, 10.6f), new Vector3(10, 0, 8), new Vector3(7.2f, 0, 3.2f), new Vector3(3.6f, 0, 1.9f), new Vector3(0.7f, 0, 2.1f), new Vector3(-3.6f, 0, 2.1f), new Vector3(-5.4f, 0, 1.4f) };
             line.places = new[] { new Vector3(-6.75f, 0, 0.0f), new Vector3(-7.7f, 0, 0.75f), new Vector3(-8.6f, 0, 1.5f) };
             line.people = config.customers.Select(c =>
             {
                 var who = Figure<Customer>(c.id, 1.08f, false);
-                who.speed = 1.7f;
+                who.speed = 2.1f;
                 who.parcel = Place("olive_basket", who.transform.position + new Vector3(0, 0.62f, 0.4f), 0, 0.75f, who.body);
                 AddBox(who.gameObject, new Vector3(0, 0.8f, 0), new Vector3(0.8f, 1.7f, 0.8f));
-                MakeSpot(who.gameObject, Spot.Kind.Customer, 0, 2);
+                MakeSpot(who.gameObject, Spot.Kind.Customer, 0, 2).who = c.id;
                 who.transform.SetParent(line.transform);
                 who.gameObject.SetActive(false);
                 return who;
@@ -279,6 +279,8 @@ namespace Qarya.EditorTools
         {
             var v = Figure<Villager>(name, scale, cane);
             v.route = route;
+            AddBox(v.gameObject, new Vector3(0, 0.8f, 0), new Vector3(0.8f, 1.7f, 0.8f));
+            MakeSpot(v.gameObject, Spot.Kind.Person, 0, 2).who = name;
             v.transform.SetPositionAndRotation(route[0].position, Quaternion.Euler(0, route[0].facing, 0));
             return v;
         }

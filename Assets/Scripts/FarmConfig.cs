@@ -51,6 +51,7 @@ namespace Qarya
     public class RecipeDef
     {
         public string output;
+        [Tooltip("Id of the friend who teaches it. Empty for recipes that come with the level.")] public string friend = "";
         [Min(1)] public int count = 1, level = 1;
         [Min(1)] public float seconds = 40;
         [Min(1)] public int xp = 4;
@@ -110,7 +111,66 @@ namespace Qarya
     }
 
     [Serializable]
-    public class CustomerDef { public string id, name; }
+    public class CustomerDef
+    {
+        public string id, name, job;
+        [Tooltip("Asked for more often than other goods.")] public string likes;
+        [Tooltip("One per friendship step: tale, coins:200, decor:id or recipe:id.")] public string[] gifts = { };
+        [Tooltip("What is said at each friendship step.")] public string[] tales = { };
+    }
+
+    [Serializable]
+    public class LineDef
+    {
+        public string who, text;
+        public LineDef() { }
+        public LineDef(string who, string text) { this.who = who; this.text = text; }
+    }
+
+    [Serializable]
+    public class StepDef { [Min(0)] public int coins; public Stack[] items = { }; }
+
+    /// <summary>A ruin of the village, repaired step by step.</summary>
+    [Serializable]
+    public class PlaceDef
+    {
+        public string id, title, perk;
+        [Min(1)] public int level = 4;
+        public StepDef[] steps = { };
+    }
+
+    /// <summary>A part of the story. Starts at its level and ends when its place is repaired or the house is finished.</summary>
+    [Serializable]
+    public class ChapterDef
+    {
+        public string id, title;
+        [Min(1)] public int level = 4;
+        [Tooltip("A place id, or house.")] public string about;
+        [Min(0)] public int coins = 100;
+        public LineDef[] opening = { }, ending = { };
+    }
+
+    [Serializable]
+    public class HouseDef { public string title; [Min(1)] public int level = 1; [Min(0)] public int price; public int beauty; }
+
+    /// <summary>An old picture that turns up during work.</summary>
+    [Serializable]
+    public class PhotoDef
+    {
+        public string id, title, text, hint, counter;
+        [Min(1)] public int target = 1;
+        public Texture2D picture;
+    }
+
+    [Serializable]
+    public class DecorDef
+    {
+        public string id, title;
+        [Min(1)] public int level = 3, beauty = 1;
+        [Min(0)] public int price = 50;
+        [Tooltip("Ground it needs, in metres around its centre.")] public float radius = 0.5f;
+        public Texture2D icon;
+    }
 
     [Serializable]
     public class OrdersDef
@@ -118,6 +178,8 @@ namespace Qarya
         [Min(1)] public int slots = 3;
         [Tooltip("Reward compared with selling the same goods at the stall.")] public float coinFactor = 1.6f;
         [Min(0)] public float nextSeconds = 8, skipSeconds = 45;
+        [Min(1), Tooltip("Golden orders: from this level, one in so many, with this much more pay, for so many seconds.")] public int goldLevel = 5, goldOneIn = 9;
+        public float goldFactor = 1.8f, goldSeconds = 900;
     }
 
     /// <summary>All balancing numbers. Edit Assets/Resources/FarmConfig.asset, not code. FarmContent only adds what is missing.</summary>
@@ -139,6 +201,12 @@ namespace Qarya
         public CustomerDef[] customers = { };
         public GoalDef[] goals = { };
         public AchievementDef[] achievements = { };
+        public PlaceDef[] places = { };
+        public ChapterDef[] chapters = { };
+        [Tooltip("The first look is the one the game starts with.")] public HouseDef[] house = { };
+        public PhotoDef[] photos = { };
+        public DecorDef[] decor = { };
+        [Tooltip("Points of friendship for each heart. One delivery gives one point.")] public int[] friendSteps = { };
         public OrdersDef orders = new OrdersDef();
         [Tooltip("Experience needed to leave level 1, 2, 3...")]
         public int[] xpPerLevel = { };
@@ -147,6 +215,8 @@ namespace Qarya
         public CropDef Crop(string id) => Array.Find(crops, c => c.id == id);
         public ItemDef Item(string id) => Array.Find(items, i => i.id == id);
         public WorkshopDef Workshop(string id) => Array.Find(workshops, w => w.id == id);
+        public PlaceDef Place(string id) => Array.Find(places, p => p.id == id);
+        public DecorDef Decor(string id) => Array.Find(decor, d => d.id == id);
         public CustomerDef Customer(string name) => Array.Find(customers, c => c.name == name);
 
         /// <summary>What a level opens, for the level-up banner.</summary>
@@ -154,9 +224,12 @@ namespace Qarya
             crops.Where(c => c.level == level).Select(c => $"زراعة {c.displayName}")
                 .Concat(trees.Where(t => t.level == level).Select(t => t.displayName).Distinct())
                 .Concat(workshops.Where(w => w.level == level).Select(w => w.title))
-                .Concat(workshops.SelectMany(w => w.recipes.Where(r => r.level == level && r.level > w.level).Select(r => Item(r.output).displayName)))
+                .Concat(workshops.SelectMany(w => w.recipes.Where(r => r.level == level && r.level > w.level && r.friend == "").Select(r => Item(r.output).displayName)))
                 .Concat(level == waterLevel ? new[] { "السقاية من البير" } : new string[0])
                 .Concat(lands.Where(l => l.level == level).Select(_ => "أرض جديدة"))
+                .Concat(places.Where(p => p.level == level).Select(p => $"ترميم {p.title}"))
+                .Concat(house.Where(h => h.level == level && level > 1).Select(h => $"البيت: {h.title}"))
+                .Concat(decor.Where(d => d.level == level).Select(d => d.title).Take(1).Select(t => $"زينة: {t}"))
                 .Concat(stores.Where(s => s.level == level && level > 1).Select(_ => "توسيع المخزن")).ToArray();
     }
 }

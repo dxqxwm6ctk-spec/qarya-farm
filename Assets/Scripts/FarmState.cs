@@ -25,6 +25,9 @@ namespace Qarya
         public long startedAtMs;
     }
 
+    /// <summary>One piece of decoration, on the ground or put away.</summary>
+    [Serializable] public class DecorData { public string id; public float x, z; public int turn; public bool stored; }
+
     [Serializable]
     public class OrderData
     {
@@ -33,6 +36,9 @@ namespace Qarya
         public List<StockData> lines = new List<StockData>();
         public int coins, xp;
         public long readyAtMs;
+        /// <summary>When a golden order leaves; 0 for the others.</summary>
+        public long goldUntilMs;
+        public bool Gold => goldUntilMs > 0;
         public bool Waiting => lines.Count == 0;
     }
 
@@ -46,6 +52,9 @@ namespace Qarya
         public int store, water;
         /// <summary>Ids of the land bought.</summary>
         public List<string> lands = new List<string>();
+        /// <summary>Repairs made to the family house, and the colour of its doors.</summary>
+        public int house, doors;
+        public List<DecorData> decor = new List<DecorData>();
         public List<PlotData> plots = new List<PlotData>();
         public List<StockData> stock = new List<StockData>();
         public List<TreeData> trees = new List<TreeData>();

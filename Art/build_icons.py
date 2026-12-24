@@ -125,7 +125,7 @@ def model(name, loc, scale, rot):
     o.data.materials.clear(); o.data.materials.append(vm)
     o.matrix_world = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(scale, 4) @ o.matrix_world; return o
 BACK = mat("back", (.96, .74, .40), 0, .8); RING = mat("ring", (.42, .2, .07), 0, .5)
-for who in ("jiddo", "teta", "umkhaled", "abusaleem", "fatima", "mukhtar", "sameer", "layla"):
+for who in ("jiddo", "teta", "umkhaled", "abusaleem", "fatima", "mukhtar", "sameer", "layla", "hani"):
     cyl(RING, 1.2, .2, (0, 0, -2.4)); cyl(BACK, 1.08, .24, (0, 0, -2.4))
     up = (-math.pi / 2 + .05, .32, 0); model(who + "_head", (0, -.42, 0), 2.35, up); model(who + "_body", (0, -.42 - 1.13 * 2.35, -.12), 2.35, up)
     # The body ends behind the lower half of the ring.
@@ -147,3 +147,7 @@ def goods(icon, name, yaw=.45, tilt=-1.05, size=2.15):
 for n in ("onion", "cucumber", "mint", "lentil", "watermelon", "book"): goods("icon_" + n, "item_" + n)
 for n in ("milk", "wool", "labneh", "cheese", "jameed"): goods("icon_" + n, n)
 goods("icon_can", "watering_can", 0)
+for n in ("album", "heart", "hammer"): goods("icon_" + n, "item_" + n, {"album": .25, "heart": 0, "hammer": .6}[n])
+goods("icon_kaak", "kaak")
+for n in ("jar", "roses", "bench", "tiles", "sunflowers", "scarecrow", "swing", "majlis", "arch", "dovecote", "fountain"): goods("icon_decor_" + n, "decor_" + n, .5, -1.2)
+goods("icon_decor_fence", "fence", .5, -1.2); goods("icon_decor_lantern", "lantern", .5, -1.3)

@@ -81,7 +81,7 @@ namespace Qarya
 
         public bool HasRoom => Data.queue.Count + Data.done.Count < Slots;
         public bool CanStart(RecipeDef recipe) =>
-            Data.owned && farm.State.level >= recipe.level && HasRoom && recipe.inputs.All(i => farm.StockOf(i.id) >= i.count);
+            Data.owned && farm.Knows(recipe) && HasRoom && recipe.inputs.All(i => farm.StockOf(i.id) >= i.count);
 
         /// <summary>Loads one batch. It starts now, or after the ones before it.</summary>
         public bool Start(RecipeDef recipe)

@@ -39,6 +39,8 @@ namespace Qarya
             ToolButton("settings", settingsIcon, OpenSettings);
             ToolButton("achievements", trophyIcon, OpenAchievements);
             ToolButton("book", bookIcon, OpenBook);
+            ToolButton("album", albumIcon, OpenAlbum);
+            ToolButton("decorate", decorIcon, () => DecorToggled?.Invoke());
             BuildGoalBar(top);
 
             var bottom = Box(root, "bottom");
@@ -47,6 +49,7 @@ namespace Qarya
             seeds = Box(bottom, "seeds");
             storageButton = BigButton(bottom, "storage", storageIcon, "المخزن", OpenStorage, out storageCount);
             hand = Icon(root, handIcon, "hand");
+            BuildDecor();
             BuildOverlay();
             ClosePanel();
             Options.Changed += ApplyOptions;
@@ -54,6 +57,7 @@ namespace Qarya
 
             barTop = Box(root, "bar"); barTop.AddToClassList("bar-top");
             barBottom = Box(root, "bar"); barBottom.AddToClassList("bar-bottom");
+            BuildTalk();
             title = Box(root, "title");
             Box(title, "logo").style.backgroundImage = logo;
             Text(title, "أرض جدّك بتستنّاك", "title-line");
@@ -150,11 +154,12 @@ namespace Qarya
             ordersDot.style.display = ready > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshSeeds();
             RefreshGoal();
+            RefreshShelf();
             RebuildPanel();
         }
 
         /// <summary>A bubble over a place in the world. No text and no icon hides it.</summary>
-        public void Badge(int index, Vector2 screen, Texture2D icon, string text, bool ready)
+        public void Badge(int index, Vector2 screen, Texture2D icon, string text, bool ready, bool gold = false)
         {
             while (badges.childCount <= index)
             {
@@ -170,6 +175,7 @@ namespace Qarya
             badge.style.left = at.x - 90;
             badge.style.top = at.y - 74 - (ready && !Options.Calm ? Mathf.Abs(Mathf.Sin(Time.time * 3.2f)) * 16 : 0);
             badge.EnableInClassList("badge-ready", ready);
+            badge.EnableInClassList("badge-gold", gold);
             badge[0].style.backgroundImage = icon;
             badge[0].style.display = icon ? DisplayStyle.Flex : DisplayStyle.None;
             var label = (Label)badge[1];
