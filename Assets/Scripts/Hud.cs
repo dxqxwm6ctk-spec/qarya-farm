@@ -8,12 +8,13 @@ namespace Qarya
     public partial class Hud : MonoBehaviour
     {
         public StyleSheet style;
-        public Texture2D coinIcon, starIcon, ordersIcon, storageIcon, woodPanel, goldPanel, paperPanel, logo;
+        public Texture2D coinIcon, starIcon, ordersIcon, storageIcon, settingsIcon, trophyIcon, handIcon, woodPanel, goldPanel, paperPanel, logo;
+        [Tooltip("Portraits, named face_ and the id.")] public Texture2D[] faces;
 
         FarmConfig config;
         FarmLogic farm;
-        VisualElement root, badges, floats, coinChip, levelChip, levelFill, barTop, barBottom, title, storageButton, ordersDot;
-        Label coins, level, ordersCount, storageCount;
+        VisualElement root, badges, floats, coinChip, levelChip, levelFill, barTop, barBottom, title, storageButton, ordersDot, seeds, goalBar, goalFill, hand, tools;
+        Label goalText, coins, level, ordersCount, storageCount;
         float shownCoins = -1;
         int targetCoins;
 
@@ -34,12 +35,21 @@ namespace Qarya
             var track = Box(levelChip, "level-track");
             levelFill = Box(track, "level-fill");
 
+            tools = Box(top, "tools");
+            ToolButton("settings", settingsIcon, OpenSettings);
+            ToolButton("achievements", trophyIcon, OpenAchievements);
+            BuildGoalBar(top);
+
             var bottom = Box(root, "bottom");
             BigButton(bottom, "orders", ordersIcon, "الطلبات", OpenOrders, out ordersCount);
             ordersDot = ordersCount;
+            seeds = Box(bottom, "seeds");
             storageButton = BigButton(bottom, "storage", storageIcon, "المخزن", OpenStorage, out storageCount);
+            hand = Icon(root, handIcon, "hand");
             BuildOverlay();
-            Open(Panel.None);
+            ClosePanel();
+            Options.Changed += ApplyOptions;
+            ApplyOptions();
 
             barTop = Box(root, "bar"); barTop.AddToClassList("bar-top");
             barBottom = Box(root, "bar"); barBottom.AddToClassList("bar-bottom");
@@ -47,6 +57,11 @@ namespace Qarya
             Box(title, "logo").style.backgroundImage = logo;
             Text(title, "أرض جدّك بتستنّاك", "title-line");
         }
+
+        void OnDisable() => Options.Changed -= ApplyOptions;
+
+        /// <summary>Portrait of a customer name or a character id.</summary>
+        public Texture2D Face(string who) => Array.Find(faces, f => f.name == "face_" + (config.Customer(who)?.id ?? who));
 
         public void Bind(FarmConfig config, FarmLogic farm)
         {
@@ -99,7 +114,9 @@ namespace Qarya
 
         void Update()
         {
-            UpdateWaits();
+            live?.Invoke();
+            AnimateHand();
+            ShowNotices();
             if (shownCoins == targetCoins) return;
             shownCoins = Mathf.MoveTowards(shownCoins, targetCoins, Time.deltaTime * Mathf.Max(20, Mathf.Abs(targetCoins - shownCoins) * 5));
             coins.text = Mathf.RoundToInt(shownCoins).ToString();
@@ -129,6 +146,8 @@ namespace Qarya
             for (int i = 0; i < state.orders.Count; i++) if (farm.CanDeliver(i)) ready++;
             ordersCount.text = ready.ToString();
             ordersDot.style.display = ready > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            RefreshSeeds();
+            RefreshGoal();
             RebuildPanel();
         }
 
@@ -147,7 +166,7 @@ namespace Qarya
             if (!show) return;
             var at = ToPanel(screen);
             badge.style.left = at.x - 90;
-            badge.style.top = at.y - 74 - (ready ? Mathf.Abs(Mathf.Sin(Time.time * 3.2f)) * 16 : 0);
+            badge.style.top = at.y - 74 - (ready && !Options.Calm ? Mathf.Abs(Mathf.Sin(Time.time * 3.2f)) * 16 : 0);
             badge.EnableInClassList("badge-ready", ready);
             badge[0].style.backgroundImage = icon;
             badge[0].style.display = icon ? DisplayStyle.Flex : DisplayStyle.None;

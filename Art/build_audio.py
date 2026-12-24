@@ -57,3 +57,36 @@ x = np.zeros(int(2.2 * SR))   # level up: rising Hijaz run on the oud, then a ch
 for i, n in enumerate(("D", "F#", "a", "d")): put(x, pluck(N[n] * 2, 1.3, .8), i * .11)
 for n in ("D", "a", "d", "f#"): put(x, pluck(N[n] * 2, 1.6, .8) * .8, .5)
 save("levelup", x, .75)
+# ---------- batch 1: places and people ----------
+def noise(d): return rng.normal(size=int(d * SR))
+def band(x, lo, hi):
+    f = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(np.fft.rfft(x) * np.exp(-((np.log(np.maximum(f, 1)) - np.log(math_sqrt(lo * hi))) / np.log(hi / lo)) ** 2 * 4), len(x))
+def math_sqrt(v): return float(np.sqrt(v))
+a = t(.12); save("step", band(noise(.12), 150, 900) * np.exp(-a * 45) + .5 * np.sin(2 * np.pi * 90 * a) * np.exp(-a * 50), .5)
+def cluck(base, d):
+    a = t(d); fr = base * (1 + .5 * np.sin(np.pi * a / d)); ph = 2 * np.pi * np.cumsum(fr) / SR; return (np.sin(ph) + .6 * np.sin(2 * ph) + .4 * np.sin(3 * ph)) * np.sin(np.pi * a / d) ** 1.5
+x = np.zeros(int(.9 * SR))
+for i, (b_, d) in enumerate(((420, .09), (450, .08), (430, .09), (620, .26))): put(x, cluck(b_, d) * (.5 if i < 3 else 1), i * .15)
+save("cluck", x, .5)
+L = 4; n = L * SR; loop = 1 - np.abs(np.linspace(-1, 1, n)) ** 30
+fire = band(noise(L), 60, 500) * .5
+for _ in range(90): put(fire, band(noise(.03), 1500, 6000) * np.exp(-t(.03) * 160) * rng.uniform(.5, 4), rng.uniform(0, L))
+save("fire", fire, .6)
+stone = band(noise(L), 50, 260) * (.7 + .3 * np.sin(2 * np.pi * 2 * np.arange(n) / n * 2)) + band(noise(L), 700, 2200) * .14 * (.5 + .5 * np.sin(2 * np.pi * 6 * np.arange(n) / n)); save("stone", stone, .6)
+water = band(noise(L), 500, 3500) * .35
+for _ in range(120): a = t(.06); f0 = rng.uniform(500, 1500); put(water, np.sin(2 * np.pi * (f0 + 900 * a / .06) * a) * np.exp(-a * 60) * rng.uniform(.1, .5), rng.uniform(0, L))
+save("water", water, .5)
+x = np.zeros(int(1.3 * SR))
+for i, n_ in enumerate(("a", "d", "f#")): put(x, pluck(N[n_] * 2, 1.0, .9), i * .09)
+save("goal", x, .6)
+a = t(.05); save("click", np.sin(2 * np.pi * 900 * a) * np.exp(-a * 120) + .3 * noise(.05) * np.exp(-a * 200), .35)
+# Night: a slow ney over a drone, same maqam
+def ney(f, d):
+    a = t(d); vib = 1 + .006 * np.sin(2 * np.pi * 5 * a) * np.minimum(1, a / .5); ph = 2 * np.pi * np.cumsum(f * vib) / SR
+    env = np.minimum(1, a / .14) * np.minimum(1, (d - a) / .25); return (np.sin(ph) + .28 * np.sin(2 * ph) + .1 * np.sin(3 * ph) + band(rng.normal(size=len(a)), f, f * 3) * .12) * env
+song = "D:4 Eb:2 F#:2 G:6 F#:2 Eb:4 D:4 a:4 bb:2 a:2 G:4 F#:4 Eb:2 F#:2 D:8"; notes = [(q.split(":")[0], int(q.split(":")[1])) for q in song.split()]; beat = .62; beats = sum(b for _, b in notes); buf = np.zeros(int(beats * beat * SR)); p = 0
+for q, b in notes: put(buf, ney(N[q] * 2, b * beat + .15) * .55, p * beat); p += b
+for k in range(0, beats, 4): put(buf, pluck(N["D"], 3, .05) * .5, k * beat); put(buf, pluck(N["a"], 2.4, .05) * .25, (k + 2) * beat)
+wet = buf.copy()
+for d, g in ((.17, .35), (.31, .28), (.53, .2), (.83, .13)): wet += np.roll(smooth(buf, 8), int(d * SR)) * g
+save("music_night", wet, .6)

@@ -5,20 +5,23 @@ namespace Qarya
 {
     [Serializable] public class PlotData { public string cropId = ""; public long plantedAtMs; }
     [Serializable] public class TreeData { public bool owned; public long startedAtMs; }
+    /// <summary>Only read from saves made when the press was the one workshop.</summary>
+    [Serializable] public class PressData { public bool owned, working; public int batches, done; public long startedAtMs; }
+    [Serializable] public class StockData { public string cropId; public int count; }
+    [Serializable] public class CounterData { public string id; public int count; }
+
     [Serializable]
-    public class PressData
+    public class WorkshopData
     {
+        public string id;
         public bool owned;
-        /// <summary>Loaded batches that are not finished, the current one included.</summary>
-        public int batches;
-        /// <summary>Finished batches that wait to be collected.</summary>
-        public int done;
+        /// <summary>Output ids of the batches not finished yet, the current one first.</summary>
+        public List<string> queue = new List<string>();
+        /// <summary>Output ids of finished batches that wait to be collected.</summary>
+        public List<string> done = new List<string>();
         /// <summary>When the current batch began.</summary>
         public long startedAtMs;
-        /// <summary>Only read from saves made before the press had a queue.</summary>
-        public bool working;
     }
-    [Serializable] public class StockData { public string cropId; public int count; }
 
     [Serializable]
     public class OrderData
@@ -36,10 +39,16 @@ namespace Qarya
     public class FarmState
     {
         public int coins, level = 1, xp;
+        public long lastSeenMs;
         public List<PlotData> plots = new List<PlotData>();
         public List<StockData> stock = new List<StockData>();
         public List<TreeData> trees = new List<TreeData>();
         public PressData press = new PressData();
+        public List<WorkshopData> workshops = new List<WorkshopData>();
         public List<OrderData> orders = new List<OrderData>();
+        /// <summary>How often things happened, for goals and achievements.</summary>
+        public List<CounterData> counters = new List<CounterData>();
+        /// <summary>Ids of finished goals, earned achievement steps and other one-time events.</summary>
+        public List<string> done = new List<string>();
     }
 }

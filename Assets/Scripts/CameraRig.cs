@@ -14,6 +14,9 @@ namespace Qarya
         public Vector3 focus;
         public float pitch = 36, yaw = 45, fov = 22, fitWidth = 17.5f, fitHeight = 13.5f;
 
+        [Tooltip("Ground the view may be centred on: xz centre and z radius.")] public Vector3[] areas;
+        [Tooltip("The audio listener; it follows what the player looks at.")] public Transform ear;
+
         public bool InIntro { get; private set; } = true;
         public event Action IntroEnded;
         /// <summary>0 to 1 through the opening flight.</summary>
@@ -26,15 +29,35 @@ namespace Qarya
         void Awake() => cam = GetComponent<Camera>();
 
         public void SkipIntro() { if (InIntro) clock = Mathf.Max(clock, introSeconds - 1.2f); }
-        public void Kick(float amount) => kick = Mathf.Min(kick + amount, 1);
+        public void Kick(float amount) => kick = Options.Calm ? 0 : Mathf.Min(kick + amount, 1);
         public void Zoom(float factor) => zoomTarget = Mathf.Clamp(zoomTarget * factor, 0.55f, 1.35f);
 
         /// <summary>Moves the view so the ground follows the finger.</summary>
         public void Pan(Vector2 screenFrom, Vector2 screenTo)
         {
             var move = Ground(screenFrom) - Ground(screenTo);
-            panTarget = Vector3.ClampMagnitude(panTarget + move, 7);
+            panTarget = Inside(panTarget + move);
             pan = panTarget;
+        }
+
+        public void LookAt(Vector3 place) => panTarget = Inside(place - focus);
+        /// <summary>True once the view has stopped sliding.</summary>
+        public bool Settled => (pan - panTarget).sqrMagnitude < 0.0004f;
+
+        Vector3 Inside(Vector3 offset)
+        {
+            offset.y = 0;
+            var p = new Vector2(focus.x + offset.x, focus.z + offset.z);
+            var best = p;
+            float least = float.MaxValue;
+            foreach (var a in areas)
+            {
+                var c = new Vector2(a.x, a.y);
+                var q = c + Vector2.ClampMagnitude(p - c, a.z);
+                float d = Vector2.Distance(p, q);
+                if (d < least) { least = d; best = q; }
+            }
+            return new Vector3(best.x - focus.x, 0, best.y - focus.z);
         }
 
         Vector3 Ground(Vector2 screen)
@@ -51,6 +74,7 @@ namespace Qarya
             kick = Mathf.MoveTowards(kick, 0, dt * 3.5f);
 
             var play = PlayShot();
+            ear.position = play.lookAt + Vector3.up * (3 * zoom);
             if (InIntro)
             {
                 clock += Mathf.Min(dt, 0.05f);
@@ -60,7 +84,7 @@ namespace Qarya
                 return;
             }
             // A barely visible drift keeps the frame alive.
-            play.position += new Vector3(Mathf.Sin(Time.time * 0.23f), Mathf.Sin(Time.time * 0.31f) * 0.6f, 0) * 0.12f;
+            if (!Options.Calm) play.position += new Vector3(Mathf.Sin(Time.time * 0.23f), Mathf.Sin(Time.time * 0.31f) * 0.6f, 0) * 0.12f;
             play.fov -= Mathf.Sin(kick * Mathf.PI) * 0.35f;
             Apply(play);
         }

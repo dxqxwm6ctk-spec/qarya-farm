@@ -1,17 +1,20 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace Qarya
 {
     /// <summary>Connects input, rules, visuals and saving.</summary>
-    public class FarmGame : MonoBehaviour
+    public partial class FarmGame : MonoBehaviour
     {
         public FarmConfig config;
         public PlotView[] plots;
         public TreeView[] trees;
-        public PressView press;
-        public Spot stall;
+        public WorkshopView[] workshops;
+        public CustomerLine customers;
+        public Spot stall, board;
         public Hud hud;
         public Camera cam;
         public CameraRig rig;
@@ -21,11 +24,10 @@ namespace Qarya
         [NonSerialized] public long clockOffsetMs;
 
         public FarmLogic Farm { get; private set; }
-        CropDef Crop => config.crops[0];
 
         enum Drag { None, Plant, Harvest, Pan }
         Drag drag;
-        bool wasPressed;
+        bool wasPressed, awayShown, resetting;
         Vector2 lastPos;
         float pinch;
 
@@ -34,12 +36,18 @@ namespace Qarya
             Application.targetFrameRate = 60;
             Farm = new FarmLogic(config, SaveFile.Load(), () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + clockOffsetMs);
             Farm.LeveledUp += OnLevelUp;
+            Farm.GoalFinished += OnGoal;
+            Farm.Achieved += (a, step) => hud.Notice(hud.trophyIcon, a.title, $"{a.text}: {a.targets[step - 1]}");
             hud.Bind(config, Farm);
-            hud.SellClicked += Sell;
+            hud.SellClicked += (item, amount) => Earned(Farm.Sell(item, amount));
             hud.DeliverClicked += Deliver;
-            hud.PressStartClicked += LoadPress;
-            hud.PressCollectClicked += CollectPress;
+            hud.StartClicked += Load;
+            hud.CollectClicked += i => Collect(workshops.First(w => w.spot.index == i));
             hud.SkipClicked += slot => { if (Farm.Skip(slot)) Save(); };
+            hud.GoalClicked += ShowGoal;
+            hud.GuideSkipped += () => { Farm.Once("guide-off"); Save(); };
+            hud.PanelOpened += juice.Click;
+            hud.ResetClicked += Restart;
         }
 
         void Update()
@@ -47,8 +55,15 @@ namespace Qarya
             if (Farm.Tick()) Save();
             foreach (var p in plots) p.Refresh(Farm);
             foreach (var t in trees) t.Refresh(Farm);
-            press.Refresh(Farm);
+            foreach (var w in workshops) w.Refresh(Farm);
+            customers.Refresh(config, Farm);
             if (rig.InIntro) hud.ShowIntro(rig.IntroProgress);
+            else if (!awayShown)
+            {
+                awayShown = true;
+                hud.ShowIntro(1);
+                if (Farm.Away.Any) hud.OpenAway();
+            }
             HandleZoom();
             HandlePointer();
         }
@@ -56,15 +71,32 @@ namespace Qarya
         // The camera moves in LateUpdate of CameraRig, which runs first (see DefaultExecutionOrder there).
         void LateUpdate()
         {
-            for (int i = 0; i < trees.Length; i++)
-                SiteBadge(i, trees[i].spot, Farm.TreeStatus(i), config.grove.level, config.grove.price, config.Item(config.grove.itemId).icon, "");
-            string working = Farm.PressStatus == SiteStatus.Busy ? $"{Farm.PressSecondsLeft} ث" : "";
-            SiteBadge(trees.Length, press.spot, Farm.PressStatus, config.press.level, config.press.price, config.Item(config.press.outputId).icon, working);
+            int n = 0;
+            foreach (var t in trees)
+            {
+                var def = config.trees[t.spot.index];
+                SiteBadge(n++, t.spot, Farm.TreeStatus(t.spot.index), def.level, def.price, config.Item(def.itemId).icon, "");
+            }
+            foreach (var w in workshops)
+            {
+                var shop = Farm.Workshops[w.spot.index];
+                var status = shop.Status;
+                var product = status == SiteStatus.Ready ? config.Item(shop.Data.done[0]).icon : null;
+                SiteBadge(n++, w.spot, status, shop.Def.level, shop.Def.price, product, status == SiteStatus.Busy ? $"{shop.SecondsLeft} ث" : "");
+            }
+            for (int i = 0; i < Farm.State.orders.Count; i++)
+            {
+                var who = customers.At(i);
+                bool here = who && who.Here && !Farm.State.orders[i].Waiting;
+                var item = here ? config.Item(Farm.State.orders[i].lines[0].cropId).icon : null;
+                hud.Badge(n++, here ? OnScreen(who.transform.position + Vector3.up * 2) : default, item, "", here && Farm.CanDeliver(i));
+            }
+            Guide();
         }
 
         void SiteBadge(int index, Spot spot, SiteStatus status, int level, int price, Texture2D product, string working)
         {
-            var at = (Vector2)cam.WorldToScreenPoint(spot.transform.position + Vector3.up * spot.badgeHeight);
+            var at = OnScreen(spot.transform.position + Vector3.up * spot.badgeHeight);
             switch (status)
             {
                 case SiteStatus.Locked: hud.Badge(index, at, null, $"مستوى {level}", false); break;
@@ -76,6 +108,7 @@ namespace Qarya
 
         void HandleZoom()
         {
+            if (hud.PanelOpen) return;
             float scroll = Mouse.current?.scroll.ReadValue().y ?? 0;
             if (scroll != 0) rig.Zoom(scroll > 0 ? 0.9f : 1.1f);
 
@@ -127,24 +160,20 @@ namespace Qarya
 
             if (drag == Drag.Plant && status == PlotStatus.Empty)
             {
-                int cost = Farm.SeedCost(Crop.id);
-                if (Farm.Plant(plot.index, Crop.id))
+                int cost = Farm.SeedCost(hud.Seed);
+                if (Farm.Plant(plot.index, hud.Seed))
                 {
                     juice.Plant(plot.transform.position);
                     Changed(plot.transform, cost > 0 ? $"-{cost} ذهب" : "بذور هدية من الجيران");
                 }
-                else if (began)
-                {
-                    juice.Deny();
-                    Float(plot.transform, "الذهب ما بكفي");
-                }
+                else if (began) Refuse(plot.transform, "الذهب ما بكفي");
             }
-            else if (drag == Drag.Harvest && Farm.Harvest(plot.index))
+            else if (drag == Drag.Harvest && Farm.Harvest(plot.index) is { } got)
             {
                 juice.Harvest(plot.transform.position);
-                hud.FlyItem(ToScreen(plot.transform), Crop.id, 1);
+                hud.FlyItem(ToScreen(plot.transform), got.id, got.count);
                 rig.Kick(0.5f);
-                Changed(plot.transform, $"+1 {Crop.displayName}");
+                Changed(plot.transform, $"+{got.count} {config.Item(got.id).displayName}");
             }
         }
 
@@ -153,57 +182,58 @@ namespace Qarya
             switch (spot.kind)
             {
                 case Spot.Kind.Stall: hud.OpenStorage(); break;
-                case Spot.Kind.OrderBoard: hud.OpenOrders(); break;
+                case Spot.Kind.OrderBoard: case Spot.Kind.Customer: hud.OpenOrders(); break;
                 case Spot.Kind.Tree: TapTree(spot); break;
-                case Spot.Kind.Press: TapPress(spot.transform); break;
+                case Spot.Kind.Workshop: TapWorkshop(spot); break;
             }
         }
 
         void TapTree(Spot spot)
         {
             var at = spot.transform;
-            var grove = config.grove;
+            var def = config.trees[spot.index];
             switch (Farm.TreeStatus(spot.index))
             {
-                case SiteStatus.Locked: Refuse(at, $"الزيتون بيفتح بمستوى {grove.level}"); break;
+                case SiteStatus.Locked: Refuse(at, $"{def.displayName} بيفتح بمستوى {def.level}"); break;
                 case SiteStatus.ForSale:
-                    if (Confirmed(spot, grove.price) && Farm.BuyTree(spot.index)) Bought(at, "مبروك الزيتونة!");
+                    if (Confirmed(spot, def.price) && Farm.BuyTree(spot.index)) Bought(at, "مبروك الشجرة!");
                     break;
                 case SiteStatus.Busy: Float(at, $"باقي {Farm.TreeSecondsLeft(spot.index)} ثانية"); break;
                 case SiteStatus.Ready:
-                    Farm.PickTree(spot.index);
-                    trees[spot.index].Shake();
+                    var got = Farm.PickTree(spot.index);
+                    trees.First(t => t.spot == spot).Shake();
                     juice.Olives(at.position + Vector3.up * 1.7f);
-                    Gained(at, grove.itemId, grove.yield);
+                    Gained(at, got.id, got.count);
                     break;
             }
         }
 
-        void TapPress(Transform at)
+        void TapWorkshop(Spot spot)
         {
-            var def = config.press;
-            switch (Farm.PressStatus)
+            var shop = Farm.Workshops[spot.index];
+            var at = spot.transform;
+            switch (shop.Status)
             {
-                case SiteStatus.Locked: Refuse(at, $"المعصرة بتفتح بمستوى {def.level}"); break;
+                case SiteStatus.Locked: Refuse(at, $"{shop.Def.title}: مستوى {shop.Def.level}"); break;
                 case SiteStatus.ForSale:
-                    if (Confirmed(press.spot, def.price) && Farm.BuyPress()) Bought(at, "مبروك المعصرة!");
+                    if (Confirmed(spot, shop.Def.price) && shop.Buy()) Bought(at, $"مبروك {shop.Def.title}!");
                     break;
-                case SiteStatus.Ready: CollectPress(); break;
-                default: hud.OpenPress(); break;
+                case SiteStatus.Ready: Collect(workshops.First(w => w.spot == spot)); break;
+                default: hud.OpenWorkshop(spot.index); break;
             }
         }
 
-        void LoadPress()
+        void Load(int index, string output)
         {
-            if (!Farm.StartPress()) return;
-            juice.Plant(press.transform.position + Vector3.up);
+            var shop = Farm.Workshops[index];
+            if (!shop.Start(shop.Recipe(output))) return;
+            juice.Plant(workshops.First(w => w.spot.index == index).transform.position + Vector3.up);
             Save();
         }
 
-        void CollectPress()
+        void Collect(WorkshopView view)
         {
-            int items = Farm.CollectPress();
-            if (items > 0) Gained(press.transform, config.press.outputId, items);
+            foreach (var got in Farm.Workshops[view.spot.index].Collect()) Gained(view.transform, got.id, got.count);
         }
 
         Spot asked;
@@ -241,12 +271,10 @@ namespace Qarya
             Changed(at, $"+{count} {config.Item(item).displayName}");
         }
 
-        void Sell(string item, int amount) => Earned(Farm.Sell(item, amount));
-
         void Deliver(int slot)
         {
-            int before = Farm.State.coins;
-            if (Farm.Deliver(slot)) Earned(Farm.State.coins - before);
+            int pay = Farm.State.orders[slot].coins;
+            if (Farm.Deliver(slot)) Earned(pay);
         }
 
         void Earned(int coins)
@@ -260,15 +288,34 @@ namespace Qarya
         void OnLevelUp(int level)
         {
             juice.LevelUp();
-            string news = level == config.grove.level ? "صار فيك تشتري شجر زيتون" : level == config.press.level ? "صار فيك تبني المعصرة" : "أهل القرية فخورين فيك";
+            var opened = config.UnlocksAt(level);
+            string news = opened.Length > 0 ? "انفتح: " + string.Join("، ", opened) : "أهل القرية فخورين فيك";
             hud.LevelUp(level, $"{news}  +{config.levelCoins * level} ذهب");
+        }
+
+        void OnGoal(GoalDef goal)
+        {
+            juice.Goal();
+            hud.Notice(hud.Face("jiddo"), "عفارم عليك!", $"هدية جدّك: {goal.coins} ذهب");
+        }
+
+        void Restart()
+        {
+            resetting = true;
+            SaveFile.Delete();
+            SceneManager.LoadScene(0);
         }
 
         void Save()
         {
+            if (resetting) return;
+            Farm.State.lastSeenMs = Farm.Now;
             SaveFile.Write(Farm.State);
             hud.Refresh();
         }
+
+        void OnApplicationPause(bool paused) { if (paused && Farm != null) Save(); }
+        void OnApplicationQuit() { if (Farm != null) Save(); }
 
         void Changed(Transform at, string message)
         {
@@ -279,6 +326,7 @@ namespace Qarya
         void Float(Transform at, string message) =>
             hud.FloatText(ToScreen(at), message);
 
-        Vector2 ToScreen(Transform at) => cam.WorldToScreenPoint(at.position + Vector3.up * 1.2f);
+        Vector2 OnScreen(Vector3 world) => cam.WorldToScreenPoint(world);
+        Vector2 ToScreen(Transform at) => OnScreen(at.position + Vector3.up * 1.2f);
     }
 }

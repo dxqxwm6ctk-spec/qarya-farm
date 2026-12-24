@@ -5,16 +5,20 @@ namespace Qarya
     /// <summary>Sound and particles that answer the player's actions.</summary>
     public class Juice : MonoBehaviour
     {
-        public AudioSource effects, music, ambience;
-        public AudioClip plant, harvest, coins, deny, levelUp;
+        public AudioSource effects, music, nightMusic, ambience;
+        public AudioClip plant, harvest, coins, deny, levelUp, goal, click;
         public ParticleSystem dirt, grain, sparkle, olives;
-        public Villager[] villagers;
+        public Person[] villagers;
+        public DayCycle day;
         public float musicVolume = 0.32f, ambienceVolume = 0.35f;
 
         void Update()
         {
-            music.volume = Mathf.MoveTowards(music.volume, musicVolume, Time.deltaTime * 0.12f);
-            ambience.volume = Mathf.MoveTowards(ambience.volume, ambienceVolume, Time.deltaTime * 0.2f);
+            float loud = musicVolume * Options.Music;
+            bool dark = day.NightAmount > 0.6f;
+            music.volume = Mathf.MoveTowards(music.volume, dark ? 0 : loud, Time.deltaTime * 0.12f);
+            nightMusic.volume = Mathf.MoveTowards(nightMusic.volume, dark ? loud : 0, Time.deltaTime * 0.12f);
+            ambience.volume = Mathf.MoveTowards(ambience.volume, ambienceVolume * Options.Sound, Time.deltaTime * 0.2f);
         }
 
         public void Plant(Vector3 at) { Play(plant, 0.8f); Burst(dirt, at, 14); }
@@ -22,12 +26,14 @@ namespace Qarya
         public void Olives(Vector3 at) => Burst(olives, at, 34);
         public void Sold(Vector3 at) { Play(coins, 0.7f); Burst(sparkle, at + Vector3.up * 1.6f, 36); foreach (var v in villagers) v.Cheer(); }
         public void LevelUp() { Play(levelUp, 0.8f); foreach (var v in villagers) v.Cheer(); }
+        public void Goal() => Play(goal, 0.7f);
+        public void Click() => Play(click, 0.5f);
         public void Deny() => Play(deny, 0.6f);
 
         void Play(AudioClip clip, float volume)
         {
             effects.pitch = Random.Range(0.92f, 1.12f);
-            effects.PlayOneShot(clip, volume);
+            effects.PlayOneShot(clip, volume * Options.Sound);
         }
 
         static void Burst(ParticleSystem system, Vector3 at, int count)

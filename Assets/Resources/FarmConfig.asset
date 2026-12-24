@@ -14,16 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Qarya.Game::Qarya.FarmConfig
   startingCoins: 20
   plotCount: 6
-  crops:
-  - id: wheat
-    displayName: "\u0642\u0645\u062D"
-    seedCost: 2
-    growSeconds: 20
-    stages:
-    - {fileID: 3963883934899506857, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
-    - {fileID: 4142828819419656343, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
-    - {fileID: 8242129710439354931, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
-    - {fileID: 52824177617191046, guid: e31c251781895b74ea91a61060154b27, type: 3}
   items:
   - id: wheat
     displayName: "\u0642\u0645\u062D"
@@ -31,6 +21,12 @@ MonoBehaviour:
     level: 1
     maxPerOrder: 5
     icon: {fileID: 2800000, guid: 6becd11a1d65d184282ac105cd8c2d04, type: 3}
+  - id: tomato
+    displayName: "\u0628\u0646\u062F\u0648\u0631\u0629"
+    sellPrice: 10
+    level: 2
+    maxPerOrder: 4
+    icon: {fileID: 2800000, guid: ac9c1892ca6539546a21f65d2c6b4805, type: 3}
   - id: olive
     displayName: "\u0632\u064A\u062A\u0648\u0646"
     sellPrice: 8
@@ -43,35 +39,310 @@ MonoBehaviour:
     level: 3
     maxPerOrder: 2
     icon: {fileID: 2800000, guid: c30501345917b43498d80edbc3a40d4b, type: 3}
-  grove:
-    itemId: olive
+  - id: egg
+    displayName: "\u0628\u064A\u0636"
+    sellPrice: 9
+    level: 4
+    maxPerOrder: 6
+    icon: {fileID: 2800000, guid: c0dde5242869c804fbb626a3985c790d, type: 3}
+  - id: bread
+    displayName: "\u062E\u0628\u0632"
+    sellPrice: 26
+    level: 5
+    maxPerOrder: 3
+    icon: {fileID: 2800000, guid: c1a99b60ebe6c2d4a99c754514e976c2, type: 3}
+  crops:
+  - id: wheat
+    displayName: "\u0642\u0645\u062D"
+    level: 1
+    seedCost: 2
+    growSeconds: 20
+    stages:
+    - {fileID: 1072848330923539722, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
+    - {fileID: 3073653188992400904, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
+    - {fileID: 7880250744782032425, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
+    - {fileID: 8305323861934630055, guid: e31c251781895b74ea91a61060154b27, type: 3}
+  - id: tomato
+    displayName: "\u0628\u0646\u062F\u0648\u0631\u0629"
     level: 2
-    trees: 3
+    seedCost: 4
+    growSeconds: 40
+    stages:
+    - {fileID: 8538673493514984519, guid: f46fa5bffd2c7c94ba65206ff7897c77, type: 3}
+    - {fileID: 2045491671934391673, guid: 9adf45a1e0d02ba4bbcba0266eed0cd1, type: 3}
+    - {fileID: 8545001317357003821, guid: cf20ca9792a22604cbe758b3938a4eab, type: 3}
+    - {fileID: 4761488105320205865, guid: 15fc3cd83af61804698a8f62e04af059, type: 3}
+  trees:
+  - itemId: olive
+    displayName: "\u0634\u062C\u0631 \u0627\u0644\u0632\u064A\u062A\u0648\u0646"
+    level: 2
     price: 40
     yield: 3
     growSeconds: 60
-  press:
-    inputId: olive
-    outputId: oil
+  - itemId: olive
+    displayName: "\u0634\u062C\u0631 \u0627\u0644\u0632\u064A\u062A\u0648\u0646"
+    level: 2
+    price: 40
+    yield: 3
+    growSeconds: 60
+  - itemId: olive
+    displayName: "\u0634\u062C\u0631 \u0627\u0644\u0632\u064A\u062A\u0648\u0646"
+    level: 2
+    price: 40
+    yield: 3
+    growSeconds: 60
+  workshops:
+  - id: press
+    title: "\u0627\u0644\u0645\u0639\u0635\u0631\u0629"
+    start: "\u0627\u0639\u0635\u0631"
+    collect: "\u0627\u0633\u062A\u0644\u0645 \u0627\u0644\u0632\u064A\u062A"
     level: 3
     price: 120
-    inputCount: 4
-    outputCount: 1
-    seconds: 40
+    xp: 4
     slots: 3
+    recipes:
+    - output: oil
+      count: 1
+      level: 1
+      seconds: 40
+      inputs:
+      - id: olive
+        count: 4
+  - id: coop
+    title: "\u062E\u0645 \u0627\u0644\u062F\u062C\u0627\u062C"
+    start: "\u0623\u0637\u0639\u0645 \u0627\u0644\u062F\u062C\u0627\u062C"
+    collect: "\u0644\u0645\u0651 \u0627\u0644\u0628\u064A\u0636"
+    level: 4
+    price: 150
+    xp: 3
+    slots: 3
+    recipes:
+    - output: egg
+      count: 3
+      level: 1
+      seconds: 35
+      inputs:
+      - id: wheat
+        count: 3
+  - id: oven
+    title: "\u0627\u0644\u0637\u0627\u0628\u0648\u0646"
+    start: "\u0627\u062E\u0628\u0632"
+    collect: "\u0627\u0633\u062A\u0644\u0645 \u0627\u0644\u062E\u0628\u0632"
+    level: 5
+    price: 180
+    xp: 4
+    slots: 3
+    recipes:
+    - output: bread
+      count: 1
+      level: 1
+      seconds: 30
+      inputs:
+      - id: wheat
+        count: 3
+  customers:
+  - id: umkhaled
+    name: "\u0623\u0645 \u062E\u0627\u0644\u062F"
+  - id: abusaleem
+    name: "\u0623\u0628\u0648 \u0633\u0644\u064A\u0645"
+  - id: fatima
+    name: "\u0627\u0644\u062D\u062C\u0651\u0629 \u0641\u0627\u0637\u0645\u0629"
+  - id: mukhtar
+    name: "\u0627\u0644\u0645\u062E\u062A\u0627\u0631"
+  - id: sameer
+    name: "\u0633\u0645\u064A\u0631 \u0627\u0644\u062E\u0628\u0651\u0627\u0632"
+  - id: layla
+    name: "\u0644\u064A\u0644\u0649 \u0627\u0644\u0645\u0639\u0644\u0651\u0645\u0629"
+  goals:
+  - id: plant
+    text: "\u0627\u0633\u062D\u0628 \u0625\u0635\u0628\u0639\u0643 \u0648\u0627\u0632\u0631\u0639
+      3 \u0623\u062D\u0648\u0627\u0636 \u0642\u0645\u062D"
+    counter: plant
+    target: 3
+    level: 1
+    coins: 5
+    focus: plot
+    guide: 1
+  - id: harvest
+    text: "\u0627\u0644\u0642\u0645\u062D \u0627\u0633\u062A\u0648\u0649! \u0627\u062D\u0635\u062F
+      3 \u0623\u062D\u0648\u0627\u0636"
+    counter: harvest
+    target: 3
+    level: 1
+    coins: 5
+    focus: plot
+    guide: 1
+  - id: deliver
+    text: "\u0641\u064A \u0632\u0628\u0648\u0646 \u0628\u064A\u0633\u062A\u0646\u0649.
+      \u0633\u0644\u0651\u0645 \u0623\u0648\u0644 \u0637\u0644\u0628"
+    counter: deliver
+    target: 1
+    level: 1
+    coins: 10
+    focus: orders
+    guide: 1
+  - id: grove
+    text: "\u0627\u0634\u062A\u0631\u064A \u0623\u0648\u0644 \u0632\u064A\u062A\u0648\u0646\u0629"
+    counter: own:olive
+    target: 1
+    level: 2
+    coins: 10
+    focus: olive
+    guide: 0
+  - id: tomato
+    text: "\u0627\u0632\u0631\u0639 3 \u0623\u062D\u0648\u0627\u0636 \u0628\u0646\u062F\u0648\u0631\u0629"
+    counter: plant:tomato
+    target: 3
+    level: 2
+    coins: 10
+    focus: seeds
+    guide: 0
+  - id: olives
+    text: "\u0627\u0642\u0637\u0641 3 \u062D\u0628\u0627\u062A \u0632\u064A\u062A\u0648\u0646"
+    counter: get:olive
+    target: 3
+    level: 2
+    coins: 10
+    focus: olive
+    guide: 0
+  - id: press
+    text: "\u0639\u0645\u0651\u0631 \u0645\u0639\u0635\u0631\u0629 \u0627\u0644\u062C\u062F"
+    counter: own:press
+    target: 1
+    level: 3
+    coins: 20
+    focus: press
+    guide: 0
+  - id: oil
+    text: "\u0627\u0639\u0635\u0631 \u0623\u0648\u0644 \u062C\u0631\u0629 \u0632\u064A\u062A"
+    counter: get:oil
+    target: 1
+    level: 3
+    coins: 20
+    focus: press
+    guide: 0
+  - id: coop
+    text: "\u0627\u0634\u062A\u0631\u064A \u062E\u0645 \u0627\u0644\u062F\u062C\u0627\u062C"
+    counter: own:coop
+    target: 1
+    level: 4
+    coins: 20
+    focus: coop
+    guide: 0
+  - id: eggs
+    text: "\u0623\u0637\u0639\u0645 \u0627\u0644\u062F\u062C\u0627\u062C \u0648\u0644\u0645\u0651
+      3 \u0628\u064A\u0636\u0627\u062A"
+    counter: get:egg
+    target: 3
+    level: 4
+    coins: 20
+    focus: coop
+    guide: 0
+  - id: oven
+    text: "\u0631\u0645\u0651\u0645 \u0627\u0644\u0637\u0627\u0628\u0648\u0646"
+    counter: own:oven
+    target: 1
+    level: 5
+    coins: 25
+    focus: oven
+    guide: 0
+  - id: bread
+    text: "\u0627\u062E\u0628\u0632 3 \u0623\u0631\u063A\u0641\u0629"
+    counter: get:bread
+    target: 3
+    level: 5
+    coins: 25
+    focus: oven
+    guide: 0
+  - id: deliver10
+    text: "\u0633\u0644\u0651\u0645 10 \u0637\u0644\u0628\u0627\u062A \u0644\u0623\u0647\u0644
+      \u0627\u0644\u0642\u0631\u064A\u0629"
+    counter: deliver
+    target: 10
+    level: 3
+    coins: 30
+    focus: orders
+    guide: 0
+  - id: deliver30
+    text: "\u0633\u0644\u0651\u0645 30 \u0637\u0644\u0628 \u0644\u0623\u0647\u0644
+      \u0627\u0644\u0642\u0631\u064A\u0629"
+    counter: deliver
+    target: 30
+    level: 6
+    coins: 60
+    focus: orders
+    guide: 0
+  achievements:
+  - id: harvest
+    title: "\u0625\u064A\u062F\u0647 \u062E\u0636\u0631\u0627"
+    text: "\u0627\u062D\u0635\u062F \u0645\u0646 \u0627\u0644\u0623\u0631\u0636"
+    counter: harvest
+    targets: 14000000c8000000e8030000
+  - id: plant
+    title: "\u0627\u0644\u0623\u0631\u0636 \u0628\u062A\u0639\u0631\u0641\u0647"
+    text: "\u0627\u0632\u0631\u0639 \u0623\u062D\u0648\u0627\u0636"
+    counter: plant
+    targets: 14000000c8000000e8030000
+  - id: wheat
+    title: "\u0645\u0644\u0643 \u0627\u0644\u0633\u0646\u0627\u0628\u0644"
+    text: "\u0627\u062D\u0635\u062F \u0642\u0645\u062D"
+    counter: get:wheat
+    targets: 0f0000009600000020030000
+  - id: tomato
+    title: "\u062E\u062F\u0648\u062F \u0627\u0644\u0628\u0646\u062F\u0648\u0631\u0629"
+    text: "\u0627\u062D\u0635\u062F \u0628\u0646\u062F\u0648\u0631\u0629"
+    counter: get:tomato
+    targets: 0a00000064000000f4010000
+  - id: olive
+    title: "\u0627\u0628\u0646 \u0627\u0644\u0632\u064A\u062A\u0648\u0646\u0629"
+    text: "\u0627\u0642\u0637\u0641 \u0632\u064A\u062A\u0648\u0646"
+    counter: get:olive
+    targets: 0c0000007800000058020000
+  - id: oil
+    title: "\u0632\u064A\u062A\u0647 \u0628\u0632\u064A\u062A\u0648\u0646\u0647"
+    text: "\u0627\u0639\u0635\u0631 \u0632\u064A\u062A"
+    counter: get:oil
+    targets: 0300000028000000c8000000
+  - id: egg
+    title: "\u0635\u0627\u062D\u0628 \u0627\u0644\u062F\u064A\u0643"
+    text: "\u0644\u0645\u0651 \u0628\u064A\u0636"
+    counter: get:egg
+    targets: 0c0000007800000058020000
+  - id: bread
+    title: "\u0631\u064A\u062D\u0629 \u0627\u0644\u0637\u0627\u0628\u0648\u0646"
+    text: "\u0627\u062E\u0628\u0632 \u062E\u0628\u0632"
+    counter: get:bread
+    targets: 050000003c0000002c010000
+  - id: deliver
+    title: "\u0645\u0627 \u0628\u064A\u0631\u062F \u062D\u062F\u0627"
+    text: "\u0633\u0644\u0651\u0645 \u0637\u0644\u0628\u0627\u062A"
+    counter: deliver
+    targets: 0500000032000000fa000000
+  - id: earn
+    title: "\u062C\u064A\u0628\u062A\u0647 \u0645\u0644\u064A\u0627\u0646\u0629"
+    text: "\u0627\u0643\u0633\u0628 \u0630\u0647\u0628"
+    counter: earn
+    targets: c8000000b80b0000a8610000
+  - id: sell
+    title: "\u0623\u0628\u0648 \u0627\u0644\u0628\u0633\u0637\u0629"
+    text: "\u0628\u064A\u0639 \u063A\u0631\u0627\u0636 \u0639\u0627\u0644\u0628\u0633\u0637\u0629"
+    counter: sell
+    targets: 0a0000006400000058020000
+  - id: level
+    title: "\u0643\u0628\u064A\u0631 \u0627\u0644\u0628\u0644\u062F"
+    text: "\u0627\u0648\u0635\u0644 \u0645\u0633\u062A\u0648\u0649"
+    counter: level
+    targets: 030000000a00000019000000
+  - id: skip
+    title: "\u0646\u064A\u0642\u0629"
+    text: "\u0628\u062F\u0651\u0644 \u0637\u0644\u0628\u0627\u062A"
+    counter: skip
+    targets: 030000001900000064000000
   orders:
     slots: 3
     coinFactor: 1.6
     nextSeconds: 8
     skipSeconds: 45
-    customers:
-    - "\u0623\u0645 \u062E\u0627\u0644\u062F"
-    - "\u0623\u0628\u0648 \u0633\u0644\u064A\u0645"
-    - "\u0627\u0644\u062D\u062C\u0651\u0629 \u0641\u0627\u0637\u0645\u0629"
-    - "\u0627\u0644\u0645\u062E\u062A\u0627\u0631"
-    - "\u0633\u0645\u064A\u0631 \u0627\u0644\u062E\u0628\u0651\u0627\u0632"
-    - "\u0644\u064A\u0644\u0649 \u0627\u0644\u0645\u0639\u0644\u0651\u0645\u0629"
   xpPerLevel: 0a0000001e0000003c0000006400000096000000dc0000002c0100009001000008020000
   harvestXp: 1
-  pressXp: 4
   levelCoins: 10

@@ -5,6 +5,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 OUT = sys.argv[sys.argv.index("--") + 1]
+ONLY = sys.argv[sys.argv.index("--") + 2:]   # optional name prefixes: export just these
 COLORS = dict(soil="8A5632", furrow="6B4226", green="7CC042", green2="5FA63A", stem="C9A840", gold="F7BE3A", gold2="E8A527",
               trunk="7B5B3E", trunk2="6A4C34", olive="75934C", olive2="93AE64", olive3="5E7E41", cypress="3F6B43", cypress2="4F7F4C",
               stone="E9D6AE", stone2="D2B888", stone3="C4A878", dome="F7ECD2", door="2A8291", frame="1F6472", wood="B0773F",
@@ -12,8 +13,8 @@ COLORS = dict(soil="8A5632", furrow="6B4226", green="7CC042", green2="5FA63A", s
               window="FFD27A", iron="3B3A3F", white="FFFDF5", comb="E03A2E", beak="F2A02E", hen="C97B3C", rock="C9BFA8",
               poppy="E8342A", yellow="FFD63D", water="4FB3C9", rope="C9A86A", purple="8E5BB5", pink="E85C97", magenta="D42C86", magenta2="F065AC", skin="D9A070", thobe="F4EBDA", black="2B2730",
               vest="6B4A35", hair="E9E6E0", hay="E3BC58", hay2="C99B3C", blue="4C8FC0",
-              ripe="F0AE3C", ripe2="D98A26", straw="D2A548", unripe="A9BF55", blush="E08262", smile="B5483C", fruit="4B2B4F", fruit2="7A8F35", oil="F0B414", net="5E8C6A", donkey="9A8F88", muzzle="E9E2D6")
-WIND = {"green", "green2", "stem", "gold", "gold2", "olive", "olive2", "olive3", "cypress", "cypress2", "poppy", "yellow", "purple", "pink", "magenta", "magenta2", "ripe", "ripe2", "straw", "unripe"}
+              ripe="F0AE3C", ripe2="D98A26", straw="D2A548", unripe="A9BF55", blush="E08262", smile="B5483C", fruit="4B2B4F", fruit2="7A8F35", oil="F0B414", net="5E8C6A", donkey="9A8F88", muzzle="E9E2D6", tomato="E2412B", tomato2="F0703A", egg="FBF0DC", vineleaf="6DAF45", tomatoleaf="58963C", crust="D9964A", crust2="B96F2E", dough="F6E6C4", mint="6FBFA0", navy="3D4F7A", plum="7A4467", brown="8A5A3C", grey="B8B2A8", sand="DCC79C", teal="3F8F8C", rust="B5552E", lash="4A3527", roof="C4553A", fire2="FF7A1E")
+WIND = {"green", "green2", "stem", "gold", "gold2", "olive", "olive2", "olive3", "cypress", "cypress2", "poppy", "yellow", "purple", "pink", "magenta", "magenta2", "ripe", "ripe2", "straw", "unripe", "vineleaf", "tomatoleaf"}
 GLOW = {"window": 1.0, "fire": 1.6}
 parts = []
 R = random.Random(7)
@@ -96,6 +97,9 @@ def hemisphere(n):
         if d.dot(n) > .1: return d
 
 def export(name, wind=None, ao=1.0, reach=1.2, ground=True):
+    if ONLY and not name.startswith(tuple(ONLY)):
+        for p in parts: bpy.data.objects.remove(p)
+        parts.clear(); return
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts: p.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
@@ -319,9 +323,9 @@ house("house", True, False); house("house_b", False, True)
 ball("clay", (0, 0, .3), .85, .95, 3); ball("clay2", (0, 0, 1.08), .2, .5, 2)
 for i in range(16):
     a = i / 16 * math.tau; box("stone2" if i % 2 else "stone3", (1.0 * math.cos(a), 1.0 * math.sin(a), .15), (.3, .36, .3), (0, 0, a), .05)
-box("clay2", (0, -.78, .55), (.68, .26, .6), bevel=.08); box("dark", (0, -.86, .53), (.46, .16, .42)); box("fire", (0, -.93, .42), (.34, .06, .16), bevel=.02)
+box("clay2", (0, -.78, .55), (.68, .26, .6), bevel=.08); box("dark", (0, -.86, .53), (.46, .16, .42))
 for i in range(6): cyl("wood2", (1.35 + (i % 3) * .17 - (i // 3) * .08, .1, .1 + (i // 3) * .16), .085, .75, 7, (math.pi / 2, 0, 0))
-for i in range(3): cyl("cream", (-1.3, -.3 + i * .02, .1 + i * .06), .24, .045, 14, smooth=False)
+# plates went to the bread table: for i in range(3): cyl("cream", (-1.3, -.3 + i * .02, .1 + i * .06), .24, .045, 14, smooth=False)
 export("tabun")
 
 for x in (-1.1, 1.1):
@@ -561,3 +565,147 @@ for x, z, c, r in ((-.45, 1.3, "cream", .08), (.05, 1.12, "white", -.06), (.48, 
     box(c, (x, -.05, z), (.34, .015, .4), (0, r, 0), 0); ball("red", (x, -.07, z + .15), .03, 1, 2)
     for k in range(3): box("vest", (x - .03, -.062, z + .05 - k * .07), (.2 - k * .03, .006, .02), (0, r, 0), 0)
 export("order_board")
+
+# ---------- tomatoes ----------
+def tomatoes(name, h, fruit, count, seed=3):
+    R.seed(seed)
+    for y in ROWS:
+        for i in range(4):
+            x = -.72 + i * .48 + U(-.03, .03); yy = y + U(-.03, .03); hh = h * U(.9, 1.1)
+            if h > .3: cyl("wood", (x, yy, .45), .018, .85, 5, (U(-.04, .04), U(-.04, .04), 0))
+            cyl("tomatoleaf", (x + .02, yy, .1 + hh / 2), .014, hh, 5)
+            n = max(1, int(hh / .16)); clumps = [((x + U(-.05, .05), yy + U(-.05, .05), .14 + hh * (k + .6) / n), .07 + .06 * min(1, h) * (1 - .4 * k / n)) for k in range(n)]
+            foliage(["tomatoleaf", "vineleaf", "tomatoleaf"], clumps, int(16 + 60 * h), .03, .1)
+            for k in range(count):
+                q = U(0, 6.28); z = .2 + hh * U(.1, .8); ball(R.choice(fruit), (x + .12 * math.cos(q), yy + .12 * math.sin(q), z), U(.045, .06), .88, 2)
+    export(name, wind=lambda c: max(0, c.z - .1) / 1.4)
+tomatoes("tomato_0", .14, None, 0); tomatoes("tomato_1", .42, None, 0); tomatoes("tomato_2", .68, ["unripe", "green"], 4); tomatoes("tomato_3", .74, ["tomato", "tomato", "tomato2"], 7)
+
+# ---------- hen house: front is -Y, yard 3.4 x 3 ----------
+R.seed(41)
+def yard_fence(w, d, gap):
+    for x, y, a, l in ((0, d / 2, 0, w), (-w / 2, 0, math.pi / 2, d), (w / 2, 0, math.pi / 2, d), (-(w + gap) / 4, -d / 2, 0, (w - gap) / 2), ((w + gap) / 4, -d / 2, 0, (w - gap) / 2)):
+        n = max(2, int(l / .24)); c, sn = math.cos(a), math.sin(a)
+        for i in range(n):
+            t = -l / 2 + (i + .5) * l / n; hh = U(.5, .58); box(R.choice(["wood", "wood2", "wood"]), (x + c * t, y + sn * t, hh / 2), (.13, .045, hh), (0, U(-.04, .04), a), .015)
+        for z in (.18, .4): box("wood2", (x, y, z), (l, .04, .06), (0, 0, a), .01)
+def coop_ground(w, d):
+    cyl("hay2", (0, 0, .012), 1, .024, 26); parts[-1].scale = (w / 2, d / 2, 1)
+    for _ in range(60): box(R.choice(["hay", "hay2"]), (U(-w / 2, w / 2) * .85, U(-d / 2, d / 2) * .85, .04), (U(.1, .22), .014, .012), (0, 0, U(0, 3)), 0)
+coop_ground(3.2, 2.8); yard_fence(3.4, 3.0, .9)
+for x in (-1.15, .55):
+    for y in (.35, 1.2): cyl("wood2", (x, y, .28), .055, .56, 7)
+box("wood", (-.3, .78, .6), (1.95, 1.1, .09))
+for i in range(9): box("cream" if i % 2 else "white", (-1.2 + i * .225, 1.28, 1.05), (.22, .06, .85), bevel=.012)
+for x in (-1.22, .62):
+    for i in range(5): box("cream" if i % 2 else "white", (x, .36 + i * .215, 1.05 + .0 * i), (.06, .21, .85), bevel=.012)
+for i in range(4): box("wood2", (-1.22 + i * .613, .28, 1.0), (.06, .07, .8), bevel=.01)     # open front with three nests
+box("wood2", (-.3, .3, .74), (1.9, .08, .16)); box("wood2", (-.3, .3, 1.42), (1.95, .08, .1))
+for i in range(3):
+    for _ in range(26): q = U(0, 6.28); box(R.choice(["hay", "hay2"]), (-.92 + i * .62 + .2 * math.cos(q), .55 + .17 * math.sin(q), .7 + U(0, .09)), (.2, .02, .02), (U(-.3, .3), U(-.3, .3), q + 1.57), 0)
+for s in (-1, 1):
+    for i in range(8): box("roof" if i % 2 else "clay2", (-1.23 + i * .266, .78 + s * .42, 1.72), (.27, 1.02, .06), (-s * .52, 0, 0), .015)
+box("wood2", (-.3, .78, 1.98), (2.2, .1, .08))
+box("wood", (1.02, .5, .33), (.95, .34, .05), (0, .6, 0), .01)
+for i in range(5): box("wood2", (.7 + i * .16, .5, .56 - i * .109), (.04, .34, .04), (0, .6, 0), 0)
+box("wood2", (-.75, -.75, .13), (1.15, .3, .05)); 
+for s in (-1, 1): box("wood", (-.75, -.75 + s * .15, .2), (1.2, .05, .16)); box("wood", (-.75 + s * .58, -.75, .2), (.05, .3, .16))
+cyl("clay", (1.15, -.95, .1), .24, .16, 16, r2=.28); cyl("water", (1.15, -.95, .17), .23, .02, 16)
+export("coop", reach=.8)
+for _ in range(120): ball(R.choice(["gold", "ripe", "gold2"]), (U(-.52, .52), U(-.11, .11), U(0, .05)), .03, .8, 1)
+export("coop_feed", ao=.2, ground=False)
+for i in range(3): ball("egg", ((i - 1) * .1, (i % 2) * .07, .07), .07, 1.25, 3)
+export("eggs", ao=.4, ground=False)
+coop_ground(3.2, 2.8); box("wood", (-.4, .7, .1), (1.6, .14, .07), (0, 0, .15)); box("wood", (-.3, .95, .1), (1.6, .14, .07), (0, 0, -.1)); box("wood2", (-.35, .82, .18), (1.5, .14, .07), (0, 0, .03))
+for i in range(4): cyl("wood2", (-1.5 + i * 1.0, 1.4, .3), .05, .6, 7, (0, U(-.1, .1), 0))
+sign(.9, -1.0); export("coop_site")
+ball("sand", (0, 0, .24), .24, 1.1, 3); cyl("sand", (0, 0, .5), .1, .1, 10, r2=.15); cyl("rope", (0, 0, .47), .105, .03, 10); ball("gold", (0, 0, .54), .12, .5, 2); export("feed_sack", ao=.6)
+
+# ---------- taboon oven parts ----------
+R.seed(43)
+for i in range(22): a = i / 22 * math.tau; box(R.choice(["stone2", "stone3", "rock"]), (1.0 * math.cos(a), 1.0 * math.sin(a), .12), (.28, .28, U(.18, .28)), (U(-.1, .1), 0, a), .05)
+for i in range(9): a = 1.0 + i * .42; box("clay2" if i % 2 else "clay", (.72 * math.cos(a), .72 * math.sin(a), .2 + .1 * (i % 3)), (.2, .34, U(.25, .5)), (0, -.12, a), .05)
+for _ in range(10): ball("clay", (U(-.5, .5), U(-.5, .4), .08), U(.08, .15), .6, 1, .2, False)
+cyl("dark", (0, 0, .03), .6, .04, 18); sign(.95, -.95); export("oven_site")
+for i in range(7):
+    a = -.5 + i * .167; hh = .34 - abs(a) * .3; cyl(("fire", "gold", "fire2")[i % 3], (a * .7, .03 * (i % 2), hh / 2), .075, hh, 7, (0, a * .5, 0), r2=.004)
+for x in (-.16, .16): cyl("wood2", (x * .5, 0, .03), .035, .5, 6, (0, math.pi / 2, .5 if x > 0 else -.5))
+export("oven_fire", ao=0, ground=False)
+box("wood", (0, 0, .62), (1.7, .62, .07)); 
+for x in (-.75, .75):
+    for y in (-.22, .22): cyl("wood2", (x, y, .3), .045, .6, 7)
+box("wood2", (0, 0, .25), (1.45, .4, .05)); export("bread_table")
+def loaf(x, y, z, r=.16):
+    ball("crust", (x, y, z), r, .3, 3)
+    for k in range(7): ball("crust2", (x + U(-.09, .09), y + U(-.09, .09), z + r * .26), U(.012, .026), .5, 1)
+for i in range(3): loaf(U(-.03, .03), U(-.03, .03), .05 + i * .075)
+export("bread_stack", ao=.4, ground=False)
+cyl("wood", (0, 0, .02), .22, .035, 18)
+for i in range(3): a = i * 2.09; ball("dough", (.1 * math.cos(a), .1 * math.sin(a), .08), .085, .7, 2)
+export("dough_tray", ao=.4, ground=False)
+
+# ---------- the village people ----------
+def lathe(color, prof, n=36, folds=.055, deep=.92, squash=1):
+    vs, fs = [], []
+    for z, rad in prof:
+        for k in range(n):
+            a = k / n * math.tau; f = 1 + folds * math.sin(a * 9) * max(0, 1 - z / .75); vs.append((rad * f * math.cos(a), rad * f * math.sin(a) * deep, z))
+    for i in range(len(prof) - 1):
+        for k in range(n): fs.append((i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k))
+    fs.append(tuple(range(n))[::-1]); fs.append(tuple((len(prof) - 1) * n + k for k in range(n)))
+    me = bpy.data.meshes.new("robe"); me.from_pydata(vs, [], fs); o = bpy.data.objects.new("robe", me); bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o; add(color, smooth=True)
+def folk(name, robe, vest=None, sash=None, trim=None, apron=None, stout=1.0, head="scarf", cloth="cream", hair="lash", beard=None, tache=None, glasses=False, woman=False, sleeve=None, tie=None):
+    """One villager in the same three parts as jiddo and teta."""
+    lathe(robe, [(z, rad * (stout if .2 < z < 1.0 else 1)) for z, rad in ((.10, .335), (.13, .345), (.35, .30), (.6, .245), (.8, .225), (.95, .225), (1.05, .19), (1.12, .09))])
+    if vest:
+        for s_ in (-1, 1): ball(vest, (s_ * .125 * stout, -.02, .88), .185 * stout, 1.35, 3)
+        for z in (.74, .84, .94): ball("gold2", (0, -.222 * stout, z), .015, 1, 2)
+    if sash: cyl(sash, (0, 0, .67), .247 * stout, .06, 28, r2=.243 * stout, smooth=True)
+    if apron:
+        lathe(apron, [(.24, .318 * stout), (.45, .285 * stout), (.66, .25 * stout)], folds=.03); 
+        box(apron, (0, -.225 * stout, .82), (.26, .05, .3), (.06, 0, 0), .02)
+    if trim:
+        for i in range(30): a = i / 30 * math.tau; box(trim[i % len(trim)], (.35 * math.cos(a), .322 * math.sin(a), .18), (.025, .045, .05), (math.pi / 4, 0, a), 0)
+        for row in range(5):
+            for col in range(3): box(trim[(row + col) % len(trim)], ((col - 1) * .05, -.226 * stout - .003 * row, .98 - row * .055), (.03, .02, .03), (0, math.pi / 4, 0), 0)
+    if tie: box(tie, (0, -.235, .92), (.05, .03, .2), bevel=.01)
+    export(name + "_body", ao=.6)
+    ball("skin", (0, -.02, .23), .235, 1.02, 3); ball("skin", (0, -.262, .20), .044, 1, 3); cyl("skin", (0, 0, 0), .09, .14, 12, smooth=True)
+    for s_ in (-1, 1):
+        ball("white", (s_ * .085, -.222, .265), .042, 1.1, 2); ball("dark", (s_ * .083, -.25, .263), .024, 1.2, 2); ball("white", (s_ * .075, -.271, .275), .008, 1, 1)
+        ball("blush", (s_ * .14, -.195, .165), .04, .7, 2); ball(beard or hair, (s_ * .088, -.24, .328), .04, .28, 2)
+        if tache: ball(tache, (s_ * .05, -.25, .138), .052, .5, 3, 0, stretch=1.4)
+        if glasses:
+            bpy.ops.mesh.primitive_torus_add(major_radius=.056, minor_radius=.009, major_segments=18, minor_segments=6, location=(s_ * .085, -.268, .262)); add("dark", (math.pi / 2, 0, 0), smooth=True)
+    if glasses: box("dark", (0, -.274, .27), (.05, .012, .012), bevel=0)
+    if beard: ball(beard, (0, -.17, .075), .13, .8, 3)
+    elif not tache: ball("smile", (0, -.238, .125), .035, .4, 2, 0, stretch=1.2)
+    if head == "scarf":
+        ball(cloth, (0, .04, .3), .264, .98, 3); ball(cloth, (0, .14, .04), .24, 1.1, 3)
+        for s_ in (-1, 1): ball(cloth, (s_ * .2, .03, .02), .1, 2.0, 3)
+    elif head == "wrap":     # hijab wrapped closely under the chin
+        ball(cloth, (0, .045, .27), .268, 1.05, 3); ball(cloth, (0, .02, .02), .2, .75, 3); ball(cloth, (.05, -.08, -.03), .15, .7, 3)
+    elif head == "agal":
+        ball(cloth, (0, .04, .3), .264, .98, 3); ball(cloth, (0, .14, .04), .24, 1.1, 3)
+        for s_ in (-1, 1): ball(cloth, (s_ * .2, .03, .02), .1, 2.0, 3)
+        for z in (.40, .44):
+            bpy.ops.mesh.primitive_torus_add(major_radius=.25, minor_radius=.02, major_segments=28, minor_segments=8, location=(0, .025, z)); add("black", (.12, 0, 0), smooth=True)
+    else:
+        ball(hair, (0, .06, .29), .25, .95, 3)
+        for s_ in (-1, 1): ball("skin", (s_ * .232, 0, .22), .045, 1.2, 2)
+        if head == "tarboush": cyl("red", (0, .03, .53), .185, .24, 24, r2=.155, smooth=True); cyl("black", (.05, .07, .655), .012, .02, 6); cyl("black", (.15, .13, .58), .014, .17, 6)
+        if head == "baker": cyl("white", (0, .03, .46), .2, .1, 24, smooth=True); ball("white", (0, .04, .57), .24, .62, 3)
+        if head == "cap": ball(cloth, (0, .05, .36), .245, .72, 3); ball(cloth, (0, -.16, .39), .15, .25, 3)
+    export(name + "_head", ao=.5, ground=False)
+    c = sleeve or robe
+    cyl(c, (0, 0, -.19), .062, .4, 14, r2=.085, smooth=True); ball(c, (0, 0, 0), .088, 1, 2); cyl(trim[0] if trim else c, (0, 0, -.375), .069, .04, 14, smooth=True)
+    ball("skin", (0, -.005, -.43), .062, 1.1, 2); ball("skin", (0, -.055, -.41), .022, 1.4, 1)
+    export(name + "_arm", ao=.4, ground=False)
+R.seed(47)
+folk("umkhaled", "teal", sash="gold2", trim=["gold", "cream"], apron="cream", stout=1.12, head="wrap", cloth="pink", woman=True)
+folk("abusaleem", "sand", vest="brown", sash="rust", stout=1.05, head="agal", cloth="white", hair="grey", tache="grey")
+folk("fatima", "plum", sash="red", trim=["red", "gold", "red"], head="scarf", cloth="cream", hair="hair", glasses=True, woman=True)
+folk("mukhtar", "navy", vest="black", sash="gold2", stout=1.18, head="tarboush", hair="lash", tache="lash")
+folk("sameer", "white", apron="cream", stout=1.14, head="baker", hair="lash", beard="lash", sleeve="white")
+folk("layla", "mint", vest="navy", head="wrap", cloth="sand", glasses=True, woman=True, sleeve="mint")

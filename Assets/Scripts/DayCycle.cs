@@ -31,6 +31,8 @@ namespace Qarya
             Apply();
         }
 
+        public float NightAmount { get; private set; }
+
         public void Apply()
         {
             int i = keys.Length - 1;
@@ -39,6 +41,7 @@ namespace Qarya
             float t = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a.time, i == keys.Length - 1 ? 1 : b.time, time));
 
             float night = Mathf.Lerp(a.night, b.night, t);
+            NightAmount = night;
             var color = Color.Lerp(a.sun, b.sun, t);
             var horizon = Color.Lerp(a.horizon, b.horizon, t);
             sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(a.elevation, b.elevation, t), Mathf.LerpAngle(a.yaw, b.yaw, t), 0);

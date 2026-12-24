@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 namespace Qarya.EditorTools
 {
     /// <summary>Rebuilds the prototype scene from the models. Rerunning replaces the scene, but keeps FarmConfig numbers.</summary>
-    public static class SceneBuilder
+    public static partial class SceneBuilder
     {
         const string ScenePath = "Assets/Scenes/Farm.unity";
         const string ConfigPath = "Assets/Resources/FarmConfig.asset";
@@ -56,7 +56,6 @@ namespace Qarya.EditorTools
             }
 
             Place("house", new Vector3(0.5f, 0, 5.2f), 180);
-            Place("tabun", new Vector3(4.1f, 0, 4.7f), 200);
             Place("well", new Vector3(-4.6f, 0, 3.6f), 35);
             foreach (var p in new[] { new Vector3(-1.75f, 0, 3.3f), new Vector3(-3.9f, 0, 1.75f), new Vector3(4.0f, 0, -3.3f), new Vector3(7.6f, 0, 2.6f) }) Place("lantern", p, p.x * 40);
             var stallGo = Place("stall", new Vector3(5.7f, 0, -0.2f), 270);
@@ -64,26 +63,18 @@ namespace Qarya.EditorTools
             var stall = MakeSpot(stallGo, Spot.Kind.Stall, 0, 2.6f);
             var board = Place("order_board", new Vector3(-5.6f, 0, -1.2f), 215, 1.15f);
             AddBox(board, new Vector3(0, 1.1f, 0), new Vector3(2f, 2.2f, 1f));
-            MakeSpot(board, Spot.Kind.OrderBoard, 0, 2.5f);
+            var boardSpot = MakeSpot(board, Spot.Kind.OrderBoard, 0, 2.5f);
 
             var groveSpots = new[] { new Vector3(-1.3f, 0, -6.35f), new Vector3(1.5f, 0, -6.35f), new Vector3(4.3f, 0, -6.35f) };
-            var trees = new TreeView[Mathf.Min(config.grove.trees, groveSpots.Length)];
+            var trees = new TreeView[groveSpots.Length];
             for (int i = 0; i < trees.Length; i++) trees[i] = OliveTree(i, groveSpots[i]);
-            config.grove.trees = trees.Length;
             for (int i = 0; i < 5; i++) Place("low_wall", new Vector3(-1.95f + i * 1.98f, 0, -8.05f), i % 2 * 180);
             for (int i = 0; i < 2; i++) Place("low_wall", new Vector3(-3.0f, 0, -7.05f + i * 1.75f), 90);
             Place("ladder", new Vector3(0.1f, 0, -7.0f), 60);
             Place("olive_basket", new Vector3(5.75f, 0, -5.4f), 0);
-            var press = PressYard(new Vector3(WorldBuilder.PressYard.x, 0, WorldBuilder.PressYard.y), config.press.slots);
             for (int i = 0; i < 4; i++) Place("fence", new Vector3(-3 + i * 2, 0, -3.75f), 0);
             for (int i = 0; i < 3; i++) Place("fence", new Vector3(-4.05f, 0, -2.75f + i * 2), 90);
 
-            foreach (var p in new[] { new Vector3(2.4f, 0, 3.0f), new Vector3(-2.2f, 0, 3.0f), new Vector3(5.6f, 0, 3.2f), new Vector3(-2.6f, 0, 4.6f) })
-            {
-                var hen = Place("hen", p, p.x * 77);
-                hen.AddComponent<Hen>().radius = 0.75f;
-            }
-            
             Place("jars", new Vector3(2.75f, 0, 5.6f), 150);
             Place("laundry", new Vector3(-2.9f, 0, 5.3f), 160);
             Villager.Stop Stop(float x, float z, Villager.Act act = Villager.Act.Pass, float facing = 225) => new Villager.Stop { position = new Vector3(x, 0, z), act = act, facing = facing };
@@ -102,7 +93,6 @@ namespace Qarya.EditorTools
 
             var glow = Mat("Glow", "Qarya/Glow", ("_Additive", 1), ("_Boost", 3));
             var soft = Mat("Soft", "Qarya/Glow", ("_Additive", 0), ("_Boost", 1));
-            Smoke("Tabun smoke", new Vector3(4.1f, 1.2f, 4.7f), soft);
             Smoke("Chimney smoke", new Vector3(15.5f, WorldBuilder.Height(15.5f, 17) + 3.2f, 17), soft);
             var pollen = Particles("Pollen", new Vector3(1, 2, 1), glow, new Color(1, 0.86f, 0.5f, 0.5f), 0.03f, 0.08f, 7, 14, new Vector3(18, 4, 18));
             var fireflies = Particles("Fireflies", new Vector3(0, 1.1f, 1), glow, new Color(0.85f, 1, 0.35f, 1), 0.06f, 0.14f, 5, 11, new Vector3(16, 1.6f, 14));
@@ -112,7 +102,7 @@ namespace Qarya.EditorTools
             day.lamps = new[]
             {
                 new Vector4(-1.75f, 1.9f, 3.3f, 3.6f), new Vector4(-3.9f, 1.9f, 1.75f, 3.6f), new Vector4(4.0f, 1.9f, -3.3f, 3.6f), new Vector4(7.6f, 1.9f, 2.6f, 3.6f),
-                new Vector4(-0.1f, 1.6f, 3.1f, 3.2f), new Vector4(4.4f, 1.5f, -1.2f, 2.8f), new Vector4(3.7f, 0.5f, 3.5f, 2.4f), new Vector4(-1.9f, 1.3f, 5.2f, 2.4f)
+                new Vector4(-0.1f, 1.6f, 3.1f, 3.2f), new Vector4(4.4f, 1.5f, -1.2f, 2.8f), new Vector4(3.7f, 0.5f, 3.5f, 0), new Vector4(-1.9f, 1.3f, 5.2f, 2.4f)
             };
             day.keys = DayKeys();
             day.time = 0.06f;
@@ -121,11 +111,12 @@ namespace Qarya.EditorTools
             var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
             cam.nearClipPlane = 0.5f;
             cam.farClipPlane = 260;
-            cam.gameObject.AddComponent<AudioListener>();
             var camData = cam.GetUniversalAdditionalCameraData();
             camData.renderPostProcessing = true;
             var rig = cam.gameObject.AddComponent<CameraRig>();
             rig.focus = new Vector3(1.1f, 0.4f, 1.3f);
+            rig.areas = new[] { new Vector3(1.1f, 1.3f, 7), new Vector3(-8, 2, 6) };
+            rig.ear = new GameObject("Ear").AddComponent<AudioListener>().transform;
             rig.intro = new[]
             {
                 new CameraRig.Shot { position = new Vector3(-9, 1.7f, -7.5f), lookAt = new Vector3(3, 3.6f, 7), fov = 42 },
@@ -139,6 +130,9 @@ namespace Qarya.EditorTools
             var juice = new GameObject("Juice").AddComponent<Juice>();
             juice.effects = Audio(juice, null);
             juice.villagers = villagers;
+            juice.day = day;
+            juice.nightMusic = Audio(juice, "music_night");
+            juice.goal = Clip("goal"); juice.click = Clip("click");
             juice.music = Audio(juice, "music");
             juice.ambience = Audio(juice, "ambience");
             juice.plant = Clip("plant"); juice.harvest = Clip("harvest"); juice.coins = Clip("coins"); juice.deny = Clip("deny"); juice.levelUp = Clip("levelup");
@@ -153,6 +147,8 @@ namespace Qarya.EditorTools
             var hud = hudGo.AddComponent<Hud>();
             hud.style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss");
             hud.coinIcon = Picture("icon_coin"); hud.starIcon = Picture("icon_star"); hud.ordersIcon = Picture("icon_orders"); hud.storageIcon = Picture("icon_storage");
+            hud.settingsIcon = Picture("icon_settings"); hud.trophyIcon = Picture("icon_trophy"); hud.handIcon = Picture("icon_hand");
+            hud.faces = AssetDatabase.FindAssets("face_ t:Texture2D", new[] { "Assets/UI" }).Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
             hud.paperPanel = Picture("panel_paper");
             hud.woodPanel = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/panel_wood.png");
             hud.goldPanel = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/panel_gold.png");
@@ -160,7 +156,9 @@ namespace Qarya.EditorTools
             hudGo.SetActive(true);
 
             var game = new GameObject("Game").AddComponent<FarmGame>();
-            game.config = config; game.plots = plots; game.stall = stall; game.trees = trees; game.press = press; game.hud = hud; game.cam = cam; game.rig = rig; game.juice = juice;
+            game.config = config; game.plots = plots; game.stall = stall; game.trees = trees; game.board = boardSpot; game.customers = Customers(config);
+            game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft) };
+            game.hud = hud; game.cam = cam; game.rig = rig; game.juice = juice;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -208,44 +206,6 @@ namespace Qarya.EditorTools
             return tree;
         }
 
-        static PressView PressYard(Vector3 at, int slots)
-        {
-            var go = new GameObject("Press");
-            go.transform.position = at;
-            AddBox(go, new Vector3(0, 0.9f, 0), new Vector3(3.6f, 1.8f, 3.6f));
-            var press = go.AddComponent<PressView>();
-            press.spot = MakeSpot(go, Spot.Kind.Press, 0, 2.3f);
-            const float yaw = 215;
-            var mill = Place("press_base", at, yaw, 1, go.transform);
-            // Coordinates as in Art/build_models.py: front is -y, z is up.
-            GameObject Part(string model, float x, float y, float z) =>
-                Place(model, mill.transform.TransformPoint(new Vector3(-x, z, -y)), yaw, 1, mill.transform);
-
-            press.olives = Part("press_olives", 0, 0, 0);
-            press.plate = Part("press_plate", 0, 3.5f, press.plateUp).transform;
-            press.stream = Part("press_stream", 0, 2.64f, 0.5f);
-            press.oil = Part("press_oil", 0, 2.52f, 0.51f).transform;
-            press.baskets = Enumerable.Range(0, slots - 1).Select(i => Part("olive_basket", -0.5f - i * 0.65f, -2.7f + i * 0.28f, 0)).ToArray();
-            press.jars = Enumerable.Range(0, slots).Select(i => Part("oil_jar", 0.45f + i * 0.55f, -2.72f + i * 0.25f, 0)).ToArray();
-
-            var pivot = new GameObject("Turning").transform;
-            pivot.SetPositionAndRotation(at, Quaternion.identity);
-            Place("press_stone", at, 0, 1, pivot);
-            Place("press_beam", at, 0, 1, pivot);
-            var place = at + new Vector3(-1.85f, 0.1f, 0);
-            var animal = new GameObject("Donkey").transform;
-            animal.position = place;
-            animal.SetParent(pivot, true);
-            press.donkey = Place("donkey_body", place, 0, 1, animal).transform;
-            press.legs = new[] { (-1, 1), (1, 1), (-1, -1), (1, -1) }
-                .Select(l => Place("donkey_leg", place + new Vector3(l.Item1 * 0.13f, 0.6f, l.Item2 * 0.3f), 0, 1, animal).transform).ToArray();
-            pivot.rotation = Quaternion.Euler(0, 330, 0);
-            pivot.SetParent(mill.transform, true);
-            press.wheel = pivot;
-            press.site = new Swap { before = Place("press_site", at, yaw, 1, go.transform), after = mill };
-            return press;
-        }
-
         static Spot MakeSpot(GameObject go, Spot.Kind kind, int index, float badgeHeight)
         {
             var spot = go.AddComponent<Spot>();
@@ -254,30 +214,6 @@ namespace Qarya.EditorTools
         }
 
         static Texture2D Picture(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/UI/{name}.png");
-
-        static Villager Person(string name, float scale, bool cane, params Villager.Stop[] route)
-        {
-            var root = new GameObject(name);
-            Transform Part(string model, float x, float y, float z = 0)
-            {
-                var part = Place(model, new Vector3(x, y, z), 0, 1, root.transform);
-                part.name = model;
-                return part.transform;
-            }
-            var v = root.AddComponent<Villager>();
-            v.body = Part($"{name}_body", 0, 0.03f);
-            v.head = Part($"{name}_head", 0, 1.13f);
-            v.armLeft = Part($"{name}_arm", -0.215f, 1.0f);
-            v.armRight = Part($"{name}_arm", 0.215f, 1.0f);
-            v.footLeft = Part("foot", -0.11f, 0.1f);
-            v.footRight = Part("foot", 0.11f, 0.1f);
-            if (cane) Place("cane", v.armRight.position + new Vector3(0, -0.46f, 0.03f), 0, 1, v.armRight);
-            v.holdsCane = cane;
-            v.route = route;
-            root.transform.localScale = Vector3.one * scale;
-            root.transform.SetPositionAndRotation(route[0].position, Quaternion.Euler(0, route[0].facing, 0));
-            return v;
-        }
 
         static Material Mat(string name, string shaderName, params (string, float)[] values)
         {
@@ -326,13 +262,14 @@ namespace Qarya.EditorTools
             var over = p.colorOverLifetime; over.enabled = true; over.color = gradient;
         }
 
-        static void Smoke(string name, Vector3 at, Material mat)
+        static ParticleSystem Smoke(string name, Vector3 at, Material mat)
         {
             var p = Particles(name, at, mat, new Color(0.93f, 0.9f, 0.86f, 0.3f), 0.35f, 0.6f, 5, 5, Vector3.one * 0.12f);
             var main = p.main; main.gravityModifier = -0.035f; main.prewarm = true;
             var velocity = p.velocityOverLifetime; velocity.enabled = true; velocity.space = ParticleSystemSimulationSpace.World;
             velocity.x = 0.28f; velocity.y = 0.35f; velocity.z = 0.18f;
             var size = p.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 0.6f, 1, 3.2f));
+            return p;
         }
 
         static ParticleSystem Burst(string name, Material mat, Color color, float minSize, float maxSize, float speed)
@@ -410,17 +347,9 @@ namespace Qarya.EditorTools
         static FarmConfig LoadConfig()
         {
             var config = LoadOrCreate<FarmConfig>(ConfigPath);
-            if (config.crops == null || config.crops.Length == 0)
-                config.crops = new[] { new CropDef { id = "wheat", displayName = "قمح", seedCost = 2, growSeconds = 20 } };
-            if (config.items == null || config.items.Length == 0)
-                config.items = new[]
-                {
-                    new ItemDef { id = "wheat", displayName = "قمح", sellPrice = 5, level = 1, maxPerOrder = 5 },
-                    new ItemDef { id = "olive", displayName = "زيتون", sellPrice = 8, level = 2, maxPerOrder = 5 },
-                    new ItemDef { id = "oil", displayName = "زيت", sellPrice = 45, level = 3, maxPerOrder = 2 },
-                };
+            FarmContent.AddMissing(config);
             foreach (var item in config.items) item.icon = Picture($"icon_{item.id}");
-            config.crops[0].stages = Enumerable.Range(0, 4).Select(i => Model($"wheat_{i}")).ToArray();
+            foreach (var crop in config.crops) crop.stages = Enumerable.Range(0, 4).Select(i => Model($"{crop.id}_{i}")).ToArray();
             EditorUtility.SetDirty(config);
             return config;
         }

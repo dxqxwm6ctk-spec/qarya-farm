@@ -2,39 +2,60 @@ using UnityEngine;
 
 namespace Qarya
 {
-    /// <summary>A hen that wanders, stops and pecks around its starting point.</summary>
+    /// <summary>A hen that wanders and pecks around its home, or goes where it is sent.</summary>
     public class Hen : MonoBehaviour
     {
         public float radius = 1.6f;
+        public AudioClip cluck;
         Vector3 home, target;
-        float wait;
+        Transform sent;
+        bool sitting;
+        float wait, height;
 
         void Start() { home = target = transform.position; wait = Random.Range(0f, 3f); }
 
+        /// <summary>Sends the hen to a place, facing the way the place faces. Null lets it wander again.</summary>
+        public void Go(Transform place, bool sit)
+        {
+            sitting = sit;
+            if (sent == place) return;
+            sent = place;
+            target = place ? place.position : home;
+            wait = 1;
+        }
+
         void Update()
         {
+            float dt = Time.deltaTime, bob = 0, pitch = 0;
             var to = target - transform.position;
             to.y = 0;
-            float bob = 0, pitch = 0;
             if (to.magnitude > 0.05f)
             {
-                // The model faces +Z, so looking along the path points the beak forward.
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 360 * Time.deltaTime);
-                transform.position += to.normalized * (0.7f * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 400 * dt);
+                transform.position += to.normalized * Mathf.Min(to.magnitude, (sent ? 1.6f : 0.7f) * dt);
                 bob = Mathf.Abs(Mathf.Sin(Time.time * 14)) * 0.05f;
             }
-            else if ((wait -= Time.deltaTime) > 0)
+            else if (sent)
             {
-                pitch = Mathf.Max(0, Mathf.Sin(wait * 9)) * 32 * (Mathf.Sin(wait * 1.7f) > 0 ? 1 : 0);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, sent.rotation, 300 * dt);
+                pitch = sitting ? 0 : Mathf.Max(0, Mathf.Sin(Time.time * 9 + home.x * 5)) * 34;
+                if (sitting) bob = -0.07f + Mathf.Sin(Time.time * 2 + home.x) * 0.008f;
             }
+            else if ((wait -= dt) > 0) pitch = Mathf.Max(0, Mathf.Sin(wait * 9)) * 32 * (Mathf.Sin(wait * 1.7f) > 0 ? 1 : 0);
             else
             {
                 var p = Random.insideUnitCircle * radius;
                 target = home + new Vector3(p.x, 0, p.y);
                 wait = Random.Range(1.5f, 5f);
             }
-            transform.GetChild(0).localPosition = Vector3.up * bob;
-            transform.GetChild(0).localRotation = Quaternion.Euler(pitch, 0, 0);
+            if (Random.value < dt * 0.05f) SoundSpot.Once(cluck, transform.position, 0.35f);
+            // Nests are raised: hop up over the last stretch.
+            float goal = sent ? sent.position.y * Mathf.Clamp01(1.4f - to.magnitude * 1.6f) : home.y;
+            height = Mathf.MoveTowards(height, goal, dt * 2.2f);
+            transform.position = new Vector3(transform.position.x, height, transform.position.z);
+            var body = transform.GetChild(0);
+            body.localPosition = Vector3.up * bob;
+            body.localRotation = Quaternion.Euler(pitch, 0, 0);
         }
     }
 }
