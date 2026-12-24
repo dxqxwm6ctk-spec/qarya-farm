@@ -1,0 +1,87 @@
+"""Renders UI icons. Run: blender -b --factory-startup -P Art/build_icons.py -- <output folder>"""
+import bpy, math, os, sys
+OUT = sys.argv[sys.argv.index("--") + 1]
+bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
+s = bpy.context.scene
+s.render.engine = "CYCLES"; s.cycles.samples = 48; s.cycles.device = "CPU"; s.cycles.use_denoising = False
+s.render.resolution_x = s.render.resolution_y = 192; s.render.film_transparent = True; s.view_settings.view_transform = "Standard"
+w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True
+bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (1, .93, .82, 1); bg.inputs[1].default_value = .8
+def mat(n, rgb, metal=0, rough=.4):
+    m = bpy.data.materials.new(n); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (*rgb, 1); b.inputs["Metallic"].default_value = metal; b.inputs["Roughness"].default_value = rough; return m
+GOLD, DEEP, WHEAT, STEM = mat("a", (1, .56, .06), .35, .3), mat("b", (.8, .3, .02), .3, .4), mat("c", (1, .5, .05)), mat("d", (.55, .42, .06))
+def fin(m):
+    o = bpy.context.object; o.data.materials.append(m); bpy.ops.object.shade_smooth_by_angle(); return o
+def cyl(m, r, h, loc, rot=(0, 0, 0), bevel=.04):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r, depth=h, location=loc, rotation=rot); o = fin(m)
+    b = o.modifiers.new("b", "BEVEL"); b.width = bevel; b.segments = 3; return o
+bpy.ops.object.camera_add(location=(0, 0, 8)); cam = bpy.context.object; cam.data.type = "ORTHO"; cam.data.ortho_scale = 2.5; s.camera = cam
+bpy.ops.object.light_add(type="AREA", location=(-2.5, 3, 4)); L = bpy.context.object; L.data.energy = 260; L.data.size = 2; L.rotation_euler = (-.6, -.5, 0)
+def render(name):
+    s.render.filepath = os.path.join(OUT, name + ".png"); bpy.ops.render.render(write_still=True)
+    for o in list(bpy.data.objects):
+        if o.type == "MESH": bpy.data.objects.remove(o)
+    print("ICON", name, flush=True)
+cyl(DEEP, 1.12, .2, (0, 0, 0)); cyl(GOLD, 1.0, .3, (0, 0, 0)); cyl(DEEP, .74, .32, (0, 0, 0)); cyl(GOLD, .7, .34, (0, 0, 0))
+for i in range(4):   # eight-pointed star
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, .2 + i * .006)); o = fin(DEEP); o.scale = (.62, .62, .1); o.rotation_euler[2] = i * math.pi / 4
+render("icon_coin")
+for k, a in enumerate((-.42, 0, .42)):
+    dx, dy = math.sin(a), math.cos(a)
+    cyl(STEM, .035, 1.7, (dx * .5, dy * .5 - .55, 0), (0, 0, 0), .005).rotation_euler = (math.pi / 2, 0, -a) if False else (-math.pi / 2, 0, -a)
+    for i in range(5):
+        for sx in ((-1, 1) if i < 4 else (0,)):
+            r = .45 + i * .24; px, py = dx * r + dy * sx * .13, dy * r - dx * sx * .13 - .3
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=.15, location=(px, py, .1 + .1 * (k == 1))); o = fin(WHEAT); o.scale = (.62, 1.15, .7); o.rotation_euler[2] = -a - sx * .4
+bpy.ops.mesh.primitive_torus_add(major_radius=.15, minor_radius=.06, location=(0, -.55, 0), rotation=(math.pi / 2, 0, 0)); fin(mat("e", (.7, .06, .04)))
+render("icon_wheat")
+
+def slab(m, w, h, d, z, r):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, z)); o = fin(m); o.scale = (w, h, d); bpy.ops.object.transform_apply(location=False, scale=True)
+    b = o.modifiers.new("r", "BEVEL"); b.affect = "EDGES"; b.width = r; b.segments = 12; b.limit_method = "ANGLE"
+    return o
+def wood():
+    m = mat("wood", (.23, .09, .03), 0, .45); t = m.node_tree; b = next(x for x in t.nodes if x.type == "BSDF_PRINCIPLED")
+    n = t.nodes.new("ShaderNodeTexNoise"); mp = t.nodes.new("ShaderNodeMapping"); tc = t.nodes.new("ShaderNodeTexCoord"); r = t.nodes.new("ShaderNodeValToRGB")
+    mp.inputs["Scale"].default_value = (.5, 7, 1); n.inputs["Scale"].default_value = 2.2; r.color_ramp.elements[0].color = (.12, .045, .015, 1); r.color_ramp.elements[1].color = (.36, .16, .06, 1)
+    r.color_ramp.elements[0].position = .3; r.color_ramp.elements[1].position = .7
+    t.links.new(tc.outputs["Object"], mp.inputs["Vector"]); t.links.new(mp.outputs["Vector"], n.inputs["Vector"]); t.links.new(n.outputs[0], r.inputs[0]); t.links.new(r.outputs["Color"], b.inputs["Base Color"])
+    return m
+s.render.resolution_x, s.render.resolution_y = 384, 144; cam.data.ortho_scale = 5.4
+slab(GOLD, 5.2, 1.9, .5, 0, .24); slab(wood(), 4.94, 1.64, .5, .06, .22); render("panel_wood")
+slab(DEEP, 5.2, 1.9, .5, 0, .24); slab(mat("honey", (1, .5, .05), 0, .28), 5.04, 1.66, .62, .08, .3); render("panel_gold")
+# ---------- goods and buttons ----------
+s.render.resolution_x = s.render.resolution_y = 192; cam.data.ortho_scale = 2.5
+def ell(m, loc, sc, rot=0):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=20, radius=1, location=loc, rotation=(0, 0, rot)); o = bpy.context.object
+    o.scale = sc; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+def slabs(m, w, h, d, loc, r=.04, rot=0):
+    o = slab(m, w, h, d, loc[2], r); o.location = loc; o.rotation_euler[2] = rot; return o
+LEAF, OL1, OL2, STEMC = mat("lf", (.16, .33, .07)), mat("o1", (.24, .32, .03), 0, .2), mat("o2", (.09, .025, .09), 0, .2), mat("st", (.2, .1, .03))
+ell(OL1, (-.35, -.25, 0), (.5, .64, .5), .35); ell(OL2, (.45, -.4, .2), (.46, .6, .46), -.3)
+for a, x, y in ((.5, -.45, .72), (-.5, .55, .62), (0, .05, .9)): ell(LEAF, (x, y, -.1), (.17, .5, .08), a)
+cyl(STEMC, .035, .8, (.02, .4, -.1), (math.pi / 2, 0, 0), .005); render("icon_olive")
+OIL, CORK, LABEL = mat("oil", (.80, .47, .02), 0, .12), mat("ck", (.42, .2, .07)), mat("lb", (.95, .85, .62), 0, .6)
+ell(OIL, (0, -.35, 0), (.62, .72, .5)); cyl(OIL, .2, .8, (0, .45, 0), (math.pi / 2, 0, 0)); cyl(OIL, .27, .12, (0, .8, 0), (math.pi / 2, 0, 0)); cyl(CORK, .17, .28, (0, .97, 0), (math.pi / 2, 0, 0))
+slabs(LABEL, .66, .5, .12, (0, -.38, .47), .05); ell(OL1, (0, -.38, .55), (.12, .17, .06), .3); render("icon_oil")
+def star(m, r1, r2, d, z):
+    vs = [(math.sin(i * math.pi / 5) * (r1 if i % 2 == 0 else r2), math.cos(i * math.pi / 5) * (r1 if i % 2 == 0 else r2), zz) for zz in (z - d, z + d) for i in range(10)]
+    me = bpy.data.meshes.new("s"); me.from_pydata(vs, [], [tuple(range(10)), tuple(range(19, 9, -1))] + [(i, i + 10, (i + 1) % 10 + 10, (i + 1) % 10) for i in range(10)]); me.update()
+    o = bpy.data.objects.new("s", me); bpy.context.collection.objects.link(o); me.materials.append(m)
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
+    b = o.modifiers.new("b", "BEVEL"); b.width = .09; b.segments = 4; bpy.ops.object.shade_smooth_by_angle(); o.select_set(False)
+star(mat("sb", (.02, .16, .32)), 1.18, .66, .15, 0); star(mat("sf", (.05, .55, .85)), .98, .52, .2, .12); render("icon_star")
+PAPER, INK = mat("pp", (.95, .82, .55), 0, .7), mat("ink", (.3, .13, .05))
+slabs(PAPER, 1.5, 1.7, .08, (0, 0, 0), .03)
+for y in (.92, -.92): cyl(PAPER, .17, 1.75, (0, y, .06), (0, math.pi / 2, 0)); [cyl(STEMC, .09, .2, (sx * .97, y, .06), (0, math.pi / 2, 0)) for sx in (-1, 1)]
+for i in range(3): slabs(INK, .85 - i * .15, .1, .03, (.12, .42 - i * .3, .07), .01)
+ell(mat("seal", (.65, .03, .02)), (-.4, -.5, .1), (.2, .2, .08)); render("icon_orders")
+W1, W2 = mat("w1", (.50, .25, .08), 0, .6), mat("w2", (.30, .13, .04), 0, .6)
+for r_ in range(4):
+    for c_ in range(6): slabs(W1 if (r_ + c_) % 2 else W2, .32, .3, .3, ((c_ - 2.5) * (.29 - r_ * .012), .1 - r_ * .28, .1), .06)
+slabs(W2, 1.95, .2, .4, (0, .32, .15), .08)
+for i in range(5): ell((WHEAT, OL1, GOLD)[i % 3], ((i - 2) * .33, .55 + .12 * (i % 2), -.1), (.26, .28, .25))
+render("icon_storage")
+s.render.resolution_x, s.render.resolution_y = 384, 384; cam.data.ortho_scale = 5.4
+slab(mat("pb", (.42, .2, .07), 0, .6), 5.2, 5.2, .4, 0, .19); slab(mat("pf", (.93, .80, .55), 0, .75), 4.86, 4.86, .42, .06, .15); render("panel_paper")

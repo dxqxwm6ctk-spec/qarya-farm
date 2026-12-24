@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcc2dceb67c81bd4a8be0b80870c54a9, type: 3}
+  m_Name: FarmConfig
+  m_EditorClassIdentifier: Qarya.Game::Qarya.FarmConfig
+  startingCoins: 20
+  plotCount: 6
+  crops:
+  - id: wheat
+    displayName: "\u0642\u0645\u062D"
+    seedCost: 2
+    growSeconds: 20
+    stages:
+    - {fileID: 3963883934899506857, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
+    - {fileID: 4142828819419656343, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
+    - {fileID: 8242129710439354931, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
+    - {fileID: 52824177617191046, guid: e31c251781895b74ea91a61060154b27, type: 3}
+  items:
+  - id: wheat
+    displayName: "\u0642\u0645\u062D"
+    sellPrice: 5
+    level: 1
+    maxPerOrder: 5
+    icon: {fileID: 2800000, guid: 6becd11a1d65d184282ac105cd8c2d04, type: 3}
+  - id: olive
+    displayName: "\u0632\u064A\u062A\u0648\u0646"
+    sellPrice: 8
+    level: 2
+    maxPerOrder: 5
+    icon: {fileID: 2800000, guid: f7e9467a1ec988a4db5acab6996e130e, type: 3}
+  - id: oil
+    displayName: "\u0632\u064A\u062A"
+    sellPrice: 45
+    level: 3
+    maxPerOrder: 2
+    icon: {fileID: 2800000, guid: c30501345917b43498d80edbc3a40d4b, type: 3}
+  grove:
+    itemId: olive
+    level: 2
+    trees: 3
+    price: 40
+    yield: 3
+    growSeconds: 60
+  press:
+    inputId: olive
+    outputId: oil
+    level: 3
+    price: 120
+    inputCount: 4
+    outputCount: 1
+    seconds: 40
+    slots: 3
+  orders:
+    slots: 3
+    coinFactor: 1.6
+    nextSeconds: 8
+    skipSeconds: 45
+    customers:
+    - "\u0623\u0645 \u062E\u0627\u0644\u062F"
+    - "\u0623\u0628\u0648 \u0633\u0644\u064A\u0645"
+    - "\u0627\u0644\u062D\u062C\u0651\u0629 \u0641\u0627\u0637\u0645\u0629"
+    - "\u0627\u0644\u0645\u062E\u062A\u0627\u0631"
+    - "\u0633\u0645\u064A\u0631 \u0627\u0644\u062E\u0628\u0651\u0627\u0632"
+    - "\u0644\u064A\u0644\u0649 \u0627\u0644\u0645\u0639\u0644\u0651\u0645\u0629"
+  xpPerLevel: 0a0000001e0000003c0000006400000096000000dc0000002c0100009001000008020000
+  harvestXp: 1
+  pressXp: 4
+  levelCoins: 10

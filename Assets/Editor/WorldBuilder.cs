@@ -1,0 +1,225 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Qarya.EditorTools
+{
+    /// <summary>Terraced hills, paths, groves and village around the farm. The play area stays flat at height 0.</summary>
+    static class WorldBuilder
+    {
+        static readonly Vector2 Centre = new Vector2(1.2f, 1.6f);
+        const float FlatRadius = 12.5f, Step = 1.15f;
+
+        static readonly Vector2[][] Paths =
+        {
+            new[] { V(0.5f, 3.0f), V(0.7f, 2.0f), V(3.6f, 1.7f), V(4.3f, 0.6f), V(4.4f, -2.6f), V(6.6f, -3.6f), V(9f, -7.5f), V(16, -12), V(34, -18) },
+            new[] { V(6.6f, -3.6f), V(8.2f, -3.4f) },
+            new[] { V(3.6f, 1.7f), V(3.7f, 3.0f), V(3.6f, 3.6f) },
+            new[] { V(3.6f, 1.7f), V(7.2f, 3.2f), V(10, 8), V(12, 16), V(9, 24), V(14, 34) },
+            new[] { V(0.7f, 2.0f), V(-3.6f, 2.0f), V(-5.2f, 0.4f), V(-10, 1), V(-20, 6) },
+        };
+
+        static Vector2 V(float x, float z) => new Vector2(x, z);
+
+        public static float Height(float x, float z)
+        {
+            float d = Vector2.Distance(V(x, z), Centre);
+            float away = Mathf.InverseLerp(FlatRadius, 62, d);
+            if (away <= 0) return 0;
+            float back = Mathf.Clamp01((x + z) / 50f + 0.32f);
+            float raw = away * (5f + 17f * back) * (0.55f + 0.75f * Mathf.PerlinNoise(x * 0.028f + 40, z * 0.028f + 17));
+            float level = raw / Step, whole = Mathf.Floor(level), part = level - whole;
+            float terraced = (whole + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.8f, 1f, part))) * Step;
+            return Mathf.Lerp(terraced, raw, Mathf.Clamp01(PathAmount(x, z) + Mathf.InverseLerp(46, 60, d)));
+        }
+
+        static float PathAmount(float x, float z)
+        {
+            float best = 99;
+            foreach (var path in Paths)
+                for (int i = 0; i + 1 < path.Length; i++)
+                {
+                    Vector2 a = path[i], ab = path[i + 1] - a, p = V(x, z);
+                    best = Mathf.Min(best, Vector2.Distance(p, a + ab * Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude)));
+                }
+            best += (Mathf.PerlinNoise(x * 1.7f, z * 1.7f) - 0.5f) * 0.45f;
+            return 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.42f, 0.72f, best));
+        }
+
+        static bool InFarm(float x, float z, float pad) => x > -3.6f - pad && x < 3.6f + pad && z > -3.3f - pad && z < 1.6f + pad;
+
+        public static readonly Vector2 PressYard = new Vector2(9.0f, -3.45f);
+        static bool InGrove(float x, float z) => x > -2.9f && x < 6.4f && z > -7.9f && z < -4.6f;
+
+        static bool Blocked(float x, float z, float pad)
+        {
+            if (InFarm(x, z, 0) || InGrove(x, z) || PathAmount(x, z) > 0.1f) return true;
+            (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (V(11.2f, -0.3f), 2.6f), (V(-5.6f, -1.2f), 0.9f) };
+            return solid.Any(s => Vector2.Distance(s.at, V(x, z)) < s.r + pad);
+        }
+
+        public static void Build(Material world)
+        {
+            var root = new GameObject("World").transform;
+            Terrain(root, world);
+            var random = new System.Random(12);
+            float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
+
+            // Hand-placed framing around the farm
+            foreach (var (name, x, z, s) in new[]
+            {
+                ("olive_tree", -5.8f, 6.8f, 1.15f), ("olive_tree_b", -7.0f, 3.4f, 1.0f), ("olive_tree", -9.0f, -0.6f, 1.05f), ("olive_tree_b", 8.4f, 5.6f, 1.15f),
+                ("olive_tree", 5.4f, 9.4f, 1.2f), ("olive_tree_b", 13.4f, 3.2f, 1.0f), ("olive_tree", 0.2f, 9.8f, 1.1f), ("cypress", -2.3f, 7.4f, 1.0f),
+                ("cypress", 3.4f, 7.6f, 1.15f), ("cypress", -3.4f, 8.6f, 1.2f), ("olive_tree_b", -5.2f, -9.6f, 0.95f), ("olive_tree", -9.6f, -4.4f, 0.95f)
+            }) SceneBuilder.Place(name, new Vector3(x, Height(x, z), z), R(0, 360), s, root);
+
+            // Groves on the terraces
+            var taken = new List<Vector2>();
+            for (int tries = 0; tries < 3000 && taken.Count < 105; tries++)
+            {
+                float x = R(-34, 52), z = R(-34, 52);
+                var p = V(x, z);
+                float d = Vector2.Distance(p, Centre);
+                if (d < 12.5f || d > 54 || Blocked(x, z, 1) || x + z < -16 || Slope(x, z) > 0.35f) continue;
+                if (taken.Any(t => Vector2.Distance(t, p) < 3.1f)) continue;
+                taken.Add(p);
+                double kind = random.NextDouble();
+                SceneBuilder.Place(kind < 0.84 ? (d < 19 ? "olive_tree" : "olive_far") : d < 19 ? "cypress" : "cypress_far", new Vector3(x, Height(x, z) - 0.05f, z), R(0, 360), R(0.85f, 1.3f), root);
+            }
+
+            // The village on the hill
+            foreach (var (x, z, yaw) in new[] { (15.5f, 17f, 200f), (9.5f, 20.5f, 165f), (19f, 11.5f, 230f), (14.5f, 26f, 190f), (3.5f, 25f, 175f), (23f, 20f, 215f), (-5f, 21f, 150f) })
+            {
+                foreach (var t in root.Cast<Transform>().Where(t => t.name != "Terrain" && Vector2.Distance(V(t.position.x, t.position.z), V(x, z)) < 3.6f).ToArray())
+                    Object.DestroyImmediate(t.gameObject);
+                float low = new[] { (-1, -1), (1, -1), (-1, 1), (1, 1), (0, 0) }.Average(c => Height(x + c.Item1 * 1.5f, z + c.Item2 * 1.5f));
+                SceneBuilder.Place(x > 12 && z < 22 ? "house" : "house_b", new Vector3(x, low, z), yaw, 1.05f, root);
+            }
+
+            Scatter("tuft", 15000, 30, root, world, random, 0.55f, 1.25f, 0.02f);
+            Scatter("poppy", 95, 24, root, world, random, 0.8f, 1.25f, 0.3f);
+            Scatter("daisy", 80, 24, root, world, random, 0.8f, 1.25f, 0.3f);
+            Scatter("rock", 110, 34, root, world, random, 0.5f, 1.5f, 0.4f);
+        }
+
+        static float Slope(float x, float z) =>
+            Mathf.Max(Mathf.Abs(Height(x + 0.4f, z) - Height(x - 0.4f, z)), Mathf.Abs(Height(x, z + 0.4f) - Height(x, z - 0.4f)));
+
+        static void Scatter(string model, int count, float radius, Transform root, Material world, System.Random random, float min, float max, float pad)
+        {
+            var source = SceneBuilder.Model(model).GetComponentInChildren<MeshFilter>();
+            var parts = new List<CombineInstance>();
+            bool grass = model == "tuft";
+            for (int tries = 0; parts.Count < count && tries < count * 8; tries++)
+            {
+                double a = random.NextDouble() * Mathf.PI * 2, r = System.Math.Pow(random.NextDouble(), 0.75) * radius;
+                float x = Centre.x + (float)(System.Math.Cos(a) * r), z = Centre.y + (float)(System.Math.Sin(a) * r);
+                // Clumps look natural, even spacing does not.
+                if (Blocked(x, z, pad) || Mathf.PerlinNoise(x * 0.35f + 9, z * 0.35f) < (grass ? 0.2f : 0.36f) || Slope(x, z) > 0.6f) continue;
+                float s = Mathf.Lerp(min, max, (float)random.NextDouble());
+                parts.Add(new CombineInstance
+                {
+                    mesh = source.sharedMesh,
+                    transform = Matrix4x4.TRS(new Vector3(x, Height(x, z) - 0.02f, z), Quaternion.Euler(0, (float)random.NextDouble() * 360, 0), Vector3.one * s) * source.transform.localToWorldMatrix
+                });
+            }
+            var mesh = new Mesh { name = model, indexFormat = IndexFormat.UInt32 };
+            mesh.CombineMeshes(parts.ToArray());
+            if (grass) BlendWithGround(mesh, parts);
+            var renderer = MeshObject(model + " field", mesh, root, world);
+            if (model == "tuft") renderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>Grass takes the ground colour at its root and the ground normal, so it reads as one lush surface.</summary>
+        static void BlendWithGround(Mesh mesh, List<CombineInstance> parts)
+        {
+            int per = parts[0].mesh.vertexCount;
+            var uv = mesh.uv;
+            var colors = new Color[mesh.vertexCount];
+            var normals = new Vector3[mesh.vertexCount];
+            for (int p = 0; p < parts.Count; p++)
+            {
+                Vector3 at = parts[p].transform.GetColumn(3);
+                var ground = GroundColor(at.x, at.z);
+                var tip = Color.Lerp(ground * 1.16f, new Color(0.78f, 0.86f, 0.40f), 0.22f);
+                for (int v = p * per; v < (p + 1) * per; v++)
+                {
+                    var c = Color.Lerp(ground * 0.90f, tip, uv[v].x * 1.8f);
+                    c.a = 1;
+                    colors[v] = c;
+                    normals[v] = Vector3.up;
+                }
+            }
+            mesh.colors = colors;
+            mesh.normals = normals;
+        }
+
+        static MeshRenderer MeshObject(string name, Mesh mesh, Transform root, Material world)
+        {
+            Directory.CreateDirectory("Assets/Generated");
+            var path = $"Assets/Generated/{mesh.name}.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            var go = new GameObject(name);
+            go.transform.SetParent(root);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = world;
+            return renderer;
+        }
+
+        static void Terrain(Transform root, Material world)
+        {
+            const int n = 260;
+            // Dense near the farm, coarse in the distance.
+            float Axis(int i) { float u = i / (float)n * 2 - 1; return u * 30 + u * u * u * 75; }
+            var vertices = new Vector3[(n + 1) * (n + 1)];
+            var colors = new Color[vertices.Length];
+            for (int j = 0, k = 0; j <= n; j++)
+                for (int i = 0; i <= n; i++, k++)
+                {
+                    float x = Axis(i) + 3, z = Axis(j) + 3;
+                    vertices[k] = new Vector3(x, Height(x, z), z);
+                    colors[k] = GroundColor(x, z);
+                }
+            var triangles = new int[n * n * 6];
+            for (int j = 0, t = 0; j < n; j++)
+                for (int i = 0; i < n; i++)
+                {
+                    int a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1;
+                    foreach (int v in new[] { a, c, b, b, c, d }) triangles[t++] = v;
+                }
+            var mesh = new Mesh { name = "Terrain", indexFormat = IndexFormat.UInt32, vertices = vertices, colors = colors, uv = new Vector2[vertices.Length], triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            MeshObject("Terrain", mesh, root, world);
+        }
+
+        static Color GroundColor(float x, float z)
+        {
+            float big = Mathf.PerlinNoise(x * 0.11f + 5, z * 0.11f), small = Mathf.PerlinNoise(x * 0.9f, z * 0.9f + 30), fine = Mathf.PerlinNoise(x * 3.7f, z * 3.7f);
+            var grass = Color.Lerp(new Color(0.40f, 0.60f, 0.29f), new Color(0.60f, 0.73f, 0.38f), big * 0.75f + small * 0.35f);
+            grass = Color.Lerp(grass, new Color(0.80f, 0.72f, 0.42f), Mathf.Clamp01((big - 0.52f) * 1.6f) * 0.55f);
+            grass *= 0.93f + fine * 0.13f;
+            var dirt = Color.Lerp(new Color(0.80f, 0.64f, 0.42f), new Color(0.69f, 0.52f, 0.33f), small) * (0.94f + fine * 0.12f);
+            var stone = Color.Lerp(new Color(0.88f, 0.80f, 0.63f), new Color(0.66f, 0.57f, 0.43f), Mathf.PerlinNoise(x * 2.6f, z * 2.6f + Height(x, z) * 3));
+
+            float yard = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.6f, 3.9f, Vector2.Distance(V(x, z), V(1.8f, 4.6f)) + (small - 0.5f)));
+            // Ploughed rows between the olive trees
+            float grove = Mathf.Clamp01(Mathf.Min(Mathf.Min(x + 3.1f, 6.4f - x), Mathf.Min(z + 8.1f, -4.5f - z)) / 0.5f);
+            dirt = Color.Lerp(dirt, new Color(0.60f, 0.40f, 0.25f) * (0.90f + 0.16f * Mathf.Sin(z * 15f)), grove);
+            float field = InFarm(x, z, 0) ? 1 - Mathf.Clamp01(small * 0.5f) : 0;
+            var c = Color.Lerp(grass, dirt, Mathf.Max(PathAmount(x, z), yard * 0.85f, field * 0.75f, grove * 0.92f));
+            float wall = Mathf.InverseLerp(0.4f, 0.7f, Slope(x, z)) * Mathf.InverseLerp(58, 46, Vector2.Distance(V(x, z), Centre)) * (1 - PathAmount(x, z));
+            c = Color.Lerp(c, stone, wall * 0.5f);
+            // Fake contact shade where buildings meet the ground.
+            float house = Mathf.Max(Mathf.Abs(x - 0.5f) - 1.85f, Mathf.Abs(z - 5.2f) - 1.55f);
+            c *= Mathf.Lerp(0.72f, 1, Mathf.Clamp01(house / 0.6f));
+            c.a = 1 - wall; // the shader draws dry stone here
+            return c;
+        }
+    }
+}

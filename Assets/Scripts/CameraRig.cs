@@ -1,0 +1,102 @@
+using System;
+using UnityEngine;
+
+namespace Qarya
+{
+    /// <summary>Opening flight, then the play view with pan, zoom and small impulses.</summary>
+    [RequireComponent(typeof(Camera)), DefaultExecutionOrder(-50)]
+    public class CameraRig : MonoBehaviour
+    {
+        [Serializable] public struct Shot { public Vector3 position, lookAt; public float fov; }
+
+        public Shot[] intro;
+        public float introSeconds = 9;
+        public Vector3 focus;
+        public float pitch = 36, yaw = 45, fov = 22, fitWidth = 17.5f, fitHeight = 13.5f;
+
+        public bool InIntro { get; private set; } = true;
+        public event Action IntroEnded;
+        /// <summary>0 to 1 through the opening flight.</summary>
+        public float IntroProgress => clock / introSeconds;
+
+        Camera cam;
+        float clock, zoom = 1, zoomTarget = 1, kick;
+        Vector3 pan, panTarget;
+
+        void Awake() => cam = GetComponent<Camera>();
+
+        public void SkipIntro() { if (InIntro) clock = Mathf.Max(clock, introSeconds - 1.2f); }
+        public void Kick(float amount) => kick = Mathf.Min(kick + amount, 1);
+        public void Zoom(float factor) => zoomTarget = Mathf.Clamp(zoomTarget * factor, 0.55f, 1.35f);
+
+        /// <summary>Moves the view so the ground follows the finger.</summary>
+        public void Pan(Vector2 screenFrom, Vector2 screenTo)
+        {
+            var move = Ground(screenFrom) - Ground(screenTo);
+            panTarget = Vector3.ClampMagnitude(panTarget + move, 7);
+            pan = panTarget;
+        }
+
+        Vector3 Ground(Vector2 screen)
+        {
+            var ray = cam.ScreenPointToRay(screen);
+            return ray.GetPoint(-ray.origin.y / Mathf.Min(ray.direction.y, -0.05f));
+        }
+
+        void LateUpdate()
+        {
+            float dt = Time.deltaTime;
+            zoom = Mathf.Lerp(zoom, zoomTarget, 1 - Mathf.Exp(-9 * dt));
+            pan = Vector3.Lerp(pan, panTarget, 1 - Mathf.Exp(-9 * dt));
+            kick = Mathf.MoveTowards(kick, 0, dt * 3.5f);
+
+            var play = PlayShot();
+            if (InIntro)
+            {
+                clock += Mathf.Min(dt, 0.05f);
+                float t = Mathf.Clamp01(clock / introSeconds);
+                Apply(Sample(Mathf.SmoothStep(0, 1, t), play));
+                if (t >= 1) { InIntro = false; IntroEnded?.Invoke(); }
+                return;
+            }
+            // A barely visible drift keeps the frame alive.
+            play.position += new Vector3(Mathf.Sin(Time.time * 0.23f), Mathf.Sin(Time.time * 0.31f) * 0.6f, 0) * 0.12f;
+            play.fov -= Mathf.Sin(kick * Mathf.PI) * 0.35f;
+            Apply(play);
+        }
+
+        Shot PlayShot()
+        {
+            float tan = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            float distance = Mathf.Max(fitHeight, fitWidth / cam.aspect) * 0.5f / tan * zoom;
+            var look = focus + pan;
+            return new Shot { position = look - Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * distance, lookAt = look, fov = fov };
+        }
+
+        Shot Sample(float t, Shot end)
+        {
+            // Catmull-Rom through the intro shots and into the live play view.
+            int n = intro.Length;
+            Shot At(int i) => i >= n ? end : intro[Mathf.Max(i, 0)];
+            float f = t * n;
+            int k = Mathf.Min((int)f, n - 1);
+            f -= k;
+            Shot a = At(k - 1), b = At(k), c = At(k + 1), d = At(k + 2);
+            return new Shot
+            {
+                position = Curve(a.position, b.position, c.position, d.position, f),
+                lookAt = Curve(a.lookAt, b.lookAt, c.lookAt, d.lookAt, f),
+                fov = Mathf.Lerp(b.fov, c.fov, Mathf.SmoothStep(0, 1, f))
+            };
+        }
+
+        static Vector3 Curve(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float t) =>
+            0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+
+        void Apply(Shot s)
+        {
+            cam.fieldOfView = s.fov;
+            transform.SetPositionAndRotation(s.position, Quaternion.LookRotation(s.lookAt - s.position));
+        }
+    }
+}
