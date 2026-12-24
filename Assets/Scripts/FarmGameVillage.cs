@@ -89,14 +89,14 @@ namespace Qarya
             rig.EndMoment();
         }
 
-        static readonly string[] Order = { "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس" };
+        static readonly string[] Order = { "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع" };
 
         void TellStory()
         {
             if (scenes.Count > 0 || playing != null || Farm.Chapter is not { } c) return;
             var at = c.about == "house" ? house.transform.position : places.First(p => config.places[p.spot.index].id == c.about).transform.position;
             float size = c.about == "house" ? 5 : 4;
-            if (Farm.Once($"scene:{c.id}")) Show(at, size, $"الفصل {Order[Mathf.Min(Array.IndexOf(config.chapters, c), 5)]}: {c.title}", c.opening);
+            if (Farm.Once($"scene:{c.id}")) Show(at, size, $"الفصل {Order[Mathf.Min(Array.IndexOf(config.chapters, c), 6)]}: {c.title}", c.opening);
             else if (Farm.ChapterReady(c))
             {
                 Farm.EndChapter(c);
@@ -147,6 +147,13 @@ namespace Qarya
         void TapPlace(Spot spot)
         {
             var place = config.places[spot.index];
+            if (place.id == "square" && Farm.Restored("square"))
+            {
+                // The square belongs to the wedding from then on.
+                int feast = Array.FindIndex(config.places, p => p.id == "wedding");
+                if (Farm.Restored("wedding")) { Dance(24); return; }
+                if (Farm.PlaceOpen(config.places[feast])) { hud.OpenPlace(feast); return; }
+            }
             if (Farm.PlaceOpen(place)) hud.OpenPlace(spot.index);
             else Refuse(spot.transform, Farm.State.level < place.level ? $"{place.title}: مستوى {place.level}" : "كمّل الترميم اللي قبله أول");
         }
@@ -158,6 +165,7 @@ namespace Qarya
             var at = places.First(p => p.spot.index == index).transform;
             juice.Build(at.position);
             if (Farm.Restored(place.id)) hud.ClosePanel();
+            if (place.id == "wedding" && Farm.Restored(place.id)) party.Begin(45);
             rig.Kick(1);
             Save();
         }
@@ -189,7 +197,7 @@ namespace Qarya
             if (!yard.Fits) { juice.Deny(); return; }
             var (def, at) = (yard.Held, yard.At);
             if (yard.Moved != null) Farm.MoveDecor(yard.Moved, at.x, at.z, yard.Turn);
-            else if (Farm.PlaceDecor(def, at.x, at.z, yard.Turn) == null) { juice.Deny(); hud.FloatText(OnScreen(at), $"بدك {def.price} ذهب"); return; }
+            else if (Farm.PlaceDecor(def, at.x, at.z, yard.Turn) == null) { juice.Deny(); hud.FloatText(OnScreen(at), def.item != "" ? $"بدك {config.Item(def.item).displayName} من النول" : $"بدك {def.price} ذهب"); return; }
             yard.Drop();
             juice.Build(at);
             Save();

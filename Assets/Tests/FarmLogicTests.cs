@@ -152,6 +152,7 @@ namespace Qarya.Tests
                     Assert.IsFalse(shop.Start(recipe), "not owned");
                     Assert.IsTrue(shop.Buy(), def.id);
                     Assert.IsFalse(shop.Start(recipe), "no goods");
+                    FarmLogic.FixedFeast = recipe.feast;
                     foreach (var input in recipe.inputs) { Assert.IsNotNull(config.Item(input.id), input.id); Give(farm, input.id, input.count); }
                     Assert.IsTrue(shop.Start(recipe), recipe.output);
                     foreach (var input in recipe.inputs) Assert.AreEqual(0, farm.StockOf(input.id));
@@ -348,7 +349,7 @@ namespace Qarya.Tests
         public void Land_OpensItsPlots()
         {
             var farm = Rich(7);
-            Assert.AreEqual(18, farm.State.plots.Count);
+            Assert.AreEqual(22, farm.State.plots.Count);
             Assert.AreEqual(6, Enumerable.Range(0, 18).Count(farm.PlotOpen));
             Assert.IsFalse(farm.Plant(6, "wheat"));
             Assert.IsFalse(farm.BuyLand(config.lands[1]), "level 14");
@@ -427,6 +428,7 @@ namespace Qarya.Tests
 
             for (int i = 0; i < 3; i++) farm.Deliver(i);
             farm.GreetBus();
+            farm.SellAtMarket();
             for (int i = 0; i < farm.Bus.crates.Count; i++) if (farm.StockOf(farm.Bus.crates[i].item) >= farm.Bus.crates[i].count + 2) farm.FillCrate(i);
             foreach (var crate in farm.Bus.crates.Where(k => !k.full)) Want(crate.item, crate.count);
             foreach (var shop in new[] { "coop", "sheep", "press" }) if (farm.WorkshopOf(shop).Data.owned) farm.Pet(shop, 0);
@@ -675,7 +677,7 @@ namespace Qarya.Tests
         [Test]
         public void Story_IsComplete()
         {
-            Assert.AreEqual(6, config.chapters.Length);
+            Assert.AreEqual(7, config.chapters.Length);
             foreach (var c in config.chapters)
             {
                 Assert.IsTrue(c.about == "house" || config.Place(c.about) != null, c.id);

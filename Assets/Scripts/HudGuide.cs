@@ -15,12 +15,12 @@ namespace Qarya
         float handSince;
         VisualElement skipGuide;
 
-        void ToolButton(string name, Texture2D icon, Action click)
+        VisualElement ToolButton(string name, Texture2D icon, Action click)
         {
             var button = new Button(click) { name = name };
             button.AddToClassList("tool");
-            Icon(button, icon, "tool-icon");
             tools.Add(button);
+            return Icon(button, icon, "tool-icon");
         }
 
         // ---------- seeds ----------

@@ -34,12 +34,14 @@ namespace Qarya
             while (State.plots.Count < config.plotCount + config.lands.Sum(l => l.plots)) State.plots.Add(new PlotData());
             while (State.trees.Count < config.trees.Length) State.trees.Add(new TreeData());
             while (State.orders.Count < config.orders.slots) State.orders.Add(new OrderData());
+            if (State.bornMs <= 0 || State.bornMs > nowMs()) State.bornMs = nowMs();
             State.store = Math.Clamp(State.store, 0, config.stores.Length - 1);
             // Things removed from the config must not break an old save.
             foreach (var p in State.plots)
                 if (!string.IsNullOrEmpty(p.cropId) && config.Crop(p.cropId) == null) p.cropId = "";
             foreach (var o in State.orders)
                 if (o.lines.Any(l => config.Item(l.cropId) == null)) o.lines.Clear();
+            if (config.Item(State.market.wanted) == null || config.Item(State.market.cheap) == null) State.market = new MarketData();
             if (State.bus.crates.Any(c => config.Item(c.item) == null)) State.bus = new BusData();
             State.decor.RemoveAll(d => config.Decor(d.id) == null);
             State.house = Math.Clamp(State.house, 0, Math.Max(0, config.house.Length - 1));
@@ -85,6 +87,8 @@ namespace Qarya
             foreach (var w in Workshops) w.Settle();
             FillOrders();
             RunBus();
+            Rain();
+            SetUpMarket();
             FinishGoals();
             FindPhotos();
             bool any = changed;
@@ -169,6 +173,7 @@ namespace Qarya
             if (LandStatus(land) != SiteStatus.ForSale || !Pay(land.price)) return false;
             State.lands.Add(land.id);
             Count("land");
+            if (land.covered) Count(land.id);
             return true;
         }
 
@@ -182,10 +187,7 @@ namespace Qarya
         public bool Water(int plot)
         {
             if (State.water <= 0 || Status(plot) != PlotStatus.Growing || State.plots[plot].watered) return false;
-            var p = State.plots[plot];
-            float left = (1 - Progress(plot)) * CropAt(plot).growSeconds;
-            p.plantedAtMs -= (long)(left * config.waterSaves * 1000);
-            p.watered = true;
+            Soak(plot);
             State.water--;
             Count("water");
             return true;
@@ -202,13 +204,13 @@ namespace Qarya
         public float Progress(int plot)
         {
             var crop = CropAt(plot);
-            return crop == null ? 0f : Progress(ref State.plots[plot].plantedAtMs, crop.growSeconds);
+            return crop == null ? 0f : Progress(ref State.plots[plot].plantedAtMs, GrowSeconds(plot));
         }
 
         public PlotStatus Status(int plot) =>
             !PlotOpen(plot) ? PlotStatus.Closed : CropAt(plot) == null ? PlotStatus.Empty : Progress(plot) >= 1f ? PlotStatus.Ripe : PlotStatus.Growing;
 
-        public int SecondsLeft(int plot) => CropAt(plot) == null ? 0 : Left(Progress(plot), CropAt(plot).growSeconds);
+        public int SecondsLeft(int plot) => CropAt(plot) == null ? 0 : Left(Progress(plot), GrowSeconds(plot));
 
         /// <summary>The cheapest seed is free for a player with nothing left to grow, sell or pay with, so nobody gets stuck.</summary>
         public int SeedCost(string cropId)
@@ -227,6 +229,7 @@ namespace Qarya
             State.plots[plot].plantedAtMs = nowMs();
             State.plots[plot].watered = State.plots[plot].rich = false;
             State.plots[plot].gold = GoldLuck(config.goldCropOneIn);
+            State.plots[plot].quick = Covered(plot) || InSeason(crop);
             Count("plant");
             Count($"plant:{cropId}");
             return true;
@@ -269,9 +272,9 @@ namespace Qarya
 
         public Stack PickTree(int tree)
         {
-            if (TreeStatus(tree) != SiteStatus.Ready || Room < config.trees[tree].yield) return null;
+            if (TreeStatus(tree) != SiteStatus.Ready || Room < TreeYield(tree)) return null;
             var def = config.trees[tree];
-            var got = new Stack(def.itemId, def.yield);
+            var got = new Stack(def.itemId, TreeYield(tree));
             State.trees[tree].startedAtMs = nowMs();
             Gain(got.id, got.count);
             AddXp(def.xp);

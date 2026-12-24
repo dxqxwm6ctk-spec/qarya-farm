@@ -16,7 +16,7 @@ namespace Qarya
         bool sitting;
         float wait, height, nod;
 
-        void Start() { home = target = transform.position; wait = Random.Range(0f, 3f); }
+        void Start() { home = target = transform.position; height = home.y; wait = Random.Range(0f, 3f); }
 
         /// <summary>Sends the hen to a place, facing the way the place faces. Null lets it wander again.</summary>
         public void Go(Transform place, bool sit)
@@ -59,7 +59,7 @@ namespace Qarya
             }
             if (Random.value < dt * 0.05f) SoundSpot.Once(voice, transform.position, voiceVolume);
             // Nests are raised: hop up over the last stretch.
-            float goal = sent ? sent.position.y * Mathf.Clamp01(1.4f - to.magnitude * 1.6f) : home.y;
+            float goal = sent ? Mathf.Lerp(home.y, sent.position.y, Mathf.Clamp01(1.4f - to.magnitude * 1.6f)) : home.y;
             height = Mathf.MoveTowards(height, goal, dt * 2.2f);
             transform.position = new Vector3(transform.position.x, height, transform.position.z);
             var body = transform.GetChild(0);

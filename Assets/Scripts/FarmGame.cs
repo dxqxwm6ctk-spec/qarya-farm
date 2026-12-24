@@ -43,6 +43,7 @@ namespace Qarya
             hud.Bind(config, Farm);
             StartVillage();
             StartLife();
+            StartWorld();
             hud.SellClicked += (item, amount) => Earned(Farm.Sell(item, amount));
             hud.DeliverClicked += Deliver;
             hud.StartClicked += Load;
@@ -68,6 +69,7 @@ namespace Qarya
             customers.Refresh(config, Farm);
             UpdateVillage();
             UpdateLife();
+            UpdateWorld();
             if (rig.InIntro) hud.ShowIntro(rig.IntroProgress);
             else if (!awayShown)
             {
@@ -111,6 +113,7 @@ namespace Qarya
             hud.Badge(n++, OnScreen(well.transform.position + Vector3.up * well.badgeHeight), canWater ? hud.canIcon : null, canWater ? $"{Farm.State.water}/{Farm.WaterMax}" : "", false);
             VillageBadges(ref n);
             LifeBadges(ref n);
+            WorldBadges(ref n);
             Guide();
         }
 
@@ -182,7 +185,7 @@ namespace Qarya
             // Animals live inside the box of their workshop.
             if (began && spot && spot.kind == Spot.Kind.Workshop)
                 foreach (var inside in Physics.RaycastAll(cam.ScreenPointToRay(pos)))
-                    if (inside.collider.TryGetComponent<Spot>(out var beast) && (beast.kind == Spot.Kind.Donkey || beast.kind == Spot.Kind.Animal && beast.index == spot.index)) { spot = beast; break; }
+                    if (inside.collider.TryGetComponent<Spot>(out var beast) && (beast.kind is Spot.Kind.Donkey or Spot.Kind.Pet || beast.kind == Spot.Kind.Animal && beast.index == spot.index)) { spot = beast; break; }
             if (spot) { if (began) Tap(spot); return; }
             var plot = hit.collider.GetComponentInParent<PlotView>();
             if (plot) TouchPlot(plot, began);
@@ -248,12 +251,15 @@ namespace Qarya
                 case Spot.Kind.OrderBoard: hud.OpenOrders(); break;
                 case Spot.Kind.Customer: hud.OpenOrders(new LineDef(spot.who, FarmStory.Saying(spot.who, juice.day.NightAmount, juice.day.time < 0.2f))); break;
                 case Spot.Kind.Place: TapPlace(spot); break;
-                case Spot.Kind.Home: hud.OpenFriend(spot.index); break;
+                case Spot.Kind.Home: TapHome(spot); break;
                 case Spot.Kind.House: hud.OpenHouse(); break;
                 case Spot.Kind.Person: TapPerson(spot); break;
                 case Spot.Kind.Animal: TapAnimal(spot); break;
                 case Spot.Kind.Donkey: TapDonkey(); break;
                 case Spot.Kind.Bus: TapBus(); break;
+                case Spot.Kind.Market: TapMarket(); break;
+                case Spot.Kind.Cannon: TapCannon(); break;
+                case Spot.Kind.Pet: TapPet(spot); break;
                 case Spot.Kind.Tree: TapTree(spot); break;
                 case Spot.Kind.Workshop: TapWorkshop(spot); break;
                 case Spot.Kind.Well: TapWell(); break;

@@ -111,7 +111,7 @@ namespace Qarya
             order.lines.Clear();
             order.customer = "";
             order.goldUntilMs = 0;
-            order.readyAtMs = nowMs() + (long)(seconds * 1000);
+            order.readyAtMs = nowMs() + (long)(seconds * 1000 * (1 - 0.08f * PetHearts("dog"))); // the dog calls people over
         }
     }
 }

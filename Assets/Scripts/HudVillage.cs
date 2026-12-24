@@ -22,7 +22,7 @@ namespace Qarya
             var place = config.places[openPlace];
             int step = farm.PlaceStep(place);
             var chapter = Array.Find(config.chapters, c => c.about == place.id);
-            Text(window, step < place.steps.Length ? $"الترميم: خطوة {step + 1} من {place.steps.Length}" : "رجع زي زمان وأحلى", "hint");
+            Text(window, step < place.steps.Length ? $"{(place.id == "wedding" ? "التحضير" : "الترميم")}: خطوة {step + 1} من {place.steps.Length}" : place.id == "wedding" ? "مبروك للعروسين!" : "رجع زي زمان وأحلى", "hint");
             var row = Box(window, "slots");
             for (int i = 0; i < place.steps.Length; i++)
             {
@@ -31,7 +31,7 @@ namespace Qarya
                 slot.EnableInClassList("slot-done", done);
                 slot.EnableInClassList("slot-current", i == step);
                 Icon(slot, done ? starIcon : hammerIcon, "slot-icon").style.opacity = i <= step ? 1 : 0.3f;
-                Text(slot, done ? "خلصت" : new[] { "تنظيف", "حجر وخشب", "البناء" }[Mathf.Min(i, 2)], "slot-text");
+                Text(slot, done ? "خلصت" : place.stepNames[Mathf.Min(i, place.stepNames.Length - 1)], "slot-text");
             }
             if (step < place.steps.Length)
             {
@@ -47,7 +47,7 @@ namespace Qarya
                     Text(part, $"{Math.Min(have, 99)}/{item.count}", "need-text").AddToClassList(have >= item.count ? "enough" : "missing");
                 }
                 var buttons = Box(window, "buttons");
-                var go = TextButton(buttons, "رمّم", "action", () => RestoreClicked?.Invoke(openPlace));
+                var go = TextButton(buttons, place.verb, "action", () => RestoreClicked?.Invoke(openPlace));
                 go.name = "restore";
                 go.SetEnabled(farm.CanRestore(place));
             }

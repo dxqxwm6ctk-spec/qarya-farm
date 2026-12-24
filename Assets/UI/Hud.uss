@@ -231,7 +231,7 @@ Button.card-head { background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 
 
 /* Donkey, bus and the map of levels */
 .tab-word { width: auto; min-width: 130px; padding: 0 20px; }
-.wide { width: auto; min-width: 420px; padding: 0 44px; align-self: center; }
+.wide, .buttons .wide { width: auto; min-width: 420px; padding: 0 44px; align-self: center; }
 .card-crate { width: 230px; min-height: 300px; align-items: center; }
 .card-full { background-color: rgb(222, 240, 200); border-color: rgb(110, 160, 60); }
 .crate-icon { width: 96px; height: 96px; -unity-background-scale-mode: scale-to-fit; }
@@ -245,3 +245,16 @@ Button.card-head { background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 
 .map-text { font-size: 28px; color: rgb(74, 44, 18); white-space: normal; flex-shrink: 1; margin-right: 18px; }
 .tab-word .tab-text { font-size: 28px; margin-top: 0; }
 .tab-word { height: 70px; }
+
+/* Calendar, market and small games */
+#calendar { -unity-background-scale-mode: scale-to-fit; }
+.wrap { white-space: normal; -unity-text-align: upper-right; flex-shrink: 1; }
+.badge-side { flex-shrink: 1; }
+.centred-grid { justify-content: center; }
+.two { justify-content: space-around; padding: 0 120px; }
+.stage { width: 980px; height: 380px; margin: 14px auto; align-self: center; overflow: hidden; border-radius: 26px; border-width: 3px; border-color: rgb(205, 160, 100); background-color: rgb(214, 230, 184); }
+.stage-thing { position: absolute; -unity-background-scale-mode: scale-to-fit; }
+.dough { border-radius: 500px; background-color: rgb(244, 220, 172); border-width: 6px; border-color: rgb(214, 168, 104); }
+.stage-ring { position: absolute; border-radius: 500px; border-width: 9px; border-color: rgb(206, 92, 38); }
+.stage-goal { border-width: 7px; border-color: rgb(58, 128, 42); }
+.stage-said { position: absolute; left: 0; right: 0; top: 10px; font-size: 34px; -unity-font-style: bold; color: rgb(94, 45, 16); -unity-text-align: upper-center; }

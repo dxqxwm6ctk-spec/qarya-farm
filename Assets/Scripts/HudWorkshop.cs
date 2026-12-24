@@ -28,7 +28,7 @@ namespace Qarya
                 foreach (var r in shop.Def.recipes)
                 {
                     bool open = farm.Knows(r);
-                    if (!open && r.friend != "") continue;
+                    if (!open && (r.friend != "" || r.feast != Feast.None)) continue;
                     var tab = new Button(() => { recipe = r.output; RebuildPanel(); }) { name = $"recipe-{r.output}" };
                     tab.AddToClassList("tab");
                     tab.EnableInClassList("tab-on", r == chosen);
@@ -100,6 +100,12 @@ namespace Qarya
             if (shop.Def.id == "bees") Text(window, farm.BeeBonus >= config.beeMost ? "الورد والشجر حولهم بيكفّي قرية" : $"ورد وشجر حولهم: {farm.BeeFriends}. كل {config.beeStep} بزيدوا مرطبان", "badge-line").AddToClassList("centred");
             if (chosen.inputs.FirstOrDefault(i => config.Item(i.id).buyPrice > 0) is { } bought) Text(window, farm.Restored("shop") ? $"{config.Item(bought.id).displayName} من دكان هاني" : "رمّم دكان هاني، بيجيبلك لحمة", "badge-line").AddToClassList("centred");
 
+            if (shop.Def.id is "press" or "oven")
+            {
+                string kind = shop.Def.id == "press" ? "olives" : "dough";
+                TextButton(window, kind == "olives" ? "العب: قطاف عالإيقاع" : "العب: رقّ العجين", "link", () => OpenGame(kind)).name = $"play-{kind}";
+            }
+
             if (shop.Next is not { } tier) { Text(window, "أعلى درجة", "hint"); return; }
             bool can = farm.State.level >= shop.NextLevel;
             int faster = Mathf.RoundToInt(100 - tier.timeFactor * 100);
@@ -122,7 +128,7 @@ namespace Qarya
                 {
                     int level = Mathf.Max(shop.Def.level, r.level);
                     bool open = farm.State.level >= level && farm.Knows(r);
-                    string wait = r.friend != "" && farm.State.level >= level ? $"سرّ {FarmStory.NameOf(config, r.friend)}، صاحبه أول" : $"{shop.Def.title}، مستوى {level}";
+                    string wait = r.feast != Feast.None ? r.feast == Feast.Ramadan ? "برمضان" : "بالعيد" : r.friend != "" && farm.State.level >= level ? $"سرّ {FarmStory.NameOf(config, r.friend)}، صاحبه أول" : $"{shop.Def.title}، مستوى {level}";
                     var tile = new Button(() => VisitClicked?.Invoke(index)) { name = $"book-{r.output}" };
                     tile.AddToClassList("badge-tile");
                     tile.EnableInClassList("tile-locked", !open);

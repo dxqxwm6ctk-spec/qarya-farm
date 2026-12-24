@@ -118,3 +118,39 @@ a = t(1.6); horn = sum(np.sin(2 * np.pi * f_ * a) + .5 * np.sin(4 * np.pi * f_ *
 a = t(3); save("engine", band(np.sign(np.sin(2 * np.pi * 42 * a)) * (.7 + .3 * np.sin(2 * np.pi * 14 * a)) + .3 * noise(3), 40, 400), .4)
 x = np.zeros(int(.7 * SR)); put(x, pluck(N["f#"] * 4, .5, .6) * .6, 0); put(x, pluck(N["a"] * 4, .5, .6) * .6, .1); save("love", x, .4)
 a = t(1.5); f0 = np.where(a % .5 < .25, 640, 330); ph = 2 * np.pi * np.cumsum(f0 * (1 + .03 * np.sin(2 * np.pi * 30 * a))) / SR; save("donkey", band(sum(np.sin(k * ph) / k for k in range(1, 7)) * np.sin(np.pi * np.minimum(1, (a % .5) / .45)) * np.exp(-a * .6), 250, 2200), .35)
+# ---------- batch 5 ----------
+L = 5; x = band(noise(L), 900, 7000) * .5
+for _ in range(500): b_ = t(.02); put(x, np.sin(2 * np.pi * rng.uniform(1800, 5200) * b_) * np.exp(-b_ * 300) * rng.uniform(.05, .5), rng.uniform(0, L))
+save("rain", x, .45)
+a = t(8); save("wind", band(noise(8), 120, 900) * (.55 + .3 * np.sin(2 * np.pi * a / 8 * 2) + .15 * np.sin(2 * np.pi * a / 8 * 5)), .45)
+x = np.zeros(int(.8 * SR))
+for i in range(2):
+    a = t(.17); ph = 2 * np.pi * np.cumsum(420 + 260 * np.sin(np.pi * a / .17)) / SR; put(x, band(sum(np.sin(k * ph) / k ** .7 for k in range(1, 9)) + .8 * noise(.17), 300, 2600) * np.sin(np.pi * a / .17) ** .7, i * .3)
+save("bark", x, .5)
+a = t(.8); ph = 2 * np.pi * np.cumsum(520 + 260 * np.sin(np.pi * np.minimum(1, a / .7)) ** 1.4) / SR; save("meow", band(sum(np.sin(k * ph) / k for k in range(1, 7)) * np.sin(np.pi * a / .8) ** .8, 500, 3000), .35)
+a = t(2.6); save("cannon", np.sin(2 * np.pi * (38 + 70 * np.exp(-a * 9)) * a) * np.exp(-a * 2.6) * 1.4 + band(noise(2.6), 50, 700) * np.exp(-a * 3) * 3, .85)
+x = np.zeros(int(2 * SR))
+for k in range(4): b_ = t(.1); put(x, (band(noise(.1), 500, 2400) * 2 + np.sin(2 * np.pi * (190 if k % 2 else 260) * b_)) * np.exp(-b_ * 45) * (1 if k % 2 == 0 else .6), k * .5)
+save("loom", x, .4)
+a = t(.5); ph = 2 * np.pi * np.cumsum((440 - 90 * a) * (1 + .05 * np.sign(np.sin(2 * np.pi * 13 * a)))) / SR; save("goat", band(sum(np.sin(k * ph) / k ** .7 for k in range(1, 8)) * np.sin(np.pi * a / .5) ** .6, 400, 3000), .4)
+# Dabke: drum, claps and a reed pipe in maqam Bayati on D, 12 bars of 4 beats
+beat = .46; bars = 12; buf = np.zeros(int(bars * 4 * beat * SR))
+def dum(v): a = t(.35); return np.sin(2 * np.pi * (72 + 60 * np.exp(-a * 35)) * a) * np.exp(-a * 11) * v
+def tek(v): a = t(.09); return band(noise(.09), 1500, 6000) * np.exp(-a * 60) * v * 3
+def clap(v): a = t(.12); return band(noise(.12), 900, 3500) * np.exp(-a * 42) * v * 3
+for b in range(bars * 4):
+    for at, what in (((0, dum(1)), (.5, tek(.5)), (.75, tek(.35))) if b % 2 == 0 else ((0, tek(.8)), (.5, dum(.8)), (.75, tek(.4)))): put(buf, what, (b + at) * beat)
+    if b % 4 in (1, 3): put(buf, clap(.55), b * beat); put(buf, clap(.35), b * beat + .013)
+def reed(f, d): a = t(d); ph = 2 * np.pi * np.cumsum(f * (1 + .012 * np.sin(2 * np.pi * 6.5 * a))) / SR; return smooth(sum(np.sin(k * ph) / k for k in (1, 2, 3, 4, 5, 7)) + .5 * np.sin(1.006 * ph), 3) * np.minimum(1, a / .012) * np.minimum(1, (d - a) / .03)
+B = {"D": 293.66, "E": 320.2, "F": 349.23, "G": 392, "A": 440, "Bb": 466.16, "C": 523.25, "-": 0}
+tune = "D:.5 E:.5 F:.5 E:.5 G:1 F:.5 E:.5 | D:.5 E:.5 F:.5 G:.5 E:1 D:1 | A:.5 G:.5 F:.5 G:.5 A:1 G:.5 F:.5 | G:.5 F:.5 E:.5 F:.5 D:1.5 -:.5 | A:.5 Bb:.5 A:.5 G:.5 A:.5 C:.5 Bb:.5 A:.5 | G:.5 A:.5 G:.5 F:.5 E:1 D:1"
+p = 0
+for rep in range(2):
+    for q in tune.replace("|", "").split():
+        n_, b_ = q.split(":"); b_ = float(b_)
+        if n_ != "-": put(buf, reed(B[n_], b_ * beat * .97) * .3, p * beat)
+        p += b_
+wet = buf.copy()
+for d, g in ((.09, .2), (.19, .12)): wet += np.roll(smooth(buf, 5), int(d * SR)) * g
+save("dabke", wet, .7)
+x = np.zeros(int(1.2 * SR)); put(x, reed(B["D"] * 2, .2) * .3, 0); put(x, pluck(N["a"] * 4, .6, .7), .0); put(x, pluck(N["d"] * 4, .8, .7), .14); save("feast", x, .5)

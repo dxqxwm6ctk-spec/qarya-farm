@@ -9,12 +9,13 @@ namespace Qarya.EditorTools
     {
         static readonly (string id, string ruin, float yaw, float scale, int lamp, float reach)[] Sites =
         {
-            ("spring", "spring_site", 200, 1f, -1, 0), ("shop", "ruin", 240, 1f, 8, 4.5f), ("school", "ruin", 225, 1.1f, 9, 5), ("madafa", "ruin", 205, 1.05f, 10, 4.5f), ("square", "square_site", 215, 1f, 11, 5.5f)
+            ("spring", "spring_site", 200, 1f, -1, 0), ("shop", "ruin", 240, 1f, 8, 4.5f), ("school", "ruin", 225, 1.1f, 9, 5), ("madafa", "ruin", 205, 1.05f, 10, 4.5f), ("square", "square_site", 215, 1f, 11, 5.5f), ("wedding", "", 215, 1f, 15, 7)
         };
 
         static PlaceView[] Ruins(FarmConfig config, DayCycle day) => Sites.Select(site =>
         {
             int index = Array.FindIndex(config.places, p => p.id == site.id);
+            if (site.id == "wedding") return Wedding(index, day);
             var c = WorldBuilder.Village[index];
             var at = new Vector3(c.x, 0, c.y);
             var go = new GameObject($"Place {site.id}");
@@ -79,6 +80,9 @@ namespace Qarya.EditorTools
             yard.models = config.decor.Select(d => Model(d.id switch { "fence" => "fence", "lantern" => "lantern", _ => "decor_" + d.id })).ToArray();
             GameObject Ring(string name) { var r = Place(name, Vector3.zero, 0, 1, yard.transform); r.SetActive(false); return r; }
             yard.ringOk = Ring("ring_ok"); yard.ringBad = Ring("ring_bad");
+            var cover = UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(f => f.name.EndsWith(" field")).OrderBy(f => f.name).ToArray();
+            yard.cover = cover;
+            yard.coverSize = cover.Select(f => Model(f.name.Split(' ')[0]).GetComponentInChildren<MeshFilter>().sharedMesh.vertexCount).ToArray();
             yard.corner = new Vector2(-21, -13);
             yard.columns = 84;
             var trees = GameObject.Find("World").transform.Cast<Transform>().Where(t => t.name.StartsWith("olive") || t.name.StartsWith("cypress")).Select(t => t.position).ToArray();

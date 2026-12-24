@@ -3,7 +3,9 @@ using System.Collections.Generic;
 
 namespace Qarya
 {
-    [Serializable] public class PlotData { public string cropId = ""; public long plantedAtMs; public bool watered, rich, gold; }
+    [Serializable] public class PlotData { public string cropId = ""; public long plantedAtMs; public bool watered, rich, gold, /* planted in its season */ quick; }
+    /// <summary>What one Friday brings.</summary>
+    [Serializable] public class MarketData { public int day = -1; public string wanted = "", cheap = ""; public int sold, bought; }
     [Serializable] public class PetData { public string id; public long lastMs; }
     [Serializable] public class CrateData { public string item; public int count; public bool full; }
     public enum BusPhase { Gone, Loading, Selling, Back }
@@ -52,6 +54,13 @@ namespace Qarya
     {
         public int coins, level = 1, xp;
         public long lastSeenMs;
+        /// <summary>When the first spring of the farm began.</summary>
+        public long bornMs;
+        public MarketData market = new MarketData();
+        /// <summary>Last day with an iftar gift, the last Eid, and who gave money on it.</summary>
+        public int iftarDay = -1;
+        public string eid = "";
+        public List<string> eidiya = new List<string>();
         /// <summary>Upgrades of the storage, and water left in the can.</summary>
         public int store, water;
         /// <summary>Ids of the land bought.</summary>

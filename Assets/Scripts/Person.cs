@@ -5,9 +5,10 @@ namespace Qarya
     /// <summary>A jointed figure that can walk somewhere, do something and celebrate. Subclasses decide what.</summary>
     public abstract class Person : MonoBehaviour
     {
-        public enum Act { Pass, Wave, Work, Look }
+        public enum Act { Pass, Wave, Work, Look, Dance }
 
         public Transform body, head, armLeft, armRight, footLeft, footRight;
+        [Tooltip("Held up in the rain with the left hand.")] public GameObject umbrella;
         public float speed = 0.75f;
         public AudioClip step;
         [Tooltip("Keeps the right hand on a walking stick.")]
@@ -79,6 +80,11 @@ namespace Qarya
             float bob = Mathf.Abs(Mathf.Cos(stride)) * 0.035f * walk + hop;
             float wave = current == Act.Wave ? act : 0, work = current == Act.Work ? act : 0, look = current == Act.Look ? act : 0;
             float knead = Mathf.Sin(t * 5);
+            // Dabke: three small steps and a stamp, the whole line together.
+            float dance = current == Act.Dance ? act : 0, beat = t / 0.46f, stamp = Mathf.Abs(Mathf.Sin(beat * Mathf.PI * 0.5f));
+            if (dance > 0) { bob += stamp * 0.09f * dance; swing = Mathf.Sin(beat * Mathf.PI * 0.5f) * 0.6f * dance; }
+            bool wet = SkyView.Raining && joy <= 0 && dance <= 0;
+            if (umbrella && umbrella.activeSelf != wet) umbrella.SetActive(wet);
 
             body.localPosition = bodyRest + Vector3.up * bob;
             body.localRotation = Quaternion.Euler(3 * walk + work * (13 + knead * 4), swing * 5, swing * 3.5f);
@@ -98,11 +104,18 @@ namespace Qarya
             var right = holdsCane ? Quaternion.Euler(-16 + swing * 14, 0, 12) : Quaternion.Euler(swing * 32, 0, 14);
             right = Quaternion.Slerp(right, Quaternion.Euler(-62 - knead * 14, 0, -6), work);
             if (!holdsCane) right = Quaternion.Slerp(right, Quaternion.Euler(0, 0, 155 - Mathf.Sin(t * 16) * 14), joy);
+            left = Quaternion.Slerp(left, Quaternion.Euler(0, 0, -78 + stamp * 10), dance);
+            right = Quaternion.Slerp(right, Quaternion.Euler(0, 0, 78 - stamp * 10), dance);
+            if (umbrella && wet) left = Quaternion.Euler(-158, 0, 0);
             armLeft.localRotation = lean * left;
             armRight.localRotation = lean * right;
 
             PoseFoot(footLeft, footLeftRest, stride, hop);
             PoseFoot(footRight, footRightRest, stride + Mathf.PI, hop);
+            if (dance <= 0) return;
+            float kick = Mathf.Max(0, Mathf.Sin(beat * Mathf.PI * 0.5f)) * dance;
+            footRight.localPosition += new Vector3(0, kick * 0.2f, kick * 0.22f);
+            footRight.localRotation = Quaternion.Euler(-kick * 40, 0, 0);
         }
 
         void PoseFoot(Transform foot, Vector3 rest, float phase, float hop)

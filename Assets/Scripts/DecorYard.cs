@@ -12,10 +12,14 @@ namespace Qarya
         public Vector2 corner;
         public int columns;
         public float cell = 0.5f;
+        [Tooltip("Fields of grass, flowers and rocks, and how many vertices one of them has.")] public MeshFilter[] cover;
+        public int[] coverSize;
 
         readonly Dictionary<DecorData, GameObject> shown = new Dictionary<DecorData, GameObject>();
         FarmLogic farm;
         GameObject ghost;
+        Vector3[][] grown;
+        string cleared = "";
 
         public bool Open { get; private set; }
         /// <summary>What is in the hand, or null.</summary>
@@ -44,6 +48,7 @@ namespace Qarya
                 go.GetComponent<Collider>().enabled = Open;
                 go.transform.SetPositionAndRotation(new Vector3(d.x, 0, d.z), Quaternion.Euler(0, d.turn * 45, 0));
             }
+            ClearGround();
             bool fits = Fits;
             ringOk.SetActive(Held != null && fits);
             ringBad.SetActive(Held != null && !fits);
@@ -54,6 +59,33 @@ namespace Qarya
             {
                 ring.transform.position = At;
                 ring.transform.localScale = new Vector3(Held.radius + 0.25f, 1, Held.radius + 0.25f);
+            }
+        }
+
+        /// <summary>Nothing grows through a decoration. The ground heals when the piece is gone.</summary>
+        void ClearGround()
+        {
+            var spots = new List<Vector3>();
+            string now = "";
+            foreach (var d in farm.State.decor)
+                if (!d.stored && d != Moved) { spots.Add(new Vector3(d.x, farm.Config.Decor(d.id).radius, d.z)); now += $"{d.x},{d.z},{d.id};"; }
+            if (now == cleared) return;
+            cleared = now;
+            grown ??= System.Array.ConvertAll(cover, c => c.sharedMesh.vertices);
+            for (int f = 0; f < cover.Length; f++)
+            {
+                var at = (Vector3[])grown[f].Clone();
+                for (int first = 0; first < at.Length; first += coverSize[f])
+                {
+                    var p = at[first];
+                    foreach (var s in spots)
+                    {
+                        if ((p.x - s.x) * (p.x - s.x) + (p.z - s.z) * (p.z - s.z) > (s.y + 0.15f) * (s.y + 0.15f)) continue;
+                        for (int v = first; v < first + coverSize[f]; v++) at[v].y -= 60;
+                        break;
+                    }
+                }
+                cover[f].mesh.vertices = at;
             }
         }
 

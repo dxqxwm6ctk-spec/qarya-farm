@@ -120,6 +120,7 @@ namespace Qarya
         {
             int now = farm.State.level, top = config.xpPerLevel.Length + 1;
             Text(window, farm.MaxLevel ? "وصلت آخر الطريق، والأرض لسا بتعطي" : $"باقي {farm.XpNeeded - farm.State.xp} نجمة للمستوى {now + 1}", "hint");
+            BuildAreas();
             var list = Scroll("map");
             for (int level = 1; level <= top; level++)
             {

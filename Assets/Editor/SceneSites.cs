@@ -147,7 +147,7 @@ namespace Qarya.EditorTools
             int slots = Slots(config, "oven");
             var table = new Vector2(1.55f, -1.05f);
             yard.Part("bread_table", table.x, table.y, 0, -8);
-            oven.finished = yard.Goods(slots, new[] { "bread_stack", "kaak" }, i => new Vector3(table.x - 0.64f + i * 0.32f, table.y + i % 2 * 0.1f - 0.05f, 0.66f), 0.9f);
+            oven.finished = yard.Goods(slots, new[] { "bread_stack", "kaak", "qatayef", "maamoul" }, i => new Vector3(table.x - 0.64f + i * 0.32f, table.y + i % 2 * 0.1f - 0.05f, 0.66f), 0.9f);
             oven.tiers = yard.Tiers(new Vector2(-1.3f, 0.35f), new Vector2(0.3f, 1.25f));
             oven.waiting = yard.Parts(slots - 1, "dough_tray", i => new Vector3(-0.95f - i % 2 * 0.45f, -0.85f - i / 2 * 0.45f, 0), 0, 0.9f);
             oven.fire = yard.Part("oven_fire", 0, -0.95f, 0.3f).transform;
@@ -157,6 +157,9 @@ namespace Qarya.EditorTools
             var main = oven.smoke.main;
             main.prewarm = false;
             oven.sound = Sound("fire", at, 0.8f);
+            // The cat has its own place on the dome.
+            GameObject Cat(string model) { var c = yard.Part(model, 0.42f, -0.08f, 0.97f, 25, 1.15f); var ball = c.AddComponent<SphereCollider>(); ball.radius = 0.24f; ball.center = Vector3.up * 0.18f; MakeSpot(c, Spot.Kind.Pet, 0, 1).who = "cat"; return c; }
+            oven.catAsleep = Cat("cat_sleep"); oven.catAwake = Cat("cat_sit");
             oven.day = day;
             oven.lamp = 6;
             return oven;
@@ -201,7 +204,7 @@ namespace Qarya.EditorTools
             int slots = Slots(config, "dairy");
             dairy.skin = yard.Part("dairy_skin", -0.75f, -0.1f, 1.68f).transform;
             dairy.waiting = yard.Parts(slots - 1, "milk", i => new Vector3(-1.75f + i * 0.42f, -1.15f + i % 2 * 0.15f, 0));
-            dairy.finished = yard.Goods(slots, new[] { "labneh", "cheese", "jameed" }, i => new Vector3(0.45f + i * 0.28f, -0.6f + i % 2 * 0.2f, 0.73f), 0.72f);
+            dairy.finished = yard.Goods(slots, new[] { "labneh", "cheese", "jameed", "balls" }, i => new Vector3(0.45f + i * 0.28f, -0.6f + i % 2 * 0.2f, 0.73f), 0.72f);
             dairy.tiers = yard.Tiers(new Vector2(-1.75f, 0.1f), new Vector2(0, 1.75f));
             dairy.sound = Sound("water", at, 0.35f);
             return dairy;
@@ -224,6 +227,14 @@ namespace Qarya.EditorTools
             AddBox(go, new Vector3(0, 0.25f, 0), new Vector3(4.6f, 0.5f, 4.6f));
             var land = go.AddComponent<LandView>();
             land.spot = MakeSpot(go, Spot.Kind.Land, index, 1.2f);
+            if (index == 3)
+            {
+                var house = Place("greenhouse", at, 180, 1, go.transform);
+                var film = Place("greenhouse_film", at, 180, 1, house.transform);
+                foreach (var r in film.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = Mat("Film", "Qarya/Film"); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+                land.site = new Swap { before = Place("land_site", at, 215, 0.95f, go.transform), after = house };
+                return land;
+            }
             var fence = new GameObject("Fence").transform;
             fence.position = at;
             for (int i = 0; i < 2; i++)
@@ -280,6 +291,8 @@ namespace Qarya.EditorTools
             p.armRight = Part($"{name}_arm", 0.215f, 1.0f);
             p.footLeft = Part("foot", -0.11f, 0.1f);
             p.footRight = Part("foot", 0.11f, 0.1f);
+            p.umbrella = Place(name.Length % 2 == 0 ? "umbrella" : "umbrella_b", new Vector3(-0.215f, 1.88f, 0.15f), 0, 1, p.body);
+            p.umbrella.SetActive(false);
             if (cane) Place("cane", p.armRight.position + new Vector3(0, -0.46f, 0.03f), 0, 1, p.armRight);
             p.holdsCane = cane;
             p.step = Clip("step");

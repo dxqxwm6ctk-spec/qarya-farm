@@ -12,6 +12,8 @@ namespace Qarya
         public DayCycle day;
         [Tooltip("Its light at night, or -1.")] public int lamp = -1;
         public float reach = 4;
+        /// <summary>Its people are elsewhere for a while.</summary>
+        [System.NonSerialized] public bool busy;
 
         public void Refresh(FarmLogic farm)
         {
@@ -20,7 +22,7 @@ namespace Qarya
             bool done = step >= place.steps.Length;
             site.Show(done, Time.deltaTime);
             for (int i = 0; i < works.Length; i++) works[i].SetActive(!done && step > i);
-            foreach (var p in life) if (p.activeSelf != done) p.SetActive(done);
+            foreach (var p in life) if (p.activeSelf != (done && !busy)) p.SetActive(done && !busy);
             if (lamp >= 0) day.lamps[lamp].w = Mathf.MoveTowards(day.lamps[lamp].w, done ? reach : 0, Time.deltaTime * 3);
         }
     }

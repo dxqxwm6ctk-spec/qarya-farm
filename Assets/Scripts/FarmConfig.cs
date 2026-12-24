@@ -33,6 +33,7 @@ namespace Qarya
         [Min(0)] public int seedCost;
         [Min(1)] public float growSeconds;
         [Min(1)] public int xp = 1;
+        [Tooltip("Grows faster and sells for more in these.")] public Season[] seasons = { };
         [Tooltip("Visuals from just planted to ripe. The last one shows only when ripe.")]
         public GameObject[] stages;
     }
@@ -46,6 +47,7 @@ namespace Qarya
         [Min(0)] public int price = 40;
         [Min(1)] public int yield = 3, xp = 3;
         [Min(1)] public float growSeconds = 60;
+        [Tooltip("Gives one more in these.")] public Season[] seasons = { };
     }
 
     [Serializable]
@@ -53,6 +55,7 @@ namespace Qarya
     {
         public string output;
         [Tooltip("Id of the friend who teaches it. Empty for recipes that come with the level.")] public string friend = "";
+        [Tooltip("Only made during this feast.")] public Feast feast;
         [Min(1)] public int count = 1, level = 1;
         [Min(1)] public float seconds = 40;
         [Min(1)] public int xp = 4;
@@ -98,7 +101,8 @@ namespace Qarya
     [Serializable]
     public class LandDef
     {
-        public string id;
+        public string id, title = "أرض جديدة";
+        [Tooltip("Under a roof: every crop is in season there, and no rain falls.")] public bool covered;
         [Min(1)] public int level = 7, plots = 4;
         [Min(0)] public int price = 300;
     }
@@ -150,7 +154,28 @@ namespace Qarya
     {
         public string id, title, perk;
         [Min(1)] public int level = 4;
+        [Tooltip("Word on the button, and the names of the steps.")] public string verb = "رمّم";
+        public string[] stepNames = { "تنظيف", "حجر وخشب", "البناء" };
         public StepDef[] steps = { };
+    }
+
+    /// <summary>A part of the world the view can go to.</summary>
+    [Serializable]
+    public class AreaDef
+    {
+        public string id, title;
+        [Min(1)] public int level = 1;
+        [Tooltip("Ground the view may be centred on: xz centre and z radius.")] public Vector3 ground;
+        [Tooltip("Said when it opens.")] public LineDef[] opening = { };
+    }
+
+    [Serializable]
+    public class MarketDef
+    {
+        [Min(1)] public int level = 24;
+        [Min(1), Tooltip("Pay for the wanted goods, compared with the stall.")] public int wantedFactor = 2;
+        public float cheapFactor = 0.6f;
+        [Min(1), Tooltip("How much of each it deals with, compared with the biggest order line.")] public int most = 4;
     }
 
     /// <summary>A part of the story. Starts at its level and ends when its place is repaired or the house is finished.</summary>
@@ -182,6 +207,7 @@ namespace Qarya
         public string id, title;
         [Min(1)] public int level = 3, beauty = 1;
         [Min(0)] public int price = 50;
+        [Tooltip("Made from this item instead of bought.")] public string item = "";
         [Tooltip("Bees like it.")] public bool flowers;
         [Tooltip("Ground it needs, in metres around its centre.")] public float radius = 0.5f;
         public Texture2D icon;
@@ -225,7 +251,13 @@ namespace Qarya
         public DonkeyDef[] donkey = { };
         [Tooltip("Press time with each thing the donkey wears.")] public float donkeyTime = 0.9f;
         public BusDef bus = new BusDef();
+        public MarketDef market = new MarketDef();
+        public AreaDef[] areas = { };
+        [Min(0.01f), Tooltip("Real days of one season, and minutes until the weather may change.")] public float seasonDays = 2, weatherMinutes = 8;
+        [Tooltip("Growing time and price of a crop in its season.")] public float seasonTime = 0.75f, seasonPrice = 1.2f;
+        [Tooltip("Wait between two prizes of a small game.")] public float gameSeconds = 600;
         [Min(1), Tooltip("Golden crops: from this level, one in so many, and one in so many with manure.")] public int goldCropLevel = 9, goldCropOneIn = 16, goldCropWithManure = 6;
+        [Min(1), Tooltip("The dog moves in at this level.")] public int dogLevel = 4;
         [Min(1)] public int manureMost = 20;
         [Tooltip("Strokes for each heart of the animals, percent of luck for each heart, and the wait between strokes.")] public int[] petSteps = { 3, 10, 24, 50, 90 };
         public int petLuck = 7;
@@ -251,13 +283,15 @@ namespace Qarya
             crops.Where(c => c.level == level).Select(c => $"زراعة {c.displayName}")
                 .Concat(trees.Where(t => t.level == level).Select(t => t.displayName).Distinct())
                 .Concat(workshops.Where(w => w.level == level).Select(w => w.title))
-                .Concat(workshops.SelectMany(w => w.recipes.Where(r => r.level == level && r.level > w.level && r.friend == "").Select(r => Item(r.output).displayName)))
+                .Concat(workshops.SelectMany(w => w.recipes.Where(r => r.level == level && r.level > w.level && r.friend == "" && r.feast == Feast.None).Select(r => Item(r.output).displayName)))
                 .Concat(level == waterLevel ? new[] { "السقاية من البير" } : new string[0])
                 .Concat(donkey.Where(d => d.level == level).Select(d => $"للحمار: {d.title}"))
                 .Concat(level == goldCropLevel ? new[] { "المحصول الذهبي" } : new string[0])
                 .Concat(level == bus.level ? new[] { "باص عمّان" } : new string[0])
-                .Concat(lands.Where(l => l.level == level).Select(_ => "أرض جديدة"))
-                .Concat(places.Where(p => p.level == level).Select(p => $"ترميم {p.title}"))
+                .Concat(level == market.level ? new[] { "سوق الجمعة" } : new string[0])
+                .Concat(areas.Where(a => a.level == level && level > 1).Select(a => a.title))
+                .Concat(lands.Where(l => l.level == level).Select(l => l.title))
+                .Concat(places.Where(p => p.level == level).Select(p => p.id == "wedding" ? p.title : $"ترميم {p.title}"))
                 .Concat(house.Where(h => h.level == level && level > 1).Select(h => $"البيت: {h.title}"))
                 .Concat(decor.Where(d => d.level == level).Select(d => d.title).Take(1).Select(t => $"زينة: {t}"))
                 .Concat(stores.Where(s => s.level == level && level > 1).Select(_ => "توسيع المخزن")).ToArray();

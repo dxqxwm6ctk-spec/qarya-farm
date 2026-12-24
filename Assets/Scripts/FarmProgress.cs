@@ -104,7 +104,7 @@ namespace Qarya
             if (last <= 0 || now - last < 180_000) return;
             Away.minutes = (int)((now - last) / 60_000);
             for (int i = 0; i < State.plots.Count; i++)
-                if (Status(i) == PlotStatus.Ripe && State.plots[i].plantedAtMs + CropAt(i).growSeconds * 1000 > last) Away.plots++;
+                if (Status(i) == PlotStatus.Ripe && State.plots[i].plantedAtMs + GrowSeconds(i) * 1000 > last) Away.plots++;
             for (int i = 0; i < config.trees.Length; i++)
                 if (TreeStatus(i) == SiteStatus.Ready && State.trees[i].startedAtMs + config.trees[i].growSeconds * 1000 > last) Away.trees++;
             foreach (var w in Workshops)

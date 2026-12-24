@@ -36,6 +36,11 @@ namespace Qarya
             Options.Forget();
             SaveFile.Delete();
             Application.runInBackground = true;
+            // Checks are silent; only a game that the player opens makes a sound.
+            AudioListener.volume = 0;
+            // Nothing may depend on the hour of the run.
+            FarmLogic.Fixed = Weather.Sun;
+            FarmLogic.FixedFeast = Feast.None;
             DontDestroyOnLoad(new GameObject("AutoTest").AddComponent<AutoTest>().gameObject);
         }
 
@@ -43,6 +48,8 @@ namespace Qarya
         {
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             touch = InputSystem.AddDevice<Touchscreen>();
+            // Somebody may be using the computer meanwhile.
+            if (Mouse.current != null) InputSystem.DisableDevice(Mouse.current);
             // Suites run side by side, but only one window has the focus. The interface ignores touches without it, unless told otherwise.
             var runtime = typeof(VisualElement).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility");
             var mode = runtime?.GetProperty("eventSystemUpdateMode", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
@@ -50,9 +57,14 @@ namespace Qarya
             mode.SetValue(null, Enum.Parse(mode.PropertyType, "Always"));
             Debug.Log($"AUTOTEST info: focused {Application.isFocused}, interface listens {mode.GetValue(null)}");
             // An error anywhere in the game fails the suite, whatever the checks say.
-            Application.logMessageReceived += (text, trace, type) => failed |= type is LogType.Exception or LogType.Error or LogType.Assert;
+            Application.logMessageReceived += (text, trace, type) =>
+            {
+                failed |= type is LogType.Exception or LogType.Error or LogType.Assert;
+                // The suite itself stopped, so there is nothing to wait for.
+                if (type == LogType.Exception && trace.Contains("AutoTest")) Application.Quit(1);
+            };
             Find();
-            var suites = new Dictionary<string, Func<IEnumerator>> { ["start"] = FirstMinutes, ["shops"] = Shops, ["life"] = Life, ["menus"] = Menus, ["land"] = Lands, ["village"] = Village, ["decor"] = Decorating, ["life2"] = FarmLife };
+            var suites = new Dictionary<string, Func<IEnumerator>> { ["start"] = FirstMinutes, ["shops"] = Shops, ["life"] = Life, ["menus"] = Menus, ["land"] = Lands, ["village"] = Village, ["decor"] = Decorating, ["life2"] = FarmLife, ["year"] = Year, ["far"] = Far };
             yield return suites[suite]();
             Debug.Log(failed ? $"AUTOTEST FAILED {suite}" : $"AUTOTEST PASSED {suite}");
             game.enabled = false;
@@ -86,6 +98,7 @@ namespace Qarya
             // Only the village suite wants the story to interrupt.
             foreach (var c in game.config.chapters) { game.Farm.Once($"scene:{c.id}"); game.Farm.Once($"chapter:{c.id}"); }
             foreach (var p in game.config.photos) game.Farm.Once($"photo:{p.id}");
+            foreach (var a in game.config.areas) game.Farm.Once($"area:{a.id}");
             game.Farm.Once("donkey-name");
             foreach (var w in game.config.workshops) game.Farm.Once($"moment:{w.id}");
         }

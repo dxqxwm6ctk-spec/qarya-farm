@@ -77,7 +77,7 @@ namespace Qarya.EditorTools
             AddBox(board, new Vector3(0, 1.1f, 0), new Vector3(2f, 2.2f, 1f));
             var boardSpot = MakeSpot(board, Spot.Kind.OrderBoard, 0, 2.5f);
 
-            var groveSpots = new[] { new Vector3(-1.3f, 0, -6.35f), new Vector3(1.5f, 0, -6.35f), new Vector3(4.3f, 0, -6.35f), new Vector3(-1.3f, 0, -10.2f), new Vector3(1.5f, 0, -10.2f), WorldBuilder.Vine, new Vector3(4.3f, 0, -10.2f) };
+            var groveSpots = new[] { new Vector3(-1.3f, 0, -6.35f), new Vector3(1.5f, 0, -6.35f), new Vector3(4.3f, 0, -6.35f), new Vector3(-1.3f, 0, -10.2f), new Vector3(1.5f, 0, -10.2f), WorldBuilder.Vine, new Vector3(4.3f, 0, -10.2f), Ground(WorldBuilder.Thyme[0]), Ground(WorldBuilder.Thyme[1]) };
             var trees = new TreeView[groveSpots.Length];
             for (int i = 0; i < trees.Length; i++) trees[i] = config.trees[i].itemId == "olive" ? OliveTree(i, groveSpots[i]) : FruitTree(config, i, groveSpots[i]);
             for (int i = 0; i < 5; i++) Place("low_wall", new Vector3(-1.95f + i * 1.98f, 0, -8.05f), i % 2 * 180);
@@ -113,7 +113,8 @@ namespace Qarya.EditorTools
             {
                 new Vector4(-1.75f, 1.9f, 3.3f, 3.6f), new Vector4(-3.9f, 1.9f, 1.75f, 3.6f), new Vector4(4.0f, 1.9f, -3.3f, 3.6f), new Vector4(7.6f, 1.9f, 2.6f, 3.6f),
                 new Vector4(-0.1f, 1.6f, 3.1f, 3.2f), new Vector4(4.4f, 1.5f, -1.2f, 2.8f), new Vector4(3.7f, 0.5f, 3.5f, 0), new Vector4(-1.9f, 1.3f, 5.2f, 2.4f),
-                new Vector4(16.6f, 1.6f, 10.4f, 0), new Vector4(15.6f, 1.8f, 15.0f, 0), new Vector4(11.2f, 0.7f, 17.0f, 0), new Vector4(12.45f, 1.9f, 12.45f, 0)
+                new Vector4(16.6f, 1.6f, 10.4f, 0), new Vector4(15.6f, 1.8f, 15.0f, 0), new Vector4(11.2f, 0.7f, 17.0f, 0), new Vector4(12.45f, 1.9f, 12.45f, 0),
+                new Vector4(16.0f, 1.9f, 1.0f, 3.2f), new Vector4(27.6f, 0.6f, -5.9f, 4.8f), new Vector4(-18.0f, 4.2f, 11.0f, 4.4f), new Vector4(12.45f, 2.7f, 12.45f, 0)
             };
             day.keys = DayKeys();
             day.time = 0.06f;
@@ -149,7 +150,7 @@ namespace Qarya.EditorTools
             juice.plant = Clip("plant"); juice.harvest = Clip("harvest"); juice.coins = Clip("coins"); juice.deny = Clip("deny"); juice.levelUp = Clip("levelup");
             juice.dirt = Burst("Dirt", soft, new Color(0.42f, 0.26f, 0.15f, 1), 0.09f, 0.24f, 3);
             juice.grain = Burst("Grain", soft, new Color(1, 0.76f, 0.22f, 1), 0.06f, 0.17f, 4.5f);
-            juice.splash = Clip("splash"); juice.talk = Clip("talk"); juice.build = Clip("build"); juice.photo = Clip("photo"); juice.moment = Clip("moment"); juice.love = Clip("love"); juice.bray = Clip("donkey");
+            juice.splash = Clip("splash"); juice.talk = Clip("talk"); juice.build = Clip("build"); juice.photo = Clip("photo"); juice.moment = Clip("moment"); juice.love = Clip("love"); juice.bray = Clip("donkey"); juice.meow = Clip("meow"); juice.feast = Clip("feast");
             juice.drops = Burst("Drops", soft, new Color(0.45f, 0.78f, 0.95f, 0.9f), 0.05f, 0.13f, 3.2f);
             juice.olives = Burst("Olives", soft, new Color(0.27f, 0.12f, 0.30f, 1), 0.10f, 0.17f, 2.2f);
             juice.sparkle = Burst("Sparkle", glow, new Color(1, 0.75f, 0.25f, 1), 0.08f, 0.22f, 5);
@@ -162,6 +163,8 @@ namespace Qarya.EditorTools
             hud.coinIcon = Picture("icon_coin"); hud.starIcon = Picture("icon_star"); hud.ordersIcon = Picture("icon_orders"); hud.storageIcon = Picture("icon_storage");
             hud.settingsIcon = Picture("icon_settings"); hud.trophyIcon = Picture("icon_trophy"); hud.handIcon = Picture("icon_hand"); hud.canIcon = Picture("icon_can"); hud.bookIcon = Picture("icon_book");
             hud.heartIcon = Picture("icon_heart"); hud.hammerIcon = Picture("icon_hammer"); hud.albumIcon = Picture("icon_album"); hud.decorIcon = Picture("icon_decor_jar"); hud.manureIcon = Picture("icon_manure"); hud.busIcon = Picture("icon_bus"); hud.donkeyIcon = Picture("icon_donkey");
+            hud.marketIcon = Picture("icon_market");
+            hud.skyIcons = AssetDatabase.FindAssets("icon_sky_ t:Texture2D", new[] { "Assets/UI" }).Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
             hud.faces = AssetDatabase.FindAssets("face_ t:Texture2D", new[] { "Assets/UI" }).Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
             hud.paperPanel = Picture("panel_paper");
             hud.woodPanel = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/panel_wood.png");
@@ -171,10 +174,12 @@ namespace Qarya.EditorTools
 
             var game = new GameObject("Game").AddComponent<FarmGame>();
             game.config = config; game.plots = plots; game.stall = stall; game.trees = trees; game.board = boardSpot; game.customers = Customers(config);
-            game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft), Sheep(config), Dairy(config), Bees(config, day), Kitchen(config, soft, villagers[1]), Pantry(config) };
+            game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft), Sheep(config), Dairy(config), Bees(config, day), Kitchen(config, soft, villagers[1]), Pantry(config), Loom(config), Pond(config, soft), Goats(config) };
             game.bus = Bus(config);
             game.lands = lands; game.well = well; game.crates = Crates(config);
             game.places = Ruins(config, day); game.house = FamilyHouse(); game.homes = Homes(config); game.yard = DecorGround(config);
+            foreach (var p in new[] { new Vector2(16.0f, 1.0f), new Vector2(27.6f, -5.9f), new Vector2(-18.0f, 11.0f) }) Place("lantern", Ground(p), 30);
+            game.sky = Sky(day, rig, soft); game.market = Market(); game.feast = Feasts(soft); game.dog = Dog(game.customers); game.party = Party(glow);
             game.hud = hud; game.cam = cam; game.rig = rig; game.juice = juice;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -192,11 +197,15 @@ namespace Qarya.EditorTools
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Models/{name}.fbx");
             if (!model) throw new FileNotFoundException($"Model {name} is missing. Run Art/build_models.py.");
             var temp = (GameObject)PrefabUtility.InstantiatePrefab(model);
-            foreach (var r in temp.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Mat("World", "Qarya/World");
+            foreach (var r in temp.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Evergreen(name) ? Mat("Goods", "Qarya/World", ("_Season", 0)) : Mat("World", "Qarya/World");
             prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
             UnityEngine.Object.DestroyImmediate(temp);
             return prefab;
         }
+
+        /// <summary>Crops and goods keep their colours in every season.</summary>
+        static bool Evergreen(string name) => name.StartsWith("item_") || name.Length > 2 && name[^2] == '_' && char.IsDigit(name[^1]) && !name.StartsWith("house") || name is "plot" or "plot_wet" or "plot_rich" or "greenhouse" or "market" or "feast_ramadan" or "feast_eid";
+        static Vector3 Ground(Vector2 at) => new Vector3(at.x, WorldBuilder.Height(at.x, at.y), at.y);
 
         public static GameObject Place(string name, Vector3 position, float yaw, float scale = 1, Transform parent = null)
         {

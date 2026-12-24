@@ -6,18 +6,21 @@ namespace Qarya
     public class Juice : MonoBehaviour
     {
         public AudioSource effects, music, nightMusic, ambience;
-        public AudioClip plant, harvest, coins, deny, levelUp, goal, click, splash, talk, build, photo, moment, love, bray;
+        public AudioClip plant, harvest, coins, deny, levelUp, goal, click, splash, talk, build, photo, moment, love, bray, meow, feast;
         public ParticleSystem dirt, grain, sparkle, olives, drops;
         public Person[] villagers;
         public DayCycle day;
         public float musicVolume = 0.32f, ambienceVolume = 0.35f;
 
+        /// <summary>Set while other music plays.</summary>
+        [System.NonSerialized] public bool quiet;
+
         void Update()
         {
-            float loud = musicVolume * Options.Music;
+            float loud = quiet ? 0 : musicVolume * Options.Music;
             bool dark = day.NightAmount > 0.6f;
-            music.volume = Mathf.MoveTowards(music.volume, dark ? 0 : loud, Time.deltaTime * 0.12f);
-            nightMusic.volume = Mathf.MoveTowards(nightMusic.volume, dark ? loud : 0, Time.deltaTime * 0.12f);
+            music.volume = Mathf.MoveTowards(music.volume, dark ? 0 : loud, Time.deltaTime * (quiet ? 0.5f : 0.12f));
+            nightMusic.volume = Mathf.MoveTowards(nightMusic.volume, dark ? loud : 0, Time.deltaTime * (quiet ? 0.5f : 0.12f));
             ambience.volume = Mathf.MoveTowards(ambience.volume, ambienceVolume * Options.Sound, Time.deltaTime * 0.2f);
         }
 
@@ -36,6 +39,8 @@ namespace Qarya
         public void Moment() => Play(moment, 0.8f);
         public void Love() => Play(love, 0.6f);
         public void Bray() => Play(bray, 0.4f);
+        public void Meow() => Play(meow, 0.5f);
+        public void Feast() => Play(feast, 0.7f);
         public void Deny() => Play(deny, 0.6f);
 
         void Play(AudioClip clip, float volume)

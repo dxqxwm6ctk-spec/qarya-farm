@@ -17,7 +17,7 @@ namespace Qarya
             for (int i = 0; i < hens.Length; i++)
             {
                 hens[i].gameObject.SetActive(true);
-                hens[i].Go(!working ? null : eating ? troughs[i] : nests[i], sit: working && !eating);
+                hens[i].Go(eating ? troughs[i] : working || SkyView.Raining ? nests[i] : null, sit: !eating);
             }
         }
     }

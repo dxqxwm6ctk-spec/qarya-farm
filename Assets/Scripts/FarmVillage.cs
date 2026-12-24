@@ -36,7 +36,7 @@ namespace Qarya
         }
 
         public int WaterMax => config.waterPerFill + (Restored("spring") ? 4 : 0);
-        public int PriceOf(ItemDef item) => Restored("shop") ? (int)Math.Ceiling(item.sellPrice * 1.1f) : item.sellPrice;
+        public int PriceOf(ItemDef item) => (int)Math.Ceiling(Math.Round(item.sellPrice * (Restored("shop") ? 1.1 : 1) * (config.Crop(item.id) is { } crop && InSeason(crop) ? config.seasonPrice : 1), 3));
 
         // ---------- story ----------
 
@@ -55,7 +55,7 @@ namespace Qarya
 
         public int FriendPoints(CustomerDef who) => CounterOf($"friend:{who.id}");
         public int Hearts(CustomerDef who) => config.friendSteps.Count(s => FriendPoints(who) >= s);
-        public bool Knows(RecipeDef recipe) => recipe.level <= State.level && (recipe.friend == "" || Did($"recipe:{recipe.output}"));
+        public bool Knows(RecipeDef recipe) => recipe.level <= State.level && (recipe.feast == Feast.None || recipe.feast == Feast) && (recipe.friend == "" || Did($"recipe:{recipe.output}"));
 
         void Befriend(CustomerDef who, int points)
         {
@@ -112,13 +112,17 @@ namespace Qarya
 
         public int Stored(string id) => State.decor.Count(d => d.stored && d.id == id);
 
+        /// <summary>True when a piece can be put down: stored, paid for, or made from goods.</summary>
+        public bool CanTake(DecorDef def) => Stored(def.id) > 0 || State.level >= def.level && (def.item != "" ? StockOf(def.item) > 0 : State.coins >= def.price);
+
         /// <summary>Puts a piece down: a stored one if there is any, else a new one is bought.</summary>
         public DecorData PlaceDecor(DecorDef def, float x, float z, int turn)
         {
             var piece = State.decor.Find(d => d.stored && d.id == def.id);
             if (piece == null)
             {
-                if (State.level < def.level || !Pay(def.price)) return null;
+                if (!CanTake(def) || def.item == "" && !Pay(def.price)) return null;
+                if (def.item != "") AddStock(def.item, -1);
                 State.decor.Add(piece = new DecorData { id = def.id });
                 Count("decor");
             }

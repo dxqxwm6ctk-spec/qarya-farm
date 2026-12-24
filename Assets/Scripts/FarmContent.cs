@@ -19,6 +19,7 @@ namespace Qarya
             Merge(ref config.chapters, FarmStory.Chapters, c => c.id);
             Merge(ref config.photos, FarmStory.Photos, p => p.id);
             Merge(ref config.decor, Decor, d => d.id);
+            Merge(ref config.areas, Areas, a => a.id);
             config.donkey = config.donkey.Concat(Donkey.Skip(config.donkey.Length)).ToArray();
             config.house = config.house.Concat(House.Skip(config.house.Length)).ToArray();
             if (config.friendSteps.Length == 0) config.friendSteps = new[] { 3, 8, 16, 28, 45 };
@@ -38,15 +39,17 @@ namespace Qarya
 
         static Stack S(string id, int count) => new Stack(id, count);
         static ItemDef Item(string id, string name, int price, int level, int most) => new ItemDef { id = id, displayName = name, sellPrice = price, level = level, maxPerOrder = most };
-        static CropDef Crop(string id, string name, int level, int seed, float seconds, int xp = 1) => new CropDef { id = id, displayName = name, level = level, seedCost = seed, growSeconds = seconds, xp = xp };
+        static CropDef Crop(string id, string name, int level, int seed, float seconds, int xp, params Season[] seasons) => new CropDef { seasons = seasons, id = id, displayName = name, level = level, seedCost = seed, growSeconds = seconds, xp = xp };
         static RecipeDef Recipe(int level, int xp, string output, int count, float seconds, params Stack[] inputs) => new RecipeDef { level = level, xp = xp, output = output, count = count, seconds = seconds, inputs = inputs };
         static StepDef Step(int coins, params Stack[] items) => new StepDef { coins = coins, items = items };
         static DecorDef Piece(string id, string title, int level, int price, int beauty, float radius) => new DecorDef { flowers = id is "jar" or "roses" or "sunflowers" or "arch", id = id, title = title, level = level, price = price, beauty = beauty, radius = radius };
+        static DecorDef Woven(string id, string title, string item, int beauty, float radius) { var piece = Piece(id, title, 26, 0, beauty, radius); piece.item = item; return piece; }
         static GoalDef Goal(string id, int level, string text, string counter, int target, string focus, int coins = 10, bool guide = false) =>
             new GoalDef { id = id, level = level, text = text, counter = counter, target = target, focus = focus, coins = coins, guide = guide };
         static AchievementDef Badge(string id, string title, string text, string counter, params int[] targets) =>
             new AchievementDef { id = id, title = title, text = text, counter = counter, targets = targets };
 
+        static RecipeDef At(Feast feast, RecipeDef recipe) { recipe.feast = feast; return recipe; }
         static RecipeDef Taught(string friend, RecipeDef recipe) { recipe.friend = friend; return recipe; }
 
         static ItemDef[] Items => new[]
@@ -59,18 +62,21 @@ namespace Qarya
             Item("honey", "عسل", 95, 17, 2), new ItemDef { id = "meat", displayName = "لحمة", sellPrice = 40, buyPrice = 65, level = 20, maxPerOrder = 0 },
             Item("qallaya", "قلاية بندورة", 180, 18, 2), Item("mujaddara", "مجدّرة", 270, 19, 2), Item("mansaf", "منسف", 460, 21, 1),
             Item("rasees", "زيتون مكبوس", 260, 22, 2), Item("pickles", "مخلل", 270, 22, 2), Item("figjam", "مربّى تين", 390, 23, 2), Item("molasses", "دبس رمان", 620, 24, 1),
+            Item("qatayef", "قطايف", 150, 5, 4), Item("maamoul", "كعك العيد", 170, 5, 4), Item("cushion", "مخدّة", 255, 26, 2), Item("rug", "بساط", 520, 26, 1),
+            Item("fish", "سمك", 120, 28, 4), Item("grilled", "سمك مشوي", 560, 28, 2), Item("goatmilk", "حليب ماعز", 42, 29, 4), Item("thyme", "زعتر بري", 45, 29, 5), Item("manaqeesh", "مناقيش", 300, 29, 3), Item("balls", "لبنة مكعزلة", 390, 29, 2),
         }.Concat(Crops.Select(c => new ItemDef { id = FarmLogic.Golden(c.id), displayName = c.displayName + (c.id == "tomato" ? " ذهبية" : " ذهبي"), sellPrice = Prices[c.id] * 3, level = 9, maxPerOrder = 0 })).ToArray();
 
         static readonly System.Collections.Generic.Dictionary<string, int> Prices = new System.Collections.Generic.Dictionary<string, int> { ["wheat"] = 5, ["tomato"] = 10, ["mint"] = 14, ["onion"] = 19, ["cucumber"] = 22, ["lentil"] = 32, ["watermelon"] = 75 };
 
-        static CropDef[] Crops => new[] { Crop("wheat", "قمح", 1, 2, 20), Crop("tomato", "بندورة", 2, 4, 40), Crop("mint", "نعنع", 8, 5, 50, 2), Crop("onion", "بصل", 12, 7, 75, 3), Crop("cucumber", "خيار", 12, 8, 90, 3), Crop("lentil", "عدس", 16, 12, 140, 5), Crop("watermelon", "بطيخ", 27, 25, 330, 12) };
+        static CropDef[] Crops => new[] { Crop("wheat", "قمح", 1, 2, 20, 1, Season.Autumn), Crop("tomato", "بندورة", 2, 4, 40, 1, Season.Summer), Crop("mint", "نعنع", 8, 5, 50, 2, Season.Spring), Crop("onion", "بصل", 12, 7, 75, 3, Season.Winter), Crop("cucumber", "خيار", 12, 8, 90, 3, Season.Spring), Crop("lentil", "عدس", 16, 12, 140, 5, Season.Autumn, Season.Winter), Crop("watermelon", "بطيخ", 27, 25, 330, 12, Season.Summer) };
 
-        static TreeDef[] Trees => Enumerable.Range(0, 3).Select(_ => new TreeDef { itemId = "olive", displayName = "شجر الزيتون" }).Concat(new[]
+        static TreeDef[] Trees => Enumerable.Range(0, 3).Select(_ => new TreeDef { itemId = "olive", displayName = "شجر الزيتون", seasons = new[] { Season.Autumn } }).Concat(new[]
         {
-            Tree("fig", "شجرة التين", 13, 1400, 4, 240, 9), Tree("lemon", "شجرة الليمون", 13, 1200, 4, 200, 8), Tree("grape", "دالية العنب", 15, 2600, 5, 300, 12), Tree("pomegranate", "شجرة الرمان", 21, 9000, 4, 420, 18),
+            Tree("fig", "شجرة التين", 13, 1400, 4, 240, 9, Season.Summer), Tree("lemon", "شجرة الليمون", 13, 1200, 4, 200, 8, Season.Winter), Tree("grape", "دالية العنب", 15, 2600, 5, 300, 12, Season.Summer), Tree("pomegranate", "شجرة الرمان", 21, 9000, 4, 420, 18, Season.Autumn),
+            Tree("thyme", "الزعتر البري", 29, 12000, 4, 240, 12, Season.Spring), Tree("thyme", "الزعتر البري", 29, 15000, 4, 240, 12, Season.Spring),
         }).ToArray();
 
-        static TreeDef Tree(string item, string name, int level, int price, int yield, float seconds, int xp) => new TreeDef { itemId = item, displayName = name, level = level, price = price, yield = yield, growSeconds = seconds, xp = xp };
+        static TreeDef Tree(string item, string name, int level, int price, int yield, float seconds, int xp, Season season) => new TreeDef { seasons = new[] { season }, itemId = item, displayName = name, level = level, price = price, yield = yield, growSeconds = seconds, xp = xp };
 
         static DonkeyDef[] Donkey => new[]
         {
@@ -81,12 +87,16 @@ namespace Qarya
         {
             new WorkshopDef { id = "press", title = "المعصرة", start = "اعصر", collect = "استلم الزيت", level = 3, price = 120, recipes = new[] { Recipe(3, 4, "oil", 1, 40, S("olive", 4)) } },
             new WorkshopDef { id = "coop", title = "خم الدجاج", start = "أطعم الدجاج", collect = "لمّ البيض", animals = 3, level = 4, price = 150, recipes = new[] { Recipe(4, 3, "egg", 3, 35, S("wheat", 3)) } },
-            new WorkshopDef { id = "oven", title = "الطابون", start = "اخبز", collect = "استلم الخبز", level = 5, price = 180, recipes = new[] { Recipe(5, 4, "bread", 1, 30, S("wheat", 3)), Taught("sameer", Recipe(5, 6, "kaak", 1, 45, S("wheat", 3), S("egg", 1))) } },
+            new WorkshopDef { id = "oven", title = "الطابون", start = "اخبز", collect = "استلم الخبز", level = 5, price = 180, recipes = new[] { Recipe(5, 4, "bread", 1, 30, S("wheat", 3)), Taught("sameer", Recipe(5, 6, "kaak", 1, 45, S("wheat", 3), S("egg", 1))),
+                At(Feast.Ramadan, Recipe(5, 10, "qatayef", 1, 60, S("wheat", 5), S("egg", 2), S("oil", 1))), At(Feast.Eid, Recipe(5, 11, "maamoul", 1, 60, S("wheat", 8), S("egg", 3), S("oil", 1))) } },
             new WorkshopDef { id = "sheep", title = "حظيرة الغنم", start = "أطعم الغنم", collect = "استلم", animals = 3, level = 10, price = 1200, recipes = new[] { Recipe(10, 6, "milk", 2, 60, S("wheat", 5)), Recipe(10, 9, "wool", 1, 120, S("wheat", 4), S("mint", 1)) } },
-            new WorkshopDef { id = "dairy", title = "الملبنة", start = "اشتغل", collect = "استلم", level = 11, price = 2200, recipes = new[] { Recipe(11, 9, "labneh", 1, 60, S("milk", 2)), Recipe(13, 14, "cheese", 1, 100, S("milk", 3)), Recipe(15, 20, "jameed", 1, 200, S("milk", 4)) } },
+            new WorkshopDef { id = "dairy", title = "الملبنة", start = "اشتغل", collect = "استلم", level = 11, price = 2200, recipes = new[] { Recipe(11, 9, "labneh", 1, 60, S("milk", 2)), Recipe(13, 14, "cheese", 1, 100, S("milk", 3)), Recipe(15, 20, "jameed", 1, 200, S("milk", 4)), Recipe(29, 34, "balls", 1, 180, S("goatmilk", 3), S("oil", 1), S("thyme", 1)) } },
             new WorkshopDef { id = "bees", title = "المنحلة", start = "ازرع حولهم نعنع", collect = "اقطف العسل", level = 17, price = 7000, recipes = new[] { Recipe(17, 14, "honey", 1, 240, S("mint", 3)) } },
-            new WorkshopDef { id = "kitchen", title = "مطبخ التيتا", start = "اطبخي يا تيتا", collect = "استلم الطبخة", level = 18, price = 9000, recipes = new[] { Recipe(18, 18, "qallaya", 1, 120, S("tomato", 4), S("onion", 2), S("oil", 1)), Recipe(19, 24, "mujaddara", 1, 160, S("lentil", 4), S("onion", 2), S("oil", 1)), Recipe(21, 38, "mansaf", 1, 300, S("jameed", 1), S("bread", 2), S("meat", 1)) } },
+            new WorkshopDef { id = "kitchen", title = "مطبخ التيتا", start = "اطبخي يا تيتا", collect = "استلم الطبخة", level = 18, price = 9000, recipes = new[] { Recipe(18, 18, "qallaya", 1, 120, S("tomato", 4), S("onion", 2), S("oil", 1)), Recipe(19, 24, "mujaddara", 1, 160, S("lentil", 4), S("onion", 2), S("oil", 1)), Recipe(21, 38, "mansaf", 1, 300, S("jameed", 1), S("bread", 2), S("meat", 1)), Recipe(28, 44, "grilled", 1, 240, S("fish", 2), S("lemon", 1), S("oil", 1)), Recipe(29, 28, "manaqeesh", 1, 150, S("bread", 1), S("thyme", 2), S("oil", 1)) } },
             new WorkshopDef { id = "pantry", title = "بيت المونة", start = "كبّس مونة", collect = "نزّل المرطبانات", level = 22, price = 24000, recipes = new[] { Recipe(22, 34, "rasees", 1, 1200, S("olive", 10), S("lemon", 2)), Recipe(22, 32, "pickles", 1, 900, S("cucumber", 6), S("onion", 2)), Recipe(23, 44, "figjam", 1, 1500, S("fig", 6), S("lemon", 1)), Recipe(24, 60, "molasses", 1, 2400, S("pomegranate", 5)) } },
+            new WorkshopDef { id = "loom", title = "النول", start = "انسج", collect = "لفّ الشغل", level = 26, price = 45000, recipes = new[] { Recipe(26, 26, "cushion", 1, 300, S("wool", 2)), Recipe(26, 48, "rug", 1, 600, S("wool", 4)) } },
+            new WorkshopDef { id = "pond", title = "بركة السمك", start = "ارمي الطُعم", collect = "طلّع الشبكة", level = 28, price = 60000, recipes = new[] { Recipe(28, 22, "fish", 2, 300, S("bread", 1)) } },
+            new WorkshopDef { id = "goats", title = "صيرة الماعز", start = "أطعم الماعز", collect = "احلب", animals = 3, level = 29, price = 70000, recipes = new[] { Recipe(29, 14, "goatmilk", 2, 100, S("wheat", 6)) } },
         };
 
         static TierDef[] Tiers => new[]
@@ -98,13 +108,22 @@ namespace Qarya
         static LandDef[] Lands => new[]
         {
             new LandDef { id = "land1", level = 7, price = 350 }, new LandDef { id = "land2", level = 14, price = 6000 }, new LandDef { id = "land3", level = 23, price = 30000 },
+            new LandDef { id = "greenhouse", title = "البيت البلاستيكي", covered = true, level = 25, price = 45000 },
+        };
+
+        static AreaDef[] Areas => new[]
+        {
+            new AreaDef { id = "farm", title = "المزرعة", ground = new UnityEngine.Vector3(1.1f, 1.3f, 7) },
+            new AreaDef { id = "village", title = "القرية", ground = new UnityEngine.Vector3(13, 14, 5.5f) },
+            new AreaDef { id = "valley", title = "الوادي", level = 28, ground = new UnityEngine.Vector3(24, -8.8f, 6.5f), opening = FarmStory.Valley },
+            new AreaDef { id = "hill", title = "التلة", level = 29, ground = new UnityEngine.Vector3(-18.5f, 12.5f, 5.8f), opening = FarmStory.Hill },
         };
 
         static StoreDef[] Stores => new[] { (60, 1, 0), (90, 5, 150), (130, 9, 600), (180, 13, 2000), (240, 17, 5000), (320, 21, 12000), (420, 26, 25000) }
             .Select(s => new StoreDef { size = s.Item1, level = s.Item2, price = s.Item3 }).ToArray();
 
         /// <summary>Experience to leave each level up to 29.</summary>
-        static int[] Xp => new[] { 10, 30, 60, 100, 150, 220, 300, 400, 520, 700, 900, 1150, 1400, 1700, 2050, 2400, 2800, 3250, 3700, 4200, 4750, 5300, 5900, 6500, 7200, 7900, 8700, 9500, 10400 };
+        static int[] Xp => new[] { 10, 30, 60, 100, 150, 220, 300, 400, 520, 700, 900, 1150, 1400, 1700, 2050, 2400, 2800, 3250, 3700, 4300, 5000, 5800, 6700, 7700, 8800, 10000, 11300, 12700, 14200 };
 
         static CustomerDef[] Customers => new[]
         {
@@ -126,6 +145,7 @@ namespace Qarya
             new PlaceDef { id = "school", title = "المدرسة", perk = "الطلبات بتعطي خبرة أكثر 10%", level = 13, steps = new[] { Step(1800, S("milk", 4)), Step(2600, S("bread", 5)), Step(3600, S("cheese", 2)) } },
             new PlaceDef { id = "madafa", title = "المضافة", perk = "الطلبات بتدفع أكثر 10%", level = 18, steps = new[] { Step(6000, S("wool", 3)), Step(8000, S("lentil", 8)), Step(11000, S("jameed", 3)) } },
             new PlaceDef { id = "square", title = "الساحة", perk = "الطلبات الذهبية بتيجي أكثر", level = 23, steps = new[] { Step(15000, S("cucumber", 10)), Step(20000, S("mint", 10)), Step(26000, S("labneh", 6)) } },
+            new PlaceDef { id = "wedding", title = "عرس القرية", perk = "اكبس على الساحة، وبتقوم الدبكة", verb = "حضّر", stepNames = new[] { "العشا", "الزينة", "الزفّة" }, level = 30, steps = new[] { Step(40000, S("mansaf", 4), S("bread", 10)), Step(50000, S("rug", 3), S("cushion", 3)), Step(60000, S("honey", 4), S("pomegranate", 12)) } },
         };
 
         static HouseDef[] House => new[]
@@ -139,6 +159,7 @@ namespace Qarya
             Piece("jar", "جرة جهنمية", 3, 50, 2, 0.45f), Piece("fence", "سياج", 4, 30, 1, 1.0f), Piece("tiles", "بلاط ملوّن", 4, 25, 1, 0.65f), Piece("roses", "حوض ورد", 5, 120, 4, 0.65f),
             Piece("bench", "مقعد خشب", 6, 160, 4, 0.7f), Piece("lantern", "فانوس", 7, 220, 5, 0.35f), Piece("sunflowers", "عبّاد شمس", 8, 280, 6, 0.6f), Piece("scarecrow", "فزّاعة", 9, 400, 7, 0.6f),
             Piece("swing", "مرجيحة", 11, 900, 10, 1.1f), Piece("majlis", "جلسة عربية", 13, 1600, 13, 1.1f), Piece("arch", "قوس ورد", 15, 2600, 16, 0.8f), Piece("dovecote", "برج حمام", 18, 5000, 20, 0.75f), Piece("fountain", "نافورة", 21, 11000, 30, 1.0f),
+            Woven("cushions", "جلسة مخدّات", "cushion", 12, 0.7f), Woven("rug", "بساط مفروش", "rug", 22, 0.95f),
         };
 
         static GoalDef[] Goals => new[]
@@ -188,6 +209,14 @@ namespace Qarya
             Goal("home", 26, "كمّل بيت العيلة", "house", 3, "house", 2000),
             Goal("land3", 23, "اشتري الأرض الثالثة", "land", 3, "land3", 500),
             Goal("watermelon", 27, "احصد 5 بطيخات", "get:watermelon", 5, "seeds:watermelon", 400),
+            Goal("greenhouse", 25, "ركّب البيت البلاستيكي", "greenhouse", 1, "greenhouse", 800),
+            Goal("loom", 26, "ركّب نول الجدّة", "own:loom", 1, "loom", 800),
+            Goal("rug", 26, "انسج بساطين", "get:rug", 2, "loom", 900),
+            Goal("pond", 28, "نظّف بركة الوادي", "own:pond", 1, "pond", 1000),
+            Goal("grilled", 28, "اشوي 3 سمكات", "get:grilled", 3, "kitchen", 900),
+            Goal("goats", 29, "جيب ماعز على التلة", "own:goats", 1, "goats", 1000),
+            Goal("thyme", 29, "اقطف 8 ضمم زعتر بري", "get:thyme", 8, "thyme", 900),
+            Goal("wedding", 30, "حضّر عرس القرية", "place:wedding", 3, "wedding", 5000),
             Goal("deliver10", 3, "سلّم 10 طلبات لأهل القرية", "deliver", 10, "orders", 30),
             Goal("deliver30", 6, "سلّم 30 طلب لأهل القرية", "deliver", 30, "orders", 60),
         };
@@ -215,7 +244,7 @@ namespace Qarya
             Badge("level", "كبير البلد", "اوصل مستوى", "level", 3, 10, 25),
             Badge("gold", "صيد ثمين", "سلّم طلبات ذهبية", "gold", 1, 10, 50),
             Badge("heart", "كلهم حبايبه", "اكسب قلوب أهل القرية", "heart", 3, 12, 30),
-            Badge("repair", "معمّر البلد", "رمّم خطوات بالقرية", "repair", 3, 9, 15),
+            Badge("repair", "معمّر البلد", "رمّم خطوات بالقرية", "repair", 3, 9, 18),
             Badge("decor", "ذوقه رفيع", "اشتري زينة", "decor", 3, 15, 40),
             Badge("photo", "ذاكرة العيلة", "لاقي صور قديمة", "photo", 2, 5, 8),
             Badge("house", "بيت كرم", "كبّر بيت جدّك", "house", 1, 2, 3),
@@ -225,6 +254,12 @@ namespace Qarya
             Badge("cook", "نفَس التيتا", "اطبخ طبخات", "batch:kitchen", 5, 50, 250),
             Badge("pantry", "بيت المونة", "كبّس مونة", "batch:pantry", 3, 25, 120),
             Badge("bus", "تاجر عمّان", "عبّي باصات", "bus", 1, 10, 50),
+            Badge("rain", "ابن المطر", "المطر سقى أحواض", "rain", 5, 60, 300),
+            Badge("market", "شهبندر السوق", "بيع بسوق الجمعة", "market", 5, 40, 150),
+            Badge("game", "إيده خفيفة", "العب ألعاب الدار", "game", 1, 10, 40),
+            Badge("feast", "كل عام وإنت بخير", "هدايا رمضان والعيد", "feast", 1, 10, 30),
+            Badge("rug", "نسّاج البلد", "انسج بسط", "get:rug", 1, 10, 50),
+            Badge("fish", "صيّاد الوادي", "صيد سمك", "get:fish", 4, 40, 200),
             Badge("skip", "نيقة", "بدّل طلبات", "skip", 3, 25, 100),
         };
     }

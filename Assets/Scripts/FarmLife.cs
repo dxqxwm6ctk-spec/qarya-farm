@@ -59,9 +59,10 @@ namespace Qarya
         internal void AfterBatch(WorkshopDef shop, List<Stack> got, string output)
         {
             Count($"batch:{shop.id}");
-            if (shop.animals == 0) return;
-            State.manure = Math.Min(config.manureMost, State.manure + 1);
-            if (PetHearts(shop.id) == 0 || Room < 1 || random(100) >= PetLuck(shop.id)) return;
+            if (shop.animals > 0) State.manure = Math.Min(config.manureMost, State.manure + 1);
+            // The cat keeps mice off the flour.
+            string friend = shop.id == "oven" ? "cat" : shop.id;
+            if (PetHearts(friend) == 0 || Room < 1 || random(100) >= PetLuck(friend)) return;
             got.Find(g => g.id == output).count++;
             Gain(output, 1);
         }
@@ -171,7 +172,7 @@ namespace Qarya
             if (Bus.phase != BusPhase.Back) return null;
             int xp = Bus.xp;
             Earn(Bus.coins);
-            var gifts = config.decor.Where(d => d.level <= State.level && d.price <= config.bus.giftWorth).ToArray();
+            var gifts = config.decor.Where(d => d.level <= State.level && d.item == "" && d.price <= config.bus.giftWorth).ToArray();
             var gift = gifts[random(gifts.Length)];
             State.decor.Add(new DecorData { id = gift.id, stored = true });
             Bus.phase = BusPhase.Gone;

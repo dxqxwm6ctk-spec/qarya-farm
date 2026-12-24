@@ -12,9 +12,9 @@ namespace Qarya.EditorTools
             bool vine = kind == "grape";
             var go = new GameObject($"Tree {kind}");
             go.transform.position = at;
-            AddBox(go, new Vector3(0, 1.1f, 0), vine ? new Vector3(2.4f, 2.3f, 2.0f) : new Vector3(1.9f, 2.2f, 1.9f));
+            AddBox(go, new Vector3(0, kind == "thyme" ? 0.5f : 1.1f, 0), kind == "thyme" ? new Vector3(1.6f, 1, 1.6f) : vine ? new Vector3(2.4f, 2.3f, 2.0f) : new Vector3(1.9f, 2.2f, 1.9f));
             var tree = go.AddComponent<TreeView>();
-            tree.spot = MakeSpot(go, Spot.Kind.Tree, index, vine ? 2.6f : 2.1f);
+            tree.spot = MakeSpot(go, Spot.Kind.Tree, index, vine ? 2.6f : kind == "thyme" ? 1.3f : 2.1f);
             float yaw = vine ? 205 : index * 70;
             var grown = Place($"{kind}_tree", at, yaw, 1, go.transform);
             GameObject On(string part) => Place($"{kind}_{part}", at, yaw, 1, grown.transform);

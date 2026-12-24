@@ -154,3 +154,9 @@ goods("icon_decor_fence", "fence", .5, -1.2); goods("icon_decor_lantern", "lante
 for n in ("fig", "lemon", "pomegranate", "grape", "meat", "manure"): goods("icon_" + n, "item_" + n)
 for n in ("honey", "qallaya", "mujaddara", "mansaf", "manaqeesh", "rasees", "pickles", "figjam", "molasses", "bus"): goods("icon_" + n, n, .45 if n != "bus" else .7, -.72 if n not in ("honey", "rasees", "pickles", "figjam", "molasses", "bus") else -1.3)
 goods("icon_donkey", "donkey_body", .7, -1.35)
+# ---------- batch 5 ----------
+for n in ("fish", "thyme"): goods("icon_" + n, "item_" + n)
+for n in ("rug", "cushion", "goatmilk", "balls", "qatayef", "maamoul", "grilled"): goods("icon_" + n, n, .45, -.72 if n in ("qatayef", "maamoul", "grilled") else -1.1)
+for n in ("sun", "cloud", "rain", "snow", "wind", "spring", "autumn", "winter", "feast"): goods("icon_sky_" + n, "item_" + n, .15, -1.45)
+goods("icon_market", "market", .4, -1.25); goods("icon_dog", "dog_head", .3, -1.45); goods("icon_cat", "cat_sleep", .3, -1.0); goods("icon_umbrella", "umbrella", .3, -1.2)
+goods("icon_decor_rug", "decor_rug", .4, -.8); goods("icon_decor_cushions", "decor_cushions", .4, -1.0)

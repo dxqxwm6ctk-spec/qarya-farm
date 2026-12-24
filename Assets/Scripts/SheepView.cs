@@ -26,6 +26,7 @@ namespace Qarya
             {
                 sheep[i].gameObject.SetActive(true);
                 sheep[i].Go(eating ? troughs[i] : null, false);
+                if (i >= wool.Length) continue; // goats
                 wool[i].gameObject.SetActive(coat > 0.05f);
                 wool[i].localScale = Vector3.one * Mathf.Lerp(0.72f, 1.06f, coat);
             }

@@ -13,13 +13,20 @@ namespace Qarya.EditorTools
         static readonly Vector2 Centre = new Vector2(1.2f, 1.6f);
         const float Step = 1.15f;
         /// <summary>The flat ground is these circles together: xy centre, z radius.</summary>
-        static readonly Vector3[] Flat = { new Vector3(1.2f, 1.6f, 12.5f), new Vector3(-10.5f, 1.5f, 9.5f), new Vector3(14, -3, 8.5f), new Vector3(13.2f, 13.4f, 7.7f), new Vector3(-10.4f, -7, 6), new Vector3(-15, -2, 6), new Vector3(1.5f, -8, 6.2f), new Vector3(-6.5f, 9, 4.8f), new Vector3(13, -9, 6.5f) };
+        static readonly Vector3[] Flat = { new Vector3(1.2f, 1.6f, 12.5f), new Vector3(-10.5f, 1.5f, 9.5f), new Vector3(14, -3, 8.5f), new Vector3(13.2f, 13.4f, 7.7f), new Vector3(14.3f, 6.9f, 4), new Vector3(19.5f, -8.6f, 4.9f), new Vector3(-10.4f, -7, 6), new Vector3(-15, -2, 6), new Vector3(1.5f, -8, 6.2f), new Vector3(-6.5f, 9, 4.8f), new Vector3(13, -9, 6.5f) };
+        /// <summary>The hill and the valley: xy centre, z radius, w height. They are flat inside.</summary>
+        static readonly Vector4[] Raised = { new Vector4(-19.5f, 13.5f, 5.2f, 2.3f), new Vector4(29.5f, -8.6f, 5.5f, -1.3f) };
+        /// <summary>No trees here, so nothing hides behind them.</summary>
+        static readonly Vector3[] Clear = { new Vector3(-19.5f, 13.5f, 6.5f), new Vector3(-22.5f, 10, 5), new Vector3(29.5f, -8.6f, 7.5f), new Vector3(25.5f, -12.5f, 5), new Vector3(21, -12, 4), new Vector3(16, 5, 4) };
         /// <summary>Metres beyond the flat ground.</summary>
         static float Outside(float x, float z) => Flat.Min(f => Vector2.Distance(V(x, z), V(f.x, f.y)) - f.z);
 
         static readonly Vector2[][] Paths =
         {
-            new[] { V(0.5f, 3.0f), V(0.7f, 2.0f), V(3.6f, 1.7f), V(4.3f, 0.6f), V(4.4f, -2.6f), V(6.6f, -3.6f), V(9f, -7.5f), V(16, -12), V(34, -18) },
+            new[] { V(0.5f, 3.0f), V(0.7f, 2.0f), V(3.6f, 1.7f), V(4.3f, 0.6f), V(4.4f, -2.6f), V(6.6f, -3.6f), V(9f, -7.5f), V(16, -12), V(34, -18), V(62, -27) },
+            new[] { V(24.5f, -14.8f), V(26.2f, -12.6f), V(27.8f, -11.4f) },
+            new[] { V(-18.6f, 5.6f), V(-18.2f, 8.4f), V(-18.9f, 11.4f) },
+            new[] { V(10, 8), V(12.6f, 7.2f), V(13.4f, 6.2f) },
             new[] { V(6.6f, -3.6f), V(8.2f, -3.4f) },
             new[] { V(3.6f, 1.7f), V(3.7f, 3.0f), V(3.6f, 3.6f) },
             new[] { V(3.6f, 1.7f), V(7.2f, 3.2f), V(10, 8), V(12.4f, 12.4f), V(14, 17), V(14.6f, 21), V(15.2f, 24), V(16, 36) },
@@ -38,9 +45,24 @@ namespace Qarya.EditorTools
         public static readonly Vector2 Kitchen = V(5.2f, 8.5f), Pantry = V(16.4f, -4.4f);
         public static readonly Vector3 Vine = new Vector3(-5.2f, 0, 6.8f);
         /// <summary>Along the main path, from the stop to out of sight.</summary>
-        public static readonly Vector2[] BusRoad = { V(11.7f, -9.2f), V(16, -12), V(34, -18) };
+        public static readonly Vector2[] BusRoad = { V(11.7f, -9.2f), V(16, -12), V(34, -18), V(62, -27) };
+        public static readonly Vector2 Loom = V(18.2f, -0.8f), Market = V(14.3f, 6.9f), Cannon = V(6.9f, 11.4f), Pond = V(29.5f, -8.6f), Goats = V(-20.6f, 14.8f), Dog = V(-6.75f, -2.5f);
+        /// <summary>Bushes of wild thyme on the hill.</summary>
+        public static readonly Vector2[] Thyme = { V(-16.9f, 12.4f), V(-19.4f, 10.9f) };
 
         public static float Height(float x, float z)
+        {
+            float h = Natural(x, z);
+            foreach (var r in Raised)
+            {
+                float d = Vector2.Distance(V(x, z), V(r.x, r.y)) - r.z;
+                if (d <= 0) return r.w;
+                if (d < 4.5f) h = Mathf.Lerp(r.w, h, Mathf.SmoothStep(0, 1, d / Mathf.Lerp(1, 4.5f, PathAmount(x, z))));
+            }
+            return h;
+        }
+
+        static float Natural(float x, float z)
         {
             float d = Vector2.Distance(V(x, z), Centre);
             float away = Mathf.InverseLerp(0, 49.5f, Outside(x, z));
@@ -70,9 +92,9 @@ namespace Qarya.EditorTools
         public static readonly Vector2 PressYard = new Vector2(9.0f, -3.45f);
         public static readonly Vector2 CoopYard = new Vector2(-8.1f, 5.5f);
         public static readonly Vector2 Pen = new Vector2(-14.2f, 6.9f), Dairy = new Vector2(10.7f, 3.7f);
-        public static readonly Vector2[] Lands = { new Vector2(-9.9f, -2.7f), new Vector2(-15.3f, -2.7f), new Vector2(-9.9f, -8.1f) };
+        public static readonly Vector2[] Lands = { new Vector2(-9.9f, -2.7f), new Vector2(-15.3f, -2.7f), new Vector2(-9.9f, -8.1f), new Vector2(19.3f, -8.7f) };
         /// <summary>Spring, shop, school, madafa and the square, in the order of the config.</summary>
-        public static readonly Vector2[] Village = { new Vector2(8.3f, 14.6f), new Vector2(17.4f, 10.6f), new Vector2(16.6f, 16.4f), new Vector2(11.3f, 17.9f), new Vector2(12.45f, 12.45f) };
+        public static readonly Vector2[] Village = { new Vector2(8.3f, 14.6f), new Vector2(17.4f, 10.6f), new Vector2(16.6f, 16.4f), new Vector2(11.3f, 17.9f), new Vector2(12.45f, 12.45f), new Vector2(12.45f, 12.45f) };
         /// <summary>Homes of the customers: x, z and the way they face.</summary>
         public static readonly Vector3[] HomeSpots = { new Vector3(15.9f, 26, 200), new Vector3(22, 21.6f, 225), new Vector3(26, 15.8f, 240), new Vector3(23.4f, 8.6f, 245), new Vector3(8.4f, 24.2f, 185), new Vector3(3.9f, 18.6f, 195) };
 
@@ -95,7 +117,7 @@ namespace Qarya.EditorTools
         static bool Blocked(float x, float z, float pad)
         {
             if (InFarm(x, z, 0) || InGrove(x, z) || InLand(x, z) || PathAmount(x, z) > 0.1f) return true;
-            (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (Dairy, 2.4f), (Pen, 2.7f), (V(7.9f, 0.2f), 1.6f), (V(-5.6f, -1.2f), 0.9f), (CoopYard, 2.3f), (Kitchen, 2.4f), (Pantry, 2.5f), (V(-7.4f, 9.6f), 2.3f), (V(Vine.x, Vine.z), 1.6f), (BusRoad[0], 2.4f), (V(9.5f, -10.9f), 1.3f) };
+            (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (Dairy, 2.4f), (Pen, 2.7f), (V(7.9f, 0.2f), 1.6f), (V(-5.6f, -1.2f), 0.9f), (CoopYard, 2.3f), (Kitchen, 2.4f), (Pantry, 2.5f), (V(-7.4f, 9.6f), 2.3f), (V(Vine.x, Vine.z), 1.6f), (BusRoad[0], 2.4f), (V(9.5f, -10.9f), 1.3f), (Loom, 2.6f), (Market, 2.5f), (Cannon, 1.1f), (Pond, 2.9f), (Goats, 2.7f), (Thyme[0], 0.9f), (Thyme[1], 0.9f), (Dog, 0.9f) };
             if (Village.Any(v => Vector2.Distance(v, V(x, z)) < 2.5f + pad) || HomeSpots.Any(h => Vector2.Distance(V(h.x, h.y), V(x, z)) < 2.4f + pad)) return true;
             return solid.Any(s => Vector2.Distance(s.at, V(x, z)) < s.r + pad);
         }
@@ -122,7 +144,7 @@ namespace Qarya.EditorTools
                 float x = R(-34, 52), z = R(-34, 52);
                 var p = V(x, z);
                 float d = Vector2.Distance(p, Centre);
-                if (Outside(x, z) < 0.5f || d > 54 || Blocked(x, z, 1) || x + z < -16 || Slope(x, z) > 0.35f) continue;
+                if (Outside(x, z) < 0.5f || d > 54 || Clear.Any(c => Vector2.Distance(p, V(c.x, c.y)) < c.z) || Blocked(x, z, 1) || x + z < -16 || Slope(x, z) > 0.35f) continue;
                 if (taken.Any(t => Vector2.Distance(t, p) < 3.1f)) continue;
                 taken.Add(p);
                 double kind = random.NextDouble();
@@ -141,13 +163,19 @@ namespace Qarya.EditorTools
             Scatter("tuft", 15000, 30, root, world, random, 0.55f, 1.25f, 0.02f);
             Scatter("poppy", 95, 24, root, world, random, 0.8f, 1.25f, 0.3f);
             Scatter("daisy", 80, 24, root, world, random, 0.8f, 1.25f, 0.3f);
+            foreach (var (place, at) in new[] { ("hill", V(-19.5f, 13.5f)), ("valley", V(29.5f, -9.5f)) })
+            {
+                Scatter("tuft", 2600, 9, root, world, random, 0.55f, 1.25f, 0.02f, place, at);
+                Scatter("poppy", 16, 8, root, world, random, 0.8f, 1.25f, 0.3f, place, at);
+                Scatter("daisy", 16, 8, root, world, random, 0.8f, 1.25f, 0.3f, place, at);
+            }
             Scatter("rock", 110, 34, root, world, random, 0.5f, 1.5f, 0.4f);
         }
 
         static float Slope(float x, float z) =>
             Mathf.Max(Mathf.Abs(Height(x + 0.4f, z) - Height(x - 0.4f, z)), Mathf.Abs(Height(x, z + 0.4f) - Height(x, z - 0.4f)));
 
-        static void Scatter(string model, int count, float radius, Transform root, Material world, System.Random random, float min, float max, float pad)
+        static void Scatter(string model, int count, float radius, Transform root, Material world, System.Random random, float min, float max, float pad, string place = "", Vector2? around = null)
         {
             var source = SceneBuilder.Model(model).GetComponentInChildren<MeshFilter>();
             var parts = new List<CombineInstance>();
@@ -155,7 +183,8 @@ namespace Qarya.EditorTools
             for (int tries = 0; parts.Count < count && tries < count * 8; tries++)
             {
                 double a = random.NextDouble() * Mathf.PI * 2, r = System.Math.Pow(random.NextDouble(), 0.75) * radius;
-                float x = Centre.x + (float)(System.Math.Cos(a) * r), z = Centre.y + (float)(System.Math.Sin(a) * r);
+                var mid = around ?? Centre;
+                float x = mid.x + (float)(System.Math.Cos(a) * r), z = mid.y + (float)(System.Math.Sin(a) * r);
                 // Clumps look natural, even spacing does not.
                 if (Blocked(x, z, pad) || Mathf.PerlinNoise(x * 0.35f + 9, z * 0.35f) < (grass ? 0.2f : 0.36f) || Slope(x, z) > 0.6f) continue;
                 float s = Mathf.Lerp(min, max, (float)random.NextDouble());
@@ -165,10 +194,10 @@ namespace Qarya.EditorTools
                     transform = Matrix4x4.TRS(new Vector3(x, Height(x, z) - 0.02f, z), Quaternion.Euler(0, (float)random.NextDouble() * 360, 0), Vector3.one * s) * source.transform.localToWorldMatrix
                 });
             }
-            var mesh = new Mesh { name = model, indexFormat = IndexFormat.UInt32 };
+            var mesh = new Mesh { name = model + place, indexFormat = IndexFormat.UInt32 };
             mesh.CombineMeshes(parts.ToArray());
             if (grass) BlendWithGround(mesh, parts);
-            var renderer = MeshObject(model + " field", mesh, root, world);
+            var renderer = MeshObject($"{model} field{place}", mesh, root, world);
             if (model == "tuft") renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 

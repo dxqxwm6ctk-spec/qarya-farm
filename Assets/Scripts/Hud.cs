@@ -44,6 +44,7 @@ namespace Qarya
             ToolButton("book", bookIcon, OpenBook);
             ToolButton("album", albumIcon, OpenAlbum);
             ToolButton("decorate", decorIcon, () => DecorToggled?.Invoke());
+            skyButton = ToolButton("calendar", null, OpenCalendar);
             BuildGoalBar(top);
 
             var bottom = Box(root, "bottom");
@@ -123,6 +124,7 @@ namespace Qarya
         void Update()
         {
             live?.Invoke();
+            if (farm != null) RefreshSky();
             AnimateHand();
             ShowNotices();
             if (shownCoins == targetCoins) return;

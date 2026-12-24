@@ -15,6 +15,8 @@ namespace Qarya
         public float pitch = 36, yaw = 45, fov = 22, fitWidth = 17.5f, fitHeight = 13.5f;
 
         [Tooltip("Ground the view may be centred on: xz centre and z radius.")] public Vector3[] areas;
+        /// <summary>More ground, opened by the story.</summary>
+        [NonSerialized] public Vector3[] opened = { };
         [Tooltip("The audio listener; it follows what the player looks at.")] public Transform ear;
 
         public bool InIntro { get; private set; } = true;
@@ -62,7 +64,7 @@ namespace Qarya
             var p = new Vector2(focus.x + offset.x, focus.z + offset.z);
             var best = p;
             float least = float.MaxValue;
-            foreach (var a in areas)
+            foreach (var a in System.Linq.Enumerable.Concat(areas, opened))
             {
                 var c = new Vector2(a.x, a.y);
                 var q = c + Vector2.ClampMagnitude(p - c, a.z);

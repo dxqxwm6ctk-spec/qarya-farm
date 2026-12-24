@@ -47,7 +47,8 @@ namespace Qarya
             shelfHint.text = $"جمال المزرعة {farm.Beauty}: الطلبات بتدفع أكثر {farm.BeautyBonus}%";
             shelfItems.Clear();
             bool nextShown = false;
-            foreach (var def in config.decor)
+            // What the player already has comes first.
+            foreach (var def in System.Linq.Enumerable.OrderByDescending(config.decor, d => farm.Stored(d.id) > 0 || d.item != "" && farm.StockOf(d.item) > 0))
             {
                 int stored = farm.Stored(def.id);
                 bool open = farm.State.level >= def.level || stored > 0;
@@ -55,12 +56,13 @@ namespace Qarya
                 nextShown |= !open;
                 var button = new Button(() => DecorTaken?.Invoke(def)) { name = $"decor-{def.id}" };
                 button.AddToClassList("shelf-item");
-                button.SetEnabled(open && (stored > 0 || farm.State.coins >= def.price));
+                button.SetEnabled(farm.CanTake(def));
+                bool woven = def.item != "";
                 Icon(button, def.icon, "shelf-icon");
                 Text(button, def.title, "shelf-name");
                 var cost = Box(button, "seed-cost");
-                if (open && stored == 0) Icon(cost, coinIcon, "seed-coin");
-                Text(cost, stored > 0 ? $"عندك {stored}" : open ? def.price.ToString() : $"مستوى {def.level}", "seed-text");
+                if (open && stored == 0) Icon(cost, woven ? config.Item(def.item).icon : coinIcon, "seed-coin");
+                Text(cost, stored > 0 ? $"عندك {stored}" : open ? woven ? $"{farm.StockOf(def.item)}/1" : def.price.ToString() : $"مستوى {def.level}", "seed-text");
                 shelfItems.Add(button);
             }
         }
