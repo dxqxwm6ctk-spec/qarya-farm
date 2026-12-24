@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Qarya
 {
-    public enum PlotStatus { Empty, Growing, Ripe }
+    public enum PlotStatus { Empty, Growing, Ripe, /* not bought yet */ Closed }
     /// <summary>Shared by trees and workshops.</summary>
     public enum SiteStatus { Locked, ForSale, Idle, Busy, Ready }
 
@@ -19,6 +19,7 @@ namespace Qarya
         readonly Func<int, int> random;
         bool changed;
 
+        public FarmConfig Config => config;
         public long Now => nowMs();
         internal void MarkChanged() => changed = true;
 
@@ -30,9 +31,10 @@ namespace Qarya
             this.random = random ?? new Random().Next;
             State = saved ?? new FarmState { coins = config.startingCoins };
             State.level = Math.Max(1, State.level);
-            while (State.plots.Count < config.plotCount) State.plots.Add(new PlotData());
+            while (State.plots.Count < config.plotCount + config.lands.Sum(l => l.plots)) State.plots.Add(new PlotData());
             while (State.trees.Count < config.trees.Length) State.trees.Add(new TreeData());
             while (State.orders.Count < config.orders.slots) State.orders.Add(new OrderData());
+            State.store = Math.Clamp(State.store, 0, config.stores.Length - 1);
             // Things removed from the config must not break an old save.
             foreach (var p in State.plots)
                 if (!string.IsNullOrEmpty(p.cropId) && config.Crop(p.cropId) == null) p.cropId = "";
@@ -110,6 +112,19 @@ namespace Qarya
             entry.count += amount;
         }
 
+        public int Capacity => config.stores[State.store].size;
+        /// <summary>How much more fits. Goods never spoil; what does not fit waits where it is.</summary>
+        public int Room => Math.Max(0, Capacity - TotalStock);
+        public StoreDef NextStore => State.store + 1 < config.stores.Length ? config.stores[State.store + 1] : null;
+
+        public bool GrowStore()
+        {
+            if (NextStore == null || State.level < NextStore.level || !Pay(NextStore.price)) return false;
+            State.store++;
+            Count("store");
+            return true;
+        }
+
         /// <summary>Adds goods the player made, and counts them.</summary>
         internal void Gain(string itemId, int amount)
         {
@@ -129,6 +144,48 @@ namespace Qarya
             return amount * item.sellPrice;
         }
 
+        // ---------- land and water ----------
+
+        /// <summary>The land a plot lies on, or null for the first field.</summary>
+        public LandDef LandOf(int plot)
+        {
+            int first = config.plotCount;
+            if (plot < first) return null;
+            foreach (var land in config.lands) if (plot < (first += land.plots)) return land;
+            return null;
+        }
+
+        public bool PlotOpen(int plot) => plot < config.plotCount || Owns(LandOf(plot));
+        public bool Owns(LandDef land) => land != null && State.lands.Contains(land.id);
+        public SiteStatus LandStatus(LandDef land) => Owns(land) ? SiteStatus.Idle : State.level < land.level ? SiteStatus.Locked : SiteStatus.ForSale;
+
+        public bool BuyLand(LandDef land)
+        {
+            if (LandStatus(land) != SiteStatus.ForSale || !Pay(land.price)) return false;
+            State.lands.Add(land.id);
+            Count("land");
+            return true;
+        }
+
+        public bool FillCan()
+        {
+            if (State.level < config.waterLevel || State.water >= config.waterPerFill) return false;
+            State.water = config.waterPerFill;
+            return true;
+        }
+
+        public bool Water(int plot)
+        {
+            if (State.water <= 0 || Status(plot) != PlotStatus.Growing || State.plots[plot].watered) return false;
+            var p = State.plots[plot];
+            float left = (1 - Progress(plot)) * CropAt(plot).growSeconds;
+            p.plantedAtMs -= (long)(left * config.waterSaves * 1000);
+            p.watered = true;
+            State.water--;
+            Count("water");
+            return true;
+        }
+
         // ---------- fields ----------
 
         public CropDef CropAt(int plot)
@@ -144,7 +201,7 @@ namespace Qarya
         }
 
         public PlotStatus Status(int plot) =>
-            CropAt(plot) == null ? PlotStatus.Empty : Progress(plot) >= 1f ? PlotStatus.Ripe : PlotStatus.Growing;
+            !PlotOpen(plot) ? PlotStatus.Closed : CropAt(plot) == null ? PlotStatus.Empty : Progress(plot) >= 1f ? PlotStatus.Ripe : PlotStatus.Growing;
 
         public int SecondsLeft(int plot) => CropAt(plot) == null ? 0 : Left(Progress(plot), CropAt(plot).growSeconds);
 
@@ -163,6 +220,7 @@ namespace Qarya
             if (crop == null || State.level < crop.level || Status(plot) != PlotStatus.Empty || !Pay(SeedCost(cropId))) return false;
             State.plots[plot].cropId = cropId;
             State.plots[plot].plantedAtMs = nowMs();
+            State.plots[plot].watered = false;
             Count("plant");
             Count($"plant:{cropId}");
             return true;
@@ -171,12 +229,13 @@ namespace Qarya
         /// <summary>Returns what the plot gave, or null when nothing was ripe.</summary>
         public Stack Harvest(int plot)
         {
-            if (Status(plot) != PlotStatus.Ripe) return null;
+            if (Status(plot) != PlotStatus.Ripe || Room < 1) return null;
+            int xp = CropAt(plot).xp;
             var got = new Stack(State.plots[plot].cropId, 1);
             State.plots[plot].cropId = "";
             Gain(got.id, got.count);
             Count("harvest");
-            AddXp(config.harvestXp);
+            AddXp(xp);
             return got;
         }
 
@@ -201,12 +260,12 @@ namespace Qarya
 
         public Stack PickTree(int tree)
         {
-            if (TreeStatus(tree) != SiteStatus.Ready) return null;
+            if (TreeStatus(tree) != SiteStatus.Ready || Room < config.trees[tree].yield) return null;
             var def = config.trees[tree];
             var got = new Stack(def.itemId, def.yield);
             State.trees[tree].startedAtMs = nowMs();
             Gain(got.id, got.count);
-            AddXp(config.harvestXp * def.yield);
+            AddXp(def.xp);
             return got;
         }
     }

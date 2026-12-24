@@ -90,3 +90,10 @@ for k in range(0, beats, 4): put(buf, pluck(N["D"], 3, .05) * .5, k * beat); put
 wet = buf.copy()
 for d, g in ((.17, .35), (.31, .28), (.53, .2), (.83, .13)): wet += np.roll(smooth(buf, 8), int(d * SR)) * g
 save("music_night", wet, .6)
+# ---------- batch 2 ----------
+x = band(noise(.5), 600, 5000) * np.exp(-t(.5) * 9)
+for _ in range(14): a = t(.05); put(x, np.sin(2 * np.pi * (rng.uniform(600, 1400) + 12000 * a) * a) * np.exp(-a * 70) * .8, rng.uniform(0, .35))
+save("splash", x, .5)
+a = t(.75); vib = 1 + .035 * np.sign(np.sin(2 * np.pi * 9 * a)); ph = 2 * np.pi * np.cumsum((330 - 60 * a) * vib) / SR
+bleat = sum(np.sin(k * ph) / k ** .8 * (1.6 if k in (2, 3, 4) else .7) for k in range(1, 9)) * np.minimum(1, a / .05) * np.minimum(1, (.75 - a) / .2)
+save("sheep", band(bleat, 250, 2600), .45)

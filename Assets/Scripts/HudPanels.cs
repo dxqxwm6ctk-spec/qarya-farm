@@ -10,7 +10,7 @@ namespace Qarya
         public event Action<int> DeliverClicked, SkipClicked;
         /// <summary>Item id and amount.</summary>
         public event Action<string, int> SellClicked;
-        public event Action PanelOpened;
+        public event Action PanelOpened, GrowStoreClicked;
 
         VisualElement overlay, window;
         string windowTitle;
@@ -124,6 +124,18 @@ namespace Qarya
 
         void BuildStorage()
         {
+            var bar = Box(window, "store");
+            Text(bar, $"{farm.TotalStock}/{farm.Capacity}", "store-text").EnableInClassList("missing", farm.Room == 0);
+            Box(Box(bar, "store-track"), "slot-fill").style.width = Length.Percent(Mathf.Min(100, 100f * farm.TotalStock / farm.Capacity));
+            if (farm.NextStore is { } next)
+            {
+                bool open = farm.State.level >= next.level;
+                var grow = TextButton(bar, open ? $"وسّع إلى {next.size}: {next.price} ذهب" : $"التوسيع بمستوى {next.level}", "action", () => GrowStoreClicked?.Invoke());
+                grow.AddToClassList("small");
+                grow.AddToClassList("grow");
+                grow.name = "grow-store";
+                grow.SetEnabled(open && farm.State.coins >= next.price);
+            }
             var grid = Scroll("grid");
             foreach (var item in config.items)
             {

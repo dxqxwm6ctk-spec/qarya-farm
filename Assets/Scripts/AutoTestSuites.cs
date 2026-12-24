@@ -82,6 +82,7 @@ namespace Qarya
         {
             yield return SkipIntro();
             Grant(30, 90_000);
+            while (game.Farm.GrowStore()) { }
             foreach (var view in game.workshops)
             {
                 var shop = game.Farm.Workshops[view.spot.index];
@@ -97,11 +98,13 @@ namespace Qarya
                 Check($"{id}: a touch outside closes it", !game.hud.PanelOpen);
 
                 var recipe = shop.Def.recipes[0];
+                var had = recipe.inputs.Select(i => game.Farm.StockOf(i.id)).ToArray();
                 foreach (var i in recipe.inputs) Give(i.id, i.count * 2);
                 yield return Tap(Over(view.transform, 0.8f));
+                if (shop.Def.recipes.Length > 1) yield return Click($"recipe-{recipe.output}");
                 yield return Click("work-start");
                 yield return Click("work-start");
-                Check($"{id}: two batches loaded", shop.Data.queue.Count == 2 && recipe.inputs.All(i => game.Farm.StockOf(i.id) < i.count));
+                Check($"{id}: two batches loaded", shop.Data.queue.Count == 2 && recipe.inputs.Select(i => game.Farm.StockOf(i.id)).SequenceEqual(had));
                 Wait(shop.Seconds(recipe) * 0.3f);
                 yield return new WaitForSeconds(0.5f);
                 yield return Shot($"shop_{id}_window");
@@ -123,6 +126,27 @@ namespace Qarya
                 yield return Tap(Over(view.transform, 0.8f));
                 Check($"{id}: empty again", shop.Status == SiteStatus.Idle);
             }
+            // Every recipe shows its own goods.
+            foreach (var view in game.workshops)
+            {
+                var shop = game.Farm.Workshops[view.spot.index];
+                while (shop.Upgrade()) { }
+                foreach (var r in shop.Def.recipes) shop.Data.done.Add(r.output);
+                while (shop.Data.done.Count < shop.Slots) shop.Data.done.Add(shop.Def.recipes[0].output);
+                yield return LookAt(view.transform.position);
+                yield return null;
+                Check($"{shop.Def.id}: every slot shows its product", view.finished.Length == shop.Slots && view.finished.All(f => f.activeInHierarchy && f.transform.Cast<Transform>().Count(c => c.gameObject.activeSelf) == 1));
+                Check($"{shop.Def.id}: both upgrades are visible", view.tiers.All(t => t.activeInHierarchy));
+                yield return CloseUp($"shop_{shop.Def.id}_full", view.transform.position + Vector3.up * 0.8f, new Vector3(-4.6f, 4.4f, -6.2f));
+            }
+            Give("wheat", 10);
+            var pen2 = (SheepView)View("sheep");
+            pen2.Refresh(game.Farm);
+            Shop("sheep").Data.done.Clear();
+            yield return new WaitForSeconds(1.5f);
+            yield return CloseUp("shop_sheep_shorn", pen2.transform.position + Vector3.up * 0.5f, new Vector3(-3f, 3f, -5.8f));
+            game.rig.LookAt(game.rig.focus);
+            yield return new WaitForSeconds(1);
             yield return Shot("shop_all_owned");
         }
 
@@ -149,11 +173,22 @@ namespace Qarya
                     yield return new WaitForSeconds(1);
                     Check("the hens sit on their nests", !coop.feed.activeInHierarchy && Near(coop.hens, coop.nests));
                     break;
+                case SheepView pen when !late:
+                    yield return new WaitForSeconds(1.5f);
+                    Check("the sheep eat at the trough", pen.feed.activeInHierarchy && Near(pen.sheep, pen.troughs));
+                    yield return CloseUp("shop_sheep_eating", pen.transform.position + Vector3.up * 0.5f, new Vector3(-3f, 3f, -5.8f));
+                    break;
+                case SheepView pen: Check("the sheep graze again", !pen.feed.activeInHierarchy); break;
+                case DairyView dairy:
+                    float most = 0;
+                    for (float t = 0; t < 1.6f; t += Time.deltaTime) { most = Mathf.Max(most, Mathf.Abs(Mathf.DeltaAngle(0, dairy.skin.localEulerAngles.z))); yield return null; }
+                    Check("the goat skin swings", most > 10);
+                    break;
                 case OvenView oven: Check("fire and smoke while baking", oven.fire.gameObject.activeInHierarchy && oven.smoke.emission.enabled && oven.sound.on); break;
             }
         }
 
-        static bool Near(Hen[] hens, Transform[] places) =>
+        static bool Near(Animal[] hens, Transform[] places) =>
             Enumerable.Range(0, hens.Length).All(i => Vector2.Distance(new Vector2(hens[i].transform.position.x, hens[i].transform.position.z), new Vector2(places[i].position.x, places[i].position.z)) < 0.12f);
 
         /// <summary>People, customers, the day, and whether every place can be reached.</summary>
@@ -233,7 +268,7 @@ namespace Qarya
         {
             yield return SkipIntro();
             Grant(6, 5000);
-            foreach (var item in game.config.items) game.Farm.Gain(item.id, 30);
+            foreach (var id in new[] { "wheat", "tomato", "olive", "oil", "egg", "bread" }) game.Farm.Gain(id, 30);
             yield return Tap(Over(game.stall.transform, 1));
             yield return new WaitForSeconds(0.5f);
             Check("tapping the stall opens the storage", game.hud.PanelOpen);
@@ -261,6 +296,7 @@ namespace Qarya
             Options.LargeText = Options.Calm = Options.ClearColors = false;
 
             // Leave with things growing, come back an hour later.
+            State.store = 3;
             yield return Swipe(new[] { 0, 1, 2 });
             foreach (var id in new[] { "coop", "oven" })
             {
@@ -286,6 +322,75 @@ namespace Qarya
             yield return new WaitForSeconds(0.5f);
             Find();
             Check("starting over gives a new farm", State.level == 1 && State.coins == game.config.startingCoins && !Shop("oven").Data.owned);
+        }
+
+        /// <summary>Water, new land, five more crops, storage, upgrades and the recipe book.</summary>
+        IEnumerator Lands()
+        {
+            yield return SkipIntro();
+            Grant(5, 100);
+            yield return Tap(Over(game.well.transform, 0.8f));
+            Check("the well waits for level 6", State.water == 0);
+            Grant(30, 60_000);
+            yield return Swipe(new[] { 0, 1, 2 });
+            yield return Tap(Over(game.well.transform, 0.8f));
+            Check("the well fills the can", State.water == 6);
+            int left = game.Farm.SecondsLeft(1);
+            yield return Swipe(new[] { 0, 1, 2 });
+            Check("a swipe waters three plots", State.water == 3 && State.plots.Take(3).All(p => p.watered) && game.Farm.SecondsLeft(1) < left - 3);
+            yield return new WaitForSeconds(0.3f);
+            yield return CloseUp("land_1_watered", game.plots[1].transform.position, new Vector3(-3.5f, 4.2f, -4.5f));
+
+            foreach (var land in game.lands)
+            {
+                yield return Visit(land, 0.3f);
+                yield return Tap(Over(land.transform, 0.3f));
+                Check($"{land.name} is bought with two taps", game.Farm.Owns(game.config.lands[land.spot.index]));
+            }
+            yield return new WaitForSeconds(0.8f);
+            Check("eighteen plots are open", game.plots.Count(p => p.gameObject.activeSelf) == 18);
+            var crops = game.config.crops.Skip(2).ToArray();
+            for (int i = 0; i < 12; i++) game.Farm.Plant(6 + i, crops[i % crops.Length].id);
+            yield return LookAt(new Vector3(-12, 0, -4));
+            Wait(100);
+            yield return new WaitForSeconds(0.8f);
+            yield return Shot("land_2_fields_growing");
+            Wait(400);
+            yield return new WaitForSeconds(0.8f);
+            yield return Shot("land_3_fields_ripe");
+            yield return CloseUp("land_4_crops_close", game.lands[0].transform.position + Vector3.up * 0.3f, new Vector3(-4.2f, 4.6f, -5f));
+            for (int p = 6; p < 18; p++) { yield return LookAt(game.plots[p].transform.position); yield return Tap(PlotPos(p)); }
+            Check("every new plot can be reached and harvested", State.plots.Skip(6).All(p => p.cropId == "") && crops.All(c => game.Farm.StockOf(c.id) > 0));
+
+            yield return Visit(game.stall, 1);
+            yield return new WaitForSeconds(0.4f);
+            yield return Shot("land_5_storage");
+            yield return Click("grow-store");
+            Check("the storage grows for coins", State.store == 1 && game.crates[0].activeSelf);
+            yield return Click("close");
+            Give("wheat", game.Farm.Room);
+            Wait(100);
+            yield return LookAt(game.rig.focus);
+            yield return new WaitForSeconds(0.4f);
+            yield return Tap(PlotPos(0));
+            Check("a full storage leaves the crop on the field", game.Farm.Status(0) == PlotStatus.Ripe);
+            State.stock.Clear();
+            while (game.Farm.GrowStore()) { }
+
+            Shop("press").Buy();
+            yield return Visit(View("press"));
+            yield return Click("upgrade");
+            yield return new WaitForSeconds(0.3f);
+            Check("the press is upgraded", Shop("press").Data.tier == 1 && View("press").tiers[0].activeSelf);
+            yield return Shot("land_6_upgrade_window");
+            yield return Click("close");
+            yield return Click("book");
+            yield return new WaitForSeconds(0.4f);
+            yield return Shot("land_7_book");
+            yield return Click("book-egg");
+            yield return new WaitForSeconds(1);
+            Check("a recipe leads to its place", !game.hud.PanelOpen && Over(View("coop").transform, 1).x > 200);
+            yield return Shot("land_8_all");
         }
 
         /// <summary>Moves everything in the save into the past.</summary>

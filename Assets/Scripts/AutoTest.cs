@@ -52,7 +52,7 @@ namespace Qarya
             // An error anywhere in the game fails the suite, whatever the checks say.
             Application.logMessageReceived += (text, trace, type) => failed |= type is LogType.Exception or LogType.Error or LogType.Assert;
             Find();
-            var suites = new Dictionary<string, Func<IEnumerator>> { ["start"] = FirstMinutes, ["shops"] = Shops, ["life"] = Life, ["menus"] = Menus };
+            var suites = new Dictionary<string, Func<IEnumerator>> { ["start"] = FirstMinutes, ["shops"] = Shops, ["life"] = Life, ["menus"] = Menus, ["land"] = Lands };
             yield return suites[suite]();
             Debug.Log(failed ? $"AUTOTEST FAILED {suite}" : $"AUTOTEST PASSED {suite}");
             game.enabled = false;

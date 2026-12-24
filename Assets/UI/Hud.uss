@@ -164,3 +164,15 @@
 .clear .missing { color: rgb(200, 85, 0); -unity-font-style: bold-and-italic; }
 .clear .tile-count { color: rgb(0, 88, 170); }
 .clear .slot-done { border-color: rgb(0, 88, 170); background-color: rgb(214, 232, 250); }
+.store { flex-direction: row-reverse; align-items: center; justify-content: space-between; margin: 0 24px 12px 24px; height: 62px; }
+.store-text { font-size: 32px; -unity-font-style: bold; color: rgb(94, 45, 16); }
+.store-track { flex-grow: 1; height: 20px; margin: 0 20px; border-radius: 10px; background-color: rgba(94, 45, 16, 0.2); }
+.store-track .slot-fill { height: 20px; border-radius: 10px; }
+.grow { width: 330px; height: 62px; margin: 0; font-size: 25px; }
+.full { background-color: rgb(206, 52, 38); }
+.many .slot { width: 176px; margin: 0 6px; }
+.offer { color: rgb(58, 128, 42); -unity-font-style: bold; }
+.tile-locked { opacity: 0.55; }
+Button.badge-tile { margin-top: 0; }
+.book-icon { width: 46px; height: 46px; margin-left: 4px; }
+.book-count { font-size: 26px; -unity-font-style: bold; color: rgb(94, 45, 16); margin-left: 16px; }

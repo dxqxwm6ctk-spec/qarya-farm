@@ -30,6 +30,20 @@ namespace Qarya.EditorTools
             public GameObject Part(string model, float x, float y, float z, float turn = 0, float scale = 1) => Place(model, At(x, y, z), yaw + turn, scale, built.transform);
             public GameObject[] Parts(int count, string model, Func<int, Vector3> at, float turn = 0, float scale = 1) =>
                 Enumerable.Range(0, count).Select(i => { var p = at(i); return Part(model, p.x, p.y, p.z, turn, scale); }).ToArray();
+            /// <summary>One place per batch, with every product of the workshop in it.</summary>
+            public GameObject[] Goods(int count, string[] models, Func<int, Vector3> at, float scale = 1) => Enumerable.Range(0, count).Select(i =>
+            {
+                var p = at(i);
+                var holder = Mark(p.x, p.y, p.z).gameObject;
+                holder.name = "Batch";
+                holder.transform.SetParent(built.transform, true);
+                foreach (var m in models) Place(m, holder.transform.position, yaw, scale, holder.transform);
+                return holder;
+            }).ToArray();
+
+            /// <summary>The first upgrade brings pots with flowers, the second a string of flags.</summary>
+            public GameObject[] Tiers(Vector2 pots, Vector2 flags) => new[] { Part("tier_pots", pots.x, pots.y, 0, 0, 1.1f), Part("tier_flags", flags.x, flags.y, 0) };
+
             /// <summary>An empty place that faces the front.</summary>
             public Transform Mark(float x, float y, float z)
             {
@@ -41,7 +55,7 @@ namespace Qarya.EditorTools
         }
 
         static T View<T>() where T : WorkshopView => new GameObject().AddComponent<T>();
-        static int Slots(FarmConfig config, string id) => config.Workshop(id).slots;
+        static int Slots(FarmConfig config, string id) => config.Workshop(id).slots + config.tiers.Sum(t => t.extraSlots);
 
         static SoundSpot Sound(string clip, Vector3 at, float volume, bool on = false)
         {
@@ -69,8 +83,9 @@ namespace Qarya.EditorTools
             press.plate = yard.Part("press_plate", 0, 3.5f, press.plateUp).transform;
             press.stream = yard.Part("press_stream", 0, 2.64f, 0.5f);
             press.oil = yard.Part("press_oil", 0, 2.52f, 0.51f).transform;
-            press.waiting = yard.Parts(slots - 1, "olive_basket", i => new Vector3(-0.5f - i * 0.65f, -2.7f + i * 0.28f, 0));
-            press.finished = yard.Parts(slots, "oil_jar", i => new Vector3(0.45f + i * 0.55f, -2.72f + i * 0.25f, 0));
+            press.waiting = yard.Parts(slots - 1, "olive_basket", i => new Vector3(-0.45f - i * 0.58f, -2.75f + i * i * 0.13f, 0));
+            press.finished = yard.Goods(slots, new[] { "oil_jar" }, i => new Vector3(0.35f + i * 0.48f, -2.8f + i * i * 0.09f, 0));
+            press.tiers = yard.Tiers(new Vector2(-2.0f, 2.2f), new Vector2(0, 2.1f));
             press.sound = Sound("stone", at, 0.7f);
 
             var pivot = new GameObject("Turning").transform;
@@ -97,15 +112,16 @@ namespace Qarya.EditorTools
             var yard = new Yard("Coop", at, 205, "coop", "coop_site", new Vector3(2.9f, 1.7f, 2.9f), coop, config, "coop", 2.5f);
             int slots = Slots(config, "coop");
             coop.waiting = yard.Parts(slots - 1, "feed_sack", i => new Vector3(1.95f, -0.9f + i * 0.55f, 0), 0, 0.8f);
-            coop.finished = yard.Parts(slots, "eggs", i => new Vector3(-0.92f + i % 3 * 0.62f, 0.44f, 0.74f), 0, 1.15f);
+            coop.finished = yard.Goods(slots, new[] { "eggs" }, i => new Vector3(-0.92f + i % 3 * 0.62f, 0.44f, 0.74f + i / 3 * 0.12f), 1.15f);
+            coop.tiers = yard.Tiers(new Vector2(-1.15f, -1.85f), new Vector2(0, 1.65f));
             coop.feed = yard.Part("coop_feed", -0.75f, -0.75f, 0.17f);
             coop.troughs = Enumerable.Range(0, 3).Select(i => yard.Mark(-1.15f + i * 0.42f, -0.38f, 0)).ToArray();
             coop.nests = Enumerable.Range(0, 3).Select(i => yard.Mark(-0.92f + i * 0.62f, 0.66f, 0.7f)).ToArray();
             coop.hens = Enumerable.Range(0, 3).Select(i =>
             {
-                var hen = Place("hen", yard.At(0.15f + i * 0.42f, -0.75f + i % 2 * 0.45f, 0), i * 100, 0.9f).AddComponent<Hen>();
+                var hen = Place("hen", yard.At(0.15f + i * 0.42f, -0.75f + i % 2 * 0.45f, 0), i * 100, 0.9f).AddComponent<Animal>();
                 hen.radius = 0.32f;
-                hen.cluck = Clip("cluck");
+                hen.voice = Clip("cluck");
                 hen.gameObject.SetActive(false);
                 return hen;
             }).ToArray();
@@ -120,8 +136,9 @@ namespace Qarya.EditorTools
             int slots = Slots(config, "oven");
             var table = new Vector2(1.55f, -1.05f);
             yard.Part("bread_table", table.x, table.y, 0, -8);
-            oven.finished = yard.Parts(slots, "bread_stack", i => new Vector3(table.x - 0.55f + i * 0.5f, table.y, 0.66f));
-            oven.waiting = yard.Parts(slots - 1, "dough_tray", i => new Vector3(-1.05f - i * 0.1f, -0.75f - i * 0.5f, 0), 0, 0.9f);
+            oven.finished = yard.Goods(slots, new[] { "bread_stack" }, i => new Vector3(table.x - 0.64f + i * 0.32f, table.y + i % 2 * 0.1f - 0.05f, 0.66f), 0.9f);
+            oven.tiers = yard.Tiers(new Vector2(-1.3f, 0.35f), new Vector2(0.3f, 1.25f));
+            oven.waiting = yard.Parts(slots - 1, "dough_tray", i => new Vector3(-0.95f - i % 2 * 0.45f, -0.85f - i / 2 * 0.45f, 0), 0, 0.9f);
             oven.fire = yard.Part("oven_fire", 0, -0.95f, 0.3f).transform;
             oven.smoke = Smoke("Tabun smoke", at + Vector3.up * 1.2f, soft);
             var emission = oven.smoke.emission;
@@ -133,6 +150,87 @@ namespace Qarya.EditorTools
             oven.lamp = 6;
             return oven;
         }
+
+        static SheepView Sheep(FarmConfig config)
+        {
+            var pen = View<SheepView>();
+            var yard = new Yard("Sheep", new Vector3(WorldBuilder.Pen.x, 0, WorldBuilder.Pen.y), 205, "pen", "pen_site", new Vector3(3.7f, 1.6f, 3.1f), pen, config, "sheep", 2.4f);
+            int slots = Slots(config, "sheep");
+            pen.waiting = yard.Parts(slots - 1, "feed_sack", i => new Vector3(2.45f, -0.8f + i * 0.55f, 0), 0, 0.85f);
+            pen.finished = yard.Goods(slots, new[] { "milk", "wool" }, i => new Vector3(-1.85f + i * 0.42f, -2.05f, 0), 1.1f);
+            pen.tiers = yard.Tiers(new Vector2(1.5f, -2.1f), new Vector2(0, 1.85f));
+            pen.feed = yard.Part("pen_feed", -0.9f, -0.72f, 0.36f);
+            pen.troughs = Enumerable.Range(0, 3).Select(i => yard.Mark(-1.45f + i * 0.55f, -0.2f, 0)).ToArray();
+            pen.wool = new Transform[3];
+            pen.sheep = Enumerable.Range(0, 3).Select(i =>
+            {
+                var root = new GameObject("Sheep").transform;
+                var body = Place("sheep_body", Vector3.zero, 0, 1, root).transform;
+                pen.wool[i] = Place("sheep_wool", Vector3.zero, 0, 1, body).transform;
+                var a = root.gameObject.AddComponent<Animal>();
+                a.head = Place("sheep_head", new Vector3(0, 0.6f, 0.27f), 0, 1, body).transform;
+                a.legs = new[] { (-1, 1), (1, 1), (-1, -1), (1, -1) }.Select(l => Place("sheep_leg", new Vector3(l.Item1 * 0.11f, 0.26f, l.Item2 * 0.16f), 0, 1, root).transform).ToArray();
+                a.voice = Clip("sheep");
+                a.voiceVolume = 0.4f;
+                a.radius = 0.5f; a.speed = 0.45f; a.fastSpeed = 1.1f;
+                root.localScale = Vector3.one * (1.05f + i * 0.06f);
+                root.SetPositionAndRotation(yard.At(new[] { 0.35f, 1.3f, 0.9f }[i], new[] { -0.75f, -0.6f, 0.6f }[i], 0), Quaternion.Euler(0, 160 + i * 70, 0));
+                root.gameObject.SetActive(false);
+                return a;
+            }).ToArray();
+            return pen;
+        }
+
+        static DairyView Dairy(FarmConfig config)
+        {
+            var at = new Vector3(WorldBuilder.Dairy.x, 0, WorldBuilder.Dairy.y);
+            var dairy = View<DairyView>();
+            var yard = new Yard("Dairy", at, 210, "dairy", "dairy_site", new Vector3(3.2f, 1.7f, 2.6f), dairy, config, "dairy", 2.6f);
+            int slots = Slots(config, "dairy");
+            dairy.skin = yard.Part("dairy_skin", -0.75f, -0.1f, 1.68f).transform;
+            dairy.waiting = yard.Parts(slots - 1, "milk", i => new Vector3(-1.75f + i * 0.42f, -1.15f + i % 2 * 0.15f, 0));
+            dairy.finished = yard.Goods(slots, new[] { "labneh", "cheese", "jameed" }, i => new Vector3(0.45f + i * 0.28f, -0.6f + i % 2 * 0.2f, 0.73f), 0.72f);
+            dairy.tiers = yard.Tiers(new Vector2(-1.75f, 0.1f), new Vector2(0, 1.75f));
+            dairy.sound = Sound("water", at, 0.35f);
+            return dairy;
+        }
+
+        static Vector3 PlotPlace(int i)
+        {
+            if (i < 6) return new Vector3((i % 3 - 1) * 2.35f, 0, (i / 3 - 0.5f) * 2.35f - 0.8f);
+            var land = WorldBuilder.Lands[(i - 6) / 4];
+            int k = (i - 6) % 4;
+            return new Vector3(land.x + (k % 2 - 0.5f) * 2.35f, 0, land.y + (k / 2 - 0.5f) * 2.35f);
+        }
+
+        static LandView Land(int index)
+        {
+            var c = WorldBuilder.Lands[index];
+            var at = new Vector3(c.x, 0, c.y);
+            var go = new GameObject($"Land {index + 1}");
+            go.transform.position = at;
+            AddBox(go, new Vector3(0, 0.25f, 0), new Vector3(4.6f, 0.5f, 4.6f));
+            var land = go.AddComponent<LandView>();
+            land.spot = MakeSpot(go, Spot.Kind.Land, index, 1.2f);
+            var fence = new GameObject("Fence").transform;
+            fence.position = at;
+            for (int i = 0; i < 2; i++)
+            {
+                Place("fence", at + new Vector3(-1.0f + i * 2, 0, -2.6f), 0, 1, fence);
+                Place("fence", at + new Vector3(-2.6f, 0, -1.0f + i * 2), 90, 1, fence);
+            }
+            fence.SetParent(go.transform, true);
+            land.site = new Swap { before = Place("land_site", at, 215, 0.95f, go.transform), after = fence.gameObject };
+            return land;
+        }
+
+        /// <summary>The storage is the ground beside the stall: every size adds a pile of crates.</summary>
+        static GameObject[] Crates(FarmConfig config) => Enumerable.Range(0, config.stores.Length - 1).Select(i =>
+        {
+            var pile = Place("crates", new Vector3(7.35f + i % 2 * 0.95f, 0, 0.95f - i / 2 * 0.85f), 230, 0.85f);
+            pile.SetActive(false);
+            return pile;
+        }).ToArray();
 
         static CustomerLine Customers(FarmConfig config)
         {

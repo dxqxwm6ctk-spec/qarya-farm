@@ -155,6 +155,7 @@ namespace Qarya.Tests
                     Assert.IsTrue(shop.Start(recipe), recipe.output);
                     foreach (var input in recipe.inputs) Assert.AreEqual(0, farm.StockOf(input.id));
                     Assert.IsEmpty(shop.Collect());
+                    Assert.LessOrEqual(recipe.level, 30);
                     now += (long)(shop.Seconds(recipe) * 1000);
                     Assert.AreEqual(recipe.count, shop.Collect().Single().count);
                     Assert.AreEqual(recipe.count, farm.StockOf(recipe.output));
@@ -314,24 +315,171 @@ namespace Qarya.Tests
                 Assert.Less(now - start, 3 * 3_600_000, "stuck at level " + farm.State.level);
                 now += 5_000;
                 farm.Tick();
-                for (int i = 0; i < farm.State.plots.Count; i++)
-                {
-                    farm.Harvest(i);
-                    if (i < 3 || !farm.Plant(i, "tomato")) farm.Plant(i, "wheat");
-                }
-                for (int i = 0; i < config.trees.Length; i++) { farm.PickTree(i); farm.BuyTree(i); }
-                foreach (var w in farm.Workshops)
-                {
-                    if (w.Buy()) pace.Append($", {w.Def.id} {(now - start) / 60000f:0.0}");
-                    w.Collect();
-                    foreach (var r in w.Def.recipes) w.Start(r);
-                }
-                for (int i = 0; i < 3; i++) farm.Deliver(i);
-                foreach (var item in config.items) if (farm.StockOf(item.id) > 8) farm.Sell(item.id, 2);
+                Play(farm, w => pace.Append($", {w} {(now - start) / 60000f:0.0}"));
                 Assert.GreaterOrEqual(farm.State.coins, 0);
             }
-            Assert.IsTrue(farm.Workshops.All(w => w.Data.owned));
+            Assert.IsTrue(farm.Workshops.All(w => w.Data.owned || w.Def.level > 8));
             TestContext.WriteLine($"PACE seed {seed}: level 8 {(now - start) / 60000f:0.0} min{pace}");
+        }
+
+        [Test]
+        public void Water_SavesAQuarterOnce()
+        {
+            Assert.IsFalse(Rich(5).FillCan());
+            var farm = Rich(6);
+            farm.Plant(0, "wheat");
+            Assert.IsFalse(farm.Water(0), "empty can");
+            Assert.IsTrue(farm.FillCan());
+            Assert.IsFalse(farm.FillCan(), "already full");
+            now += 4_000;
+            Assert.AreEqual(16, farm.SecondsLeft(0));
+            Assert.IsTrue(farm.Water(0));
+            Assert.AreEqual(12, farm.SecondsLeft(0));
+            Assert.IsFalse(farm.Water(0), "once per crop");
+            Assert.AreEqual(config.waterPerFill - 1, farm.State.water);
+            now += 12_000;
+            farm.Harvest(0);
+            farm.Plant(0, "wheat");
+            Assert.IsTrue(farm.Water(0), "a new crop can be watered again");
+        }
+
+        [Test]
+        public void Land_OpensItsPlots()
+        {
+            var farm = Rich(7);
+            Assert.AreEqual(18, farm.State.plots.Count);
+            Assert.AreEqual(6, Enumerable.Range(0, 18).Count(farm.PlotOpen));
+            Assert.IsFalse(farm.Plant(6, "wheat"));
+            Assert.IsFalse(farm.BuyLand(config.lands[1]), "level 14");
+            Assert.IsTrue(farm.BuyLand(config.lands[0]));
+            Assert.IsFalse(farm.BuyLand(config.lands[0]));
+            Assert.IsTrue(farm.Plant(9, "wheat"));
+            Assert.AreEqual(PlotStatus.Closed, farm.Status(10));
+            Assert.AreEqual(10, Enumerable.Range(0, 18).Count(Make(Reload(farm.State)).PlotOpen));
+        }
+
+        [Test]
+        public void FullStore_KeepsGoodsWaiting()
+        {
+            var farm = Rich(5);
+            var oven = farm.WorkshopOf("oven");
+            farm.Plant(0, "wheat");
+            farm.BuyTree(0);
+            oven.Buy();
+            Give(farm, "wheat", 6);
+            oven.Start(oven.Def.recipes[0]);
+            oven.Start(oven.Def.recipes[0]);
+            Give(farm, "wheat", farm.Room - 1);
+            now += 100_000;
+            Assert.IsNull(farm.PickTree(0));
+            Assert.AreEqual(1, oven.Collect().Single().count, "only one fits");
+            Assert.IsEmpty(oven.Collect());
+            Assert.IsNull(farm.Harvest(0));
+            Assert.AreEqual((SiteStatus.Ready, PlotStatus.Ripe, 1), (farm.TreeStatus(0), farm.Status(0), oven.Data.done.Count), "nothing is lost");
+            Assert.IsTrue(farm.GrowStore());
+            Assert.IsFalse(farm.GrowStore(), "the next size needs a higher level");
+            Assert.IsNotNull(farm.Harvest(0));
+            Assert.AreEqual(1, oven.Collect().Single().count);
+
+            // Saves from before there was a limit may hold more.
+            var old = new FarmState();
+            old.stock.Add(new StockData { cropId = "wheat", count = 500 });
+            Assert.AreEqual((500, 0), (Make(old).StockOf("wheat"), Make(old).Room));
+        }
+
+        [Test]
+        public void Upgrade_AddsASlotAndSpeed_AndKeepsProgress()
+        {
+            var farm = Rich(8);
+            var press = farm.WorkshopOf("press");
+            press.Buy();
+            Give(farm, "olive", 4);
+            press.Start(press.Def.recipes[0]);
+            now += 20_000;
+            Assert.IsFalse(press.Upgrade(), "level 9");
+            farm.State.level = 9;
+            int coins = farm.State.coins;
+            Assert.IsTrue(press.Upgrade());
+            Assert.AreEqual((coins - 240, 4, 17), (farm.State.coins, press.Slots, press.SecondsLeft));
+            Assert.IsFalse(press.Upgrade(), "the next one needs level 15");
+            farm.State.level = 15;
+            farm.State.coins = 5000;
+            Assert.IsTrue(press.Upgrade());
+            Assert.IsNull(press.Next);
+            Assert.AreEqual(5, Make(Reload(farm.State)).WorkshopOf("press").Slots);
+        }
+
+        /// <summary>One round of a sensible player: everything ripe is taken, everything empty is filled, surplus is sold.</summary>
+        void Play(FarmLogic farm, System.Action<string> bought = null)
+        {
+            // Needs of the open orders and of the workshops come first.
+            var need = new System.Collections.Generic.Dictionary<string, int>();
+            void Want(string id, int n) { need.TryGetValue(id, out int had); need[id] = had + n; }
+            foreach (var line in farm.State.orders.SelectMany(o => o.lines)) Want(line.cropId, line.count);
+            foreach (var w in farm.Workshops.Where(w => w.Data.owned))
+                foreach (var r in w.Def.recipes.Where(r => r.level <= farm.State.level)) foreach (var i in r.inputs) Want(i.id, i.count);
+
+            for (int i = 0; i < 3; i++) farm.Deliver(i);
+            var crops = config.crops.Where(c => c.level <= farm.State.level).ToArray();
+            for (int i = 0; i < farm.State.plots.Count; i++)
+            {
+                farm.Harvest(i);
+                if (farm.Status(i) != PlotStatus.Empty) continue;
+                int Coming(string id) => farm.StockOf(id) + farm.State.plots.Count(p => p.cropId == id);
+                var next = crops.FirstOrDefault(c => need.TryGetValue(c.id, out int n) && Coming(c.id) < n) ?? crops[i % crops.Length];
+                if (!farm.Plant(i, next.id)) farm.Plant(i, "wheat");
+                if (farm.State.water == 0) farm.FillCan();
+                farm.Water(i);
+            }
+            for (int i = 0; i < config.trees.Length; i++) { farm.PickTree(i); farm.BuyTree(i); }
+            foreach (var w in farm.Workshops)
+            {
+                if (w.Buy()) bought?.Invoke(w.Def.id);
+                w.Collect();
+                // The recipe there is least of goes first.
+                foreach (var r in w.Def.recipes.OrderBy(r => farm.StockOf(r.output))) w.Start(r);
+                if (w.Next != null && farm.State.coins > w.NextPrice * 2 && w.Upgrade()) bought?.Invoke(w.Def.id + "+");
+            }
+            foreach (var land in config.lands) if (farm.BuyLand(land)) bought?.Invoke(land.id);
+            if (farm.NextStore != null && farm.State.coins > farm.NextStore.price * 1.5f) farm.GrowStore();
+            foreach (var item in config.items)
+            {
+                need.TryGetValue(item.id, out int keep);
+                int extra = farm.StockOf(item.id) - keep - 4;
+                if (extra > 0 && (farm.Room < farm.Capacity / 3 || farm.State.level < 6)) farm.Sell(item.id, extra);
+            }
+        }
+
+        /// <summary>Two weeks of five short visits a day. Prints the pace that the numbers give.</summary>
+        [Test]
+        public void TwoWeeks_OfShortVisits([NUnit.Framework.Range(1, 3)] int seed)
+        {
+            var farm = Make(null, seed);
+            var days = new System.Text.StringBuilder();
+            var bought = new System.Text.StringBuilder();
+            int stuck = 0;
+            for (int day = 1; day <= 14; day++)
+            {
+                for (int visit = 0; visit < 5; visit++)
+                {
+                    int before = farm.State.xp + farm.State.level * 100_000;
+                    for (int step = 0; step < 120; step++)
+                    {
+                        now += 5_000;
+                        farm.Tick();
+                        int d = day;
+                        Play(farm, w => bought.Append($" {w}:{farm.State.level}"));
+                        Assert.GreaterOrEqual(farm.State.coins, 0);
+                        Assert.LessOrEqual(farm.TotalStock, farm.Capacity);
+                    }
+                    if (farm.State.xp + farm.State.level * 100_000 == before) stuck++;
+                    now += 3 * 3_600_000;
+                }
+                days.Append($" {farm.State.level}/{farm.State.coins}");
+            }
+            TestContext.WriteLine($"PACE two weeks, seed {seed}, level/coins per day:{days} | bought at level:{bought} | goal {farm.Goal?.id}");
+            Assert.AreEqual(0, stuck, "every visit must bring progress");
+            Assert.GreaterOrEqual(farm.State.level, 24);
         }
     }
 }

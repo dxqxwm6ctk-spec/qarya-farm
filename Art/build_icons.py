@@ -135,3 +135,15 @@ for who in ("jiddo", "teta", "umkhaled", "abusaleem", "fatima", "mukhtar", "same
     bpy.ops.mesh.primitive_torus_add(major_radius=1.13, minor_radius=.09, major_segments=96, location=(0, 0, 3)); arc = fin(RING); arc.scale.z = .4
     bm = bmesh.new(); bm.from_mesh(arc.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > -.2], context="VERTS"); bm.to_mesh(arc.data); bm.free()
     render("face_" + who)
+
+def goods(icon, name, yaw=.45, tilt=-1.05, size=2.15):
+    """A picture of a model from the game, seen from the front and a little above."""
+    if ONLY and not icon.startswith(tuple(ONLY)): return
+    from mathutils import Matrix, Vector
+    bpy.ops.object.select_all(action="DESELECT"); bpy.ops.import_scene.fbx(filepath=os.path.join(MODELS, name + ".fbx")); o = bpy.context.selected_objects[0]
+    o.data.materials.clear(); o.data.materials.append(vm); o.matrix_world = Matrix.Rotation(tilt, 4, "X") @ Matrix.Rotation(yaw, 4, "Z") @ o.matrix_world; bpy.context.view_layer.update()
+    c = [o.matrix_world @ Vector(v) for v in o.bound_box]; lo, hi = [Vector(f(v[i] for v in c) for i in range(3)) for f in (min, max)]; k = size / max((hi - lo).x, (hi - lo).y)
+    o.matrix_world = Matrix.Scale(k, 4) @ Matrix.Translation(-(lo + hi) / 2) @ o.matrix_world; render(icon)
+for n in ("onion", "cucumber", "mint", "lentil", "watermelon", "book"): goods("icon_" + n, "item_" + n)
+for n in ("milk", "wool", "labneh", "cheese", "jameed"): goods("icon_" + n, n)
+goods("icon_can", "watering_can", 0)

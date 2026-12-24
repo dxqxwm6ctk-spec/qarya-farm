@@ -36,7 +36,7 @@ namespace Qarya
             var choices = config.items.Where(i => CanMake(i.id)).ToList();
             if (choices.Count == 0) return;
             bool first = CounterOf("deliver") == 0 && State.level == 1 && order == State.orders[0];
-            int lines = Math.Min(choices.Count, 1 + random(2)), value = 0;
+            int lines = Math.Min(choices.Count, 1 + random(State.level < 12 ? 2 : 3)), value = 0;
             for (int i = 0; i < lines; i++)
             {
                 var item = choices[random(choices.Count)];

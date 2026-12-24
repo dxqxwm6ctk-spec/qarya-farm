@@ -5,7 +5,7 @@ namespace Qarya
     /// <summary>Fed hens run to the trough, eat, then sit on their nests until the eggs are there.</summary>
     public class CoopView : WorkshopView
     {
-        public Hen[] hens;
+        public Animal[] hens;
         [Tooltip("One place at the trough and one nest per hen.")] public Transform[] troughs, nests;
         public GameObject feed;
 

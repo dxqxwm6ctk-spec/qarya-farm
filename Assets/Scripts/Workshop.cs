@@ -19,11 +19,30 @@ namespace Qarya
             // Recipes removed from the config must not break an old save.
             Data.queue.RemoveAll(o => Recipe(o) == null);
             Data.done.RemoveAll(o => Recipe(o) == null);
+            Data.tier = Math.Clamp(Data.tier, 0, farm.Config.tiers.Length);
         }
 
-        public int Slots => Def.slots;
+        public int Slots => Def.slots + farm.Config.tiers.Take(Data.tier).Sum(t => t.extraSlots);
         public RecipeDef Recipe(string output) => Array.Find(Def.recipes, r => r.output == output);
-        public float Seconds(RecipeDef recipe) => recipe.seconds;
+        public float Seconds(RecipeDef recipe) => recipe.seconds * (Data.tier > 0 ? farm.Config.tiers[Data.tier - 1].timeFactor : 1);
+
+        /// <summary>The upgrade that comes next, or null.</summary>
+        public TierDef Next => Data.owned && Data.tier < farm.Config.tiers.Length ? farm.Config.tiers[Data.tier] : null;
+        public int NextPrice => (int)(Math.Round(Def.price * Next.priceFactor / 10) * 10);
+        public int NextLevel => Def.level + Next.levelsLater;
+
+        public bool Upgrade()
+        {
+            if (Next == null || farm.State.level < NextLevel) return false;
+            Settle();
+            // The batch at work keeps its progress.
+            float progress = Progress;
+            if (!farm.Pay(NextPrice)) return false;
+            Data.tier++;
+            if (Working) Data.startedAtMs = farm.Now - (long)(progress * Seconds(Current) * 1000);
+            farm.Count("upgrade");
+            return true;
+        }
 
         /// <summary>Moves batches whose time has passed to the finished pile.</summary>
         public void Settle()
@@ -74,15 +93,20 @@ namespace Qarya
             return true;
         }
 
-        /// <summary>Collects every finished batch and returns what that gave.</summary>
+        /// <summary>Collects the finished batches the storage has room for and returns what that gave.</summary>
         public List<Stack> Collect()
         {
             Settle();
-            var got = Data.done.GroupBy(o => o).Select(g => new Stack(g.Key, g.Count() * Recipe(g.Key).count)).ToList();
-            int batches = Data.done.Count;
-            Data.done.Clear();
-            foreach (var g in got) farm.Gain(g.id, g.count);
-            if (batches > 0) farm.AddXp(Def.xp * batches);
+            var got = new List<Stack>();
+            while (Data.done.Count > 0 && farm.Room >= Recipe(Data.done[0]).count)
+            {
+                var recipe = Recipe(Data.done[0]);
+                Data.done.RemoveAt(0);
+                var same = got.Find(g => g.id == recipe.output);
+                if (same == null) got.Add(new Stack(recipe.output, recipe.count)); else same.count += recipe.count;
+                farm.Gain(recipe.output, recipe.count);
+                farm.AddXp(recipe.xp);
+            }
             return got;
         }
     }

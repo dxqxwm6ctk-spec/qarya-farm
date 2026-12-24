@@ -14,7 +14,9 @@ namespace Qarya
         public TreeView[] trees;
         public WorkshopView[] workshops;
         public CustomerLine customers;
-        public Spot stall, board;
+        public LandView[] lands;
+        public Spot stall, board, well;
+        [Tooltip("One more for every size of the storage.")] public GameObject[] crates;
         public Hud hud;
         public Camera cam;
         public CameraRig rig;
@@ -25,7 +27,7 @@ namespace Qarya
 
         public FarmLogic Farm { get; private set; }
 
-        enum Drag { None, Plant, Harvest, Pan }
+        enum Drag { None, Plant, Harvest, Water, Pan }
         Drag drag;
         bool wasPressed, awayShown, resetting;
         Vector2 lastPos;
@@ -48,6 +50,9 @@ namespace Qarya
             hud.GuideSkipped += () => { Farm.Once("guide-off"); Save(); };
             hud.PanelOpened += juice.Click;
             hud.ResetClicked += Restart;
+            hud.UpgradeClicked += Upgrade;
+            hud.GrowStoreClicked += () => { if (Farm.GrowStore()) Bought(stall.transform, "المخزن صار أوسع!"); };
+            hud.VisitClicked += i => { hud.ClosePanel(); rig.LookAt(workshops.First(w => w.spot.index == i).transform.position); };
         }
 
         void Update()
@@ -56,6 +61,8 @@ namespace Qarya
             foreach (var p in plots) p.Refresh(Farm);
             foreach (var t in trees) t.Refresh(Farm);
             foreach (var w in workshops) w.Refresh(Farm);
+            foreach (var l in lands) l.Refresh(Farm);
+            for (int i = 0; i < crates.Length; i++) crates[i].SetActive(i < Farm.State.store);
             customers.Refresh(config, Farm);
             if (rig.InIntro) hud.ShowIntro(rig.IntroProgress);
             else if (!awayShown)
@@ -91,6 +98,13 @@ namespace Qarya
                 var item = here ? config.Item(Farm.State.orders[i].lines[0].cropId).icon : null;
                 hud.Badge(n++, here ? OnScreen(who.transform.position + Vector3.up * 2) : default, item, "", here && Farm.CanDeliver(i));
             }
+            foreach (var l in lands)
+            {
+                var def = config.lands[l.spot.index];
+                SiteBadge(n++, l.spot, Farm.LandStatus(def), def.level, def.price, null, "");
+            }
+            bool canWater = Farm.State.level >= config.waterLevel;
+            hud.Badge(n++, OnScreen(well.transform.position + Vector3.up * well.badgeHeight), canWater ? hud.canIcon : null, canWater ? $"{Farm.State.water}/{config.waterPerFill}" : "", false);
             Guide();
         }
 
@@ -153,8 +167,8 @@ namespace Qarya
             var status = Farm.Status(plot.index);
             if (began)
             {
-                drag = status == PlotStatus.Empty ? Drag.Plant : status == PlotStatus.Ripe ? Drag.Harvest : Drag.None;
-                if (status == PlotStatus.Growing)
+                drag = status == PlotStatus.Empty ? Drag.Plant : status == PlotStatus.Ripe ? Drag.Harvest : Farm.State.water > 0 && !Farm.State.plots[plot.index].watered ? Drag.Water : Drag.None;
+                if (status == PlotStatus.Growing && drag == Drag.None)
                     Float(plot.transform, $"باقي {Farm.SecondsLeft(plot.index)} ثانية");
             }
 
@@ -167,6 +181,15 @@ namespace Qarya
                     Changed(plot.transform, cost > 0 ? $"-{cost} ذهب" : "بذور هدية من الجيران");
                 }
                 else if (began) Refuse(plot.transform, "الذهب ما بكفي");
+            }
+            else if (drag == Drag.Water && Farm.Water(plot.index))
+            {
+                juice.Water(plot.transform.position);
+                Save();
+            }
+            else if (drag == Drag.Harvest && status == PlotStatus.Ripe && Farm.Room == 0)
+            {
+                if (began) Full(plot.transform);
             }
             else if (drag == Drag.Harvest && Farm.Harvest(plot.index) is { } got)
             {
@@ -185,7 +208,34 @@ namespace Qarya
                 case Spot.Kind.OrderBoard: case Spot.Kind.Customer: hud.OpenOrders(); break;
                 case Spot.Kind.Tree: TapTree(spot); break;
                 case Spot.Kind.Workshop: TapWorkshop(spot); break;
+                case Spot.Kind.Well: TapWell(); break;
+                case Spot.Kind.Land: TapLand(spot); break;
             }
+        }
+
+        void TapWell()
+        {
+            var at = well.transform;
+            if (Farm.State.level < config.waterLevel) Refuse(at, $"السقاية بتفتح بمستوى {config.waterLevel}");
+            else if (!Farm.FillCan()) Float(at, "المرشّة مليانة، اسحب على الزرع");
+            else { juice.Water(at.position + Vector3.up); Changed(at, "تعبّت المرشّة"); }
+        }
+
+        void TapLand(Spot spot)
+        {
+            var land = config.lands[spot.index];
+            if (Farm.LandStatus(land) == SiteStatus.Locked) Refuse(spot.transform, $"الأرض بتفتح بمستوى {land.level}");
+            else if (Confirmed(spot, land.price) && Farm.BuyLand(land)) Bought(spot.transform, "مبروك الأرض!");
+        }
+
+        void Full(Transform at) => Refuse(at, "المخزن مليان، بيع أو وسّعه");
+
+        void Upgrade(int index)
+        {
+            var shop = Farm.Workshops[index];
+            if (!shop.Upgrade()) return;
+            var view = workshops.First(w => w.spot.index == index);
+            Bought(view.transform, $"{shop.Def.title}: درجة {shop.Data.tier + 1}");
         }
 
         void TapTree(Spot spot)
@@ -201,6 +251,7 @@ namespace Qarya
                 case SiteStatus.Busy: Float(at, $"باقي {Farm.TreeSecondsLeft(spot.index)} ثانية"); break;
                 case SiteStatus.Ready:
                     var got = Farm.PickTree(spot.index);
+                    if (got == null) { Full(at); break; }
                     trees.First(t => t.spot == spot).Shake();
                     juice.Olives(at.position + Vector3.up * 1.7f);
                     Gained(at, got.id, got.count);
@@ -233,7 +284,9 @@ namespace Qarya
 
         void Collect(WorkshopView view)
         {
-            foreach (var got in Farm.Workshops[view.spot.index].Collect()) Gained(view.transform, got.id, got.count);
+            var all = Farm.Workshops[view.spot.index].Collect();
+            if (all.Count == 0) Full(view.transform);
+            foreach (var got in all) Gained(view.transform, got.id, got.count);
         }
 
         Spot asked;

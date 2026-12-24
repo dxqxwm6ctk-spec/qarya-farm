@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Qarya
 {
-    [Serializable] public class PlotData { public string cropId = ""; public long plantedAtMs; }
+    [Serializable] public class PlotData { public string cropId = ""; public long plantedAtMs; public bool watered; }
     [Serializable] public class TreeData { public bool owned; public long startedAtMs; }
     /// <summary>Only read from saves made when the press was the one workshop.</summary>
     [Serializable] public class PressData { public bool owned, working; public int batches, done; public long startedAtMs; }
@@ -15,6 +15,8 @@ namespace Qarya
     {
         public string id;
         public bool owned;
+        /// <summary>Upgrades bought.</summary>
+        public int tier;
         /// <summary>Output ids of the batches not finished yet, the current one first.</summary>
         public List<string> queue = new List<string>();
         /// <summary>Output ids of finished batches that wait to be collected.</summary>
@@ -40,6 +42,10 @@ namespace Qarya
     {
         public int coins, level = 1, xp;
         public long lastSeenMs;
+        /// <summary>Upgrades of the storage, and water left in the can.</summary>
+        public int store, water;
+        /// <summary>Ids of the land bought.</summary>
+        public List<string> lands = new List<string>();
         public List<PlotData> plots = new List<PlotData>();
         public List<StockData> stock = new List<StockData>();
         public List<TreeData> trees = new List<TreeData>();

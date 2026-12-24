@@ -13,7 +13,7 @@ namespace Qarya.EditorTools
         static readonly Vector2 Centre = new Vector2(1.2f, 1.6f);
         const float Step = 1.15f;
         /// <summary>The flat ground is these circles together: xy centre, z radius.</summary>
-        static readonly Vector3[] Flat = { new Vector3(1.2f, 1.6f, 12.5f), new Vector3(-10.5f, 1.5f, 9.5f), new Vector3(14, -3, 8.5f), new Vector3(13.5f, 13, 6.5f) };
+        static readonly Vector3[] Flat = { new Vector3(1.2f, 1.6f, 12.5f), new Vector3(-10.5f, 1.5f, 9.5f), new Vector3(14, -3, 8.5f), new Vector3(13.5f, 13, 6.5f), new Vector3(-10.4f, -7, 6), new Vector3(-15, -2, 6) };
         /// <summary>Metres beyond the flat ground.</summary>
         static float Outside(float x, float z) => Flat.Min(f => Vector2.Distance(V(x, z), V(f.x, f.y)) - f.z);
 
@@ -26,6 +26,8 @@ namespace Qarya.EditorTools
             new[] { V(0.7f, 2.0f), V(-3.6f, 2.0f), V(-5.2f, 1.2f), V(-10, 2.6f), V(-20, 6), V(-34, 9) },
             new[] { V(-5.6f, 1.3f), V(-5.9f, -0.4f) },
             new[] { V(-7.9f, 2.0f), V(-7.7f, 3.8f) },
+            new[] { V(-13.8f, 3.9f), V(-13.6f, 4.9f) },
+            new[] { V(7.2f, 3.2f), V(8.6f, 2.6f), V(9.8f, 2.2f) },
         };
 
         static Vector2 V(float x, float z) => new Vector2(x, z);
@@ -59,12 +61,15 @@ namespace Qarya.EditorTools
 
         public static readonly Vector2 PressYard = new Vector2(9.0f, -3.45f);
         public static readonly Vector2 CoopYard = new Vector2(-8.1f, 5.5f);
+        public static readonly Vector2 Pen = new Vector2(-14.2f, 6.9f), Dairy = new Vector2(10.7f, 3.7f);
+        public static readonly Vector2[] Lands = { new Vector2(-9.9f, -2.7f), new Vector2(-15.3f, -2.7f), new Vector2(-9.9f, -8.1f) };
+        static bool InLand(float x, float z) => Lands.Any(l => Mathf.Abs(x - l.x) < 2.55f && Mathf.Abs(z - l.y) < 2.55f);
         static bool InGrove(float x, float z) => x > -2.9f && x < 6.4f && z > -7.9f && z < -4.6f;
 
         static bool Blocked(float x, float z, float pad)
         {
-            if (InFarm(x, z, 0) || InGrove(x, z) || PathAmount(x, z) > 0.1f) return true;
-            (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (V(11.2f, -0.3f), 2.6f), (V(-5.6f, -1.2f), 0.9f), (CoopYard, 2.3f) };
+            if (InFarm(x, z, 0) || InGrove(x, z) || InLand(x, z) || PathAmount(x, z) > 0.1f) return true;
+            (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (Dairy, 2.4f), (Pen, 2.7f), (V(7.9f, 0.2f), 1.6f), (V(-5.6f, -1.2f), 0.9f), (CoopYard, 2.3f) };
             return solid.Any(s => Vector2.Distance(s.at, V(x, z)) < s.r + pad);
         }
 
@@ -78,9 +83,9 @@ namespace Qarya.EditorTools
             // Hand-placed framing around the farm
             foreach (var (name, x, z, s) in new[]
             {
-                ("olive_tree", -13.2f, 10.6f, 1.15f), ("olive_tree_b", -20.4f, 1.6f, 1.0f), ("olive_tree", -17.6f, -6.4f, 1.05f), ("olive_tree_b", 8.4f, 5.6f, 1.15f),
-                ("olive_tree", 5.4f, 9.4f, 1.2f), ("olive_tree_b", 13.4f, 3.2f, 1.0f), ("olive_tree", 0.2f, 9.8f, 1.1f), ("cypress", -2.3f, 7.4f, 1.0f),
-                ("cypress", 3.4f, 7.6f, 1.15f), ("cypress", -3.4f, 8.6f, 1.2f), ("olive_tree_b", -5.2f, -9.6f, 0.95f), ("olive_tree", -11.4f, -9.6f, 0.95f)
+                ("olive_tree", -11.2f, 10.6f, 1.15f), ("olive_tree_b", -20.4f, 1.6f, 1.0f), ("olive_tree", -20.4f, -5.4f, 1.05f), ("olive_tree_b", 8.4f, 5.6f, 1.15f),
+                ("olive_tree", 5.4f, 9.4f, 1.2f), ("olive_tree_b", 17.2f, 3.9f, 1.0f), ("olive_tree", 0.2f, 9.8f, 1.1f), ("cypress", -2.3f, 7.4f, 1.0f),
+                ("cypress", 3.4f, 7.6f, 1.15f), ("cypress", -3.4f, 8.6f, 1.2f), ("olive_tree_b", -5.2f, -9.6f, 0.95f), ("olive_tree", -15.6f, -8.8f, 0.95f)
             }) SceneBuilder.Place(name, new Vector3(x, Height(x, z), z), R(0, 360), s, root);
 
             // Groves on the terraces

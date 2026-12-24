@@ -8,7 +8,7 @@ namespace Qarya
     public partial class Hud : MonoBehaviour
     {
         public StyleSheet style;
-        public Texture2D coinIcon, starIcon, ordersIcon, storageIcon, settingsIcon, trophyIcon, handIcon, woodPanel, goldPanel, paperPanel, logo;
+        public Texture2D coinIcon, starIcon, ordersIcon, storageIcon, settingsIcon, trophyIcon, handIcon, canIcon, bookIcon, woodPanel, goldPanel, paperPanel, logo;
         [Tooltip("Portraits, named face_ and the id.")] public Texture2D[] faces;
 
         FarmConfig config;
@@ -38,6 +38,7 @@ namespace Qarya
             tools = Box(top, "tools");
             ToolButton("settings", settingsIcon, OpenSettings);
             ToolButton("achievements", trophyIcon, OpenAchievements);
+            ToolButton("book", bookIcon, OpenBook);
             BuildGoalBar(top);
 
             var bottom = Box(root, "bottom");
@@ -141,6 +142,7 @@ namespace Qarya
             level.text = $"مستوى {state.level}";
             levelFill.style.width = Length.Percent(farm.MaxLevel ? 100 : 100f * state.xp / farm.XpNeeded);
             storageCount.text = farm.TotalStock.ToString();
+            storageCount.EnableInClassList("full", farm.Room == 0);
             storageCount.style.display = farm.TotalStock > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             int ready = 0;
             for (int i = 0; i < state.orders.Count; i++) if (farm.CanDeliver(i)) ready++;

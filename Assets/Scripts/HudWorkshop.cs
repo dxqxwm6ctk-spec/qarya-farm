@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Qarya
@@ -8,7 +9,7 @@ namespace Qarya
     {
         /// <summary>Workshop index and output id.</summary>
         public event Action<int, string> StartClicked;
-        public event Action<int> CollectClicked;
+        public event Action<int> CollectClicked, UpgradeClicked, VisitClicked;
         string recipe;
 
         public void OpenWorkshop(int index) =>
@@ -53,6 +54,7 @@ namespace Qarya
 
             // Finished batches first, then the one at work, then those waiting.
             var row = Box(window, "slots");
+            row.EnableInClassList("many", shop.Slots > 3);
             int done = shop.Data.done.Count, queued = shop.Data.queue.Count;
             for (int i = 0; i < shop.Slots; i++)
             {
@@ -85,6 +87,45 @@ namespace Qarya
             var collect = TextButton(buttons, shop.Def.collect, "action", () => CollectClicked?.Invoke(index));
             collect.name = "work-collect";
             collect.SetEnabled(done > 0);
+
+            if (shop.Next is not { } tier) { Text(window, "أعلى درجة", "hint"); return; }
+            bool can = farm.State.level >= shop.NextLevel;
+            int faster = Mathf.RoundToInt(100 - tier.timeFactor * 100);
+            var up = TextButton(window, can ? $"طوّرها بـ {shop.NextPrice} ذهب: أسرع {faster}% وخانة زيادة" : $"التطوير الجاي بمستوى {shop.NextLevel}", "link", () => UpgradeClicked?.Invoke(index));
+            up.name = "upgrade";
+            up.EnableInClassList("offer", can && farm.State.coins >= shop.NextPrice);
+            up.SetEnabled(can && farm.State.coins >= shop.NextPrice);
+        }
+
+        public void OpenBook() => Open("دفتر الوصفات", BuildBook);
+
+        void BuildBook()
+        {
+            var list = Scroll("grid");
+            for (int i = 0; i < farm.Workshops.Length; i++)
+            {
+                int index = i;
+                var shop = farm.Workshops[i];
+                foreach (var r in shop.Def.recipes)
+                {
+                    int level = Mathf.Max(shop.Def.level, r.level);
+                    bool open = farm.State.level >= level;
+                    var tile = new Button(() => VisitClicked?.Invoke(index)) { name = $"book-{r.output}" };
+                    tile.AddToClassList("badge-tile");
+                    tile.EnableInClassList("tile-locked", !open);
+                    list.Add(tile);
+                    Icon(tile, config.Item(r.output).icon, "badge-cup");
+                    var side = Box(tile, "badge-side");
+                    Text(side, r.count > 1 ? $"{config.Item(r.output).displayName} ×{r.count}" : config.Item(r.output).displayName, "tile-name");
+                    Text(side, open ? $"{shop.Def.title}، {shop.Seconds(r):0} ثانية" : $"{shop.Def.title}، مستوى {level}", "badge-line");
+                    var line = Box(side, "stars");
+                    foreach (var input in r.inputs)
+                    {
+                        Icon(line, config.Item(input.id).icon, "book-icon");
+                        Text(line, $"×{input.count}", "book-count");
+                    }
+                }
+            }
         }
     }
 }

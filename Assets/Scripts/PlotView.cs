@@ -5,6 +5,7 @@ namespace Qarya
     public class PlotView : MonoBehaviour
     {
         public int index;
+        [Tooltip("Dark soil over the dry rows.")] public GameObject wet;
         CropDef shownCrop;
         int shownStage = -1;
         GameObject visual;
@@ -12,7 +13,11 @@ namespace Qarya
 
         public void Refresh(FarmLogic farm)
         {
+            bool open = farm.PlotOpen(index);
+            if (gameObject.activeSelf != open) gameObject.SetActive(open);
+            if (!open) return;
             var crop = farm.CropAt(index);
+            wet.SetActive(crop != null && farm.State.plots[index].watered);
             float progress = farm.Progress(index);
             int stage = crop == null ? -1
                 : progress >= 1f ? crop.stages.Length - 1

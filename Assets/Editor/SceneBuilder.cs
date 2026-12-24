@@ -45,18 +45,23 @@ namespace Qarya.EditorTools
             RenderSettings.fogStartDistance = 45;
             RenderSettings.fogEndDistance = 150;
 
-            var plots = new PlotView[config.plotCount];
+            var plots = new PlotView[config.plotCount + config.lands.Sum(l => l.plots)];
             for (int i = 0; i < plots.Length; i++)
             {
-                var go = Place("plot", new Vector3((i % 3 - 1) * 2.35f, 0, (i / 3 - 0.5f) * 2.35f - 0.8f), 0);
+                var go = Place("plot", PlotPlace(i), 0);
                 go.name = $"Plot {i}";
                 AddBox(go, new Vector3(0, 0.3f, 0), new Vector3(2.3f, 0.6f, 2.3f));
                 plots[i] = go.AddComponent<PlotView>();
                 plots[i].index = i;
+                plots[i].wet = Place("plot_wet", go.transform.position, 0, 1, go.transform);
+                plots[i].wet.SetActive(false);
             }
+            var lands = Enumerable.Range(0, config.lands.Length).Select(Land).ToArray();
 
             Place("house", new Vector3(0.5f, 0, 5.2f), 180);
-            Place("well", new Vector3(-4.6f, 0, 3.6f), 35);
+            var wellGo = Place("well", new Vector3(-4.6f, 0, 3.6f), 35);
+            AddBox(wellGo, new Vector3(0, 0.9f, 0), new Vector3(1.7f, 1.8f, 1.7f));
+            var well = MakeSpot(wellGo, Spot.Kind.Well, 0, 2.5f);
             foreach (var p in new[] { new Vector3(-1.75f, 0, 3.3f), new Vector3(-3.9f, 0, 1.75f), new Vector3(4.0f, 0, -3.3f), new Vector3(7.6f, 0, 2.6f) }) Place("lantern", p, p.x * 40);
             var stallGo = Place("stall", new Vector3(5.7f, 0, -0.2f), 270);
             AddBox(stallGo, new Vector3(0, 1.1f, 0), new Vector3(2.6f, 2.4f, 2.2f));
@@ -115,7 +120,7 @@ namespace Qarya.EditorTools
             camData.renderPostProcessing = true;
             var rig = cam.gameObject.AddComponent<CameraRig>();
             rig.focus = new Vector3(1.1f, 0.4f, 1.3f);
-            rig.areas = new[] { new Vector3(1.1f, 1.3f, 7), new Vector3(-8, 2, 6) };
+            rig.areas = new[] { new Vector3(1.1f, 1.3f, 7), new Vector3(-8, 2, 6), new Vector3(-13, 4, 5), new Vector3(-11, -5, 5), new Vector3(10, 0, 6) };
             rig.ear = new GameObject("Ear").AddComponent<AudioListener>().transform;
             rig.intro = new[]
             {
@@ -138,6 +143,8 @@ namespace Qarya.EditorTools
             juice.plant = Clip("plant"); juice.harvest = Clip("harvest"); juice.coins = Clip("coins"); juice.deny = Clip("deny"); juice.levelUp = Clip("levelup");
             juice.dirt = Burst("Dirt", soft, new Color(0.42f, 0.26f, 0.15f, 1), 0.09f, 0.24f, 3);
             juice.grain = Burst("Grain", soft, new Color(1, 0.76f, 0.22f, 1), 0.06f, 0.17f, 4.5f);
+            juice.splash = Clip("splash");
+            juice.drops = Burst("Drops", soft, new Color(0.45f, 0.78f, 0.95f, 0.9f), 0.05f, 0.13f, 3.2f);
             juice.olives = Burst("Olives", soft, new Color(0.27f, 0.12f, 0.30f, 1), 0.10f, 0.17f, 2.2f);
             juice.sparkle = Burst("Sparkle", glow, new Color(1, 0.75f, 0.25f, 1), 0.08f, 0.22f, 5);
 
@@ -147,7 +154,7 @@ namespace Qarya.EditorTools
             var hud = hudGo.AddComponent<Hud>();
             hud.style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss");
             hud.coinIcon = Picture("icon_coin"); hud.starIcon = Picture("icon_star"); hud.ordersIcon = Picture("icon_orders"); hud.storageIcon = Picture("icon_storage");
-            hud.settingsIcon = Picture("icon_settings"); hud.trophyIcon = Picture("icon_trophy"); hud.handIcon = Picture("icon_hand");
+            hud.settingsIcon = Picture("icon_settings"); hud.trophyIcon = Picture("icon_trophy"); hud.handIcon = Picture("icon_hand"); hud.canIcon = Picture("icon_can"); hud.bookIcon = Picture("icon_book");
             hud.faces = AssetDatabase.FindAssets("face_ t:Texture2D", new[] { "Assets/UI" }).Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
             hud.paperPanel = Picture("panel_paper");
             hud.woodPanel = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/panel_wood.png");
@@ -157,7 +164,8 @@ namespace Qarya.EditorTools
 
             var game = new GameObject("Game").AddComponent<FarmGame>();
             game.config = config; game.plots = plots; game.stall = stall; game.trees = trees; game.board = boardSpot; game.customers = Customers(config);
-            game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft) };
+            game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft), Sheep(config), Dairy(config) };
+            game.lands = lands; game.well = well; game.crates = Crates(config);
             game.hud = hud; game.cam = cam; game.rig = rig; game.juice = juice;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -347,6 +355,7 @@ namespace Qarya.EditorTools
         static FarmConfig LoadConfig()
         {
             var config = LoadOrCreate<FarmConfig>(ConfigPath);
+            if (!config.keepMyNumbers) { EditorUtility.CopySerialized(ScriptableObject.CreateInstance<FarmConfig>(), config); config.name = "FarmConfig"; }
             FarmContent.AddMissing(config);
             foreach (var item in config.items) item.icon = Picture($"icon_{item.id}");
             foreach (var crop in config.crops) crop.stages = Enumerable.Range(0, 4).Select(i => Model($"{crop.id}_{i}")).ToArray();
