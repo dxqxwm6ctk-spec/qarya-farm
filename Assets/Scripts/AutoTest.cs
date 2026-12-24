@@ -52,7 +52,7 @@ namespace Qarya
             // An error anywhere in the game fails the suite, whatever the checks say.
             Application.logMessageReceived += (text, trace, type) => failed |= type is LogType.Exception or LogType.Error or LogType.Assert;
             Find();
-            var suites = new Dictionary<string, Func<IEnumerator>> { ["start"] = FirstMinutes, ["shops"] = Shops, ["life"] = Life, ["menus"] = Menus, ["land"] = Lands, ["village"] = Village, ["decor"] = Decorating };
+            var suites = new Dictionary<string, Func<IEnumerator>> { ["start"] = FirstMinutes, ["shops"] = Shops, ["life"] = Life, ["menus"] = Menus, ["land"] = Lands, ["village"] = Village, ["decor"] = Decorating, ["life2"] = FarmLife };
             yield return suites[suite]();
             Debug.Log(failed ? $"AUTOTEST FAILED {suite}" : $"AUTOTEST PASSED {suite}");
             game.enabled = false;
@@ -86,6 +86,7 @@ namespace Qarya
             // Only the village suite wants the story to interrupt.
             foreach (var c in game.config.chapters) { game.Farm.Once($"scene:{c.id}"); game.Farm.Once($"chapter:{c.id}"); }
             foreach (var p in game.config.photos) game.Farm.Once($"photo:{p.id}");
+            game.Farm.Once("donkey-name");
             foreach (var w in game.config.workshops) game.Farm.Once($"moment:{w.id}");
         }
 

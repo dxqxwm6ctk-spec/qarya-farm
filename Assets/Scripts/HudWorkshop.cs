@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -47,11 +48,11 @@ namespace Qarya
                 Text(part, $"{Math.Min(have, 99)}/{input.count}", "need-text").AddToClassList(have >= input.count ? "enough" : "missing");
             }
             var middle = Box(line, "recipe-middle");
-            Text(middle, $"{shop.Seconds(chosen):0} ثانية", "card-wait");
+            Text(middle, Lasting(Mathf.RoundToInt(shop.Seconds(chosen))), "card-wait");
             Text(middle, "←", "recipe-arrow");
             var result = Box(line, "recipe-part");
             Icon(result, config.Item(chosen.output).icon, "recipe-icon");
-            Text(result, $"{config.Item(chosen.output).displayName} ×{chosen.count}", "slot-text");
+            Text(result, $"{config.Item(chosen.output).displayName} ×{farm.YieldOf(shop.Def, chosen)}", "slot-text");
 
             // Finished batches first, then the one at work, then those waiting.
             var row = Box(window, "slots");
@@ -76,7 +77,7 @@ namespace Qarya
                 var fill = Box(Box(slot, "slot-track"), "slot-fill");
                 live += () =>
                 {
-                    text.text = $"{shop.SecondsLeft} ثانية";
+                    text.text = Clock(shop.SecondsLeft);
                     fill.style.width = Length.Percent(shop.Progress * 100);
                 };
             }
@@ -88,6 +89,16 @@ namespace Qarya
             var collect = TextButton(buttons, shop.Def.collect, "action", () => CollectClicked?.Invoke(index));
             collect.name = "work-collect";
             collect.SetEnabled(done > 0);
+
+            if (shop.Def.animals > 0)
+            {
+                var row2 = Box(window, "stars");
+                row2.AddToClassList("centred");
+                Hearts(row2, farm.PetHearts(shop.Def.id), config.petSteps.Length);
+                Text(row2, farm.PetHearts(shop.Def.id) > 0 ? $"حظّ {farm.PetLuck(shop.Def.id)}% لحبة زيادة" : "ربّت عليهم، بيحبوك وبيعطوا أكثر", "badge-line");
+            }
+            if (shop.Def.id == "bees") Text(window, farm.BeeBonus >= config.beeMost ? "الورد والشجر حولهم بيكفّي قرية" : $"ورد وشجر حولهم: {farm.BeeFriends}. كل {config.beeStep} بزيدوا مرطبان", "badge-line").AddToClassList("centred");
+            if (chosen.inputs.FirstOrDefault(i => config.Item(i.id).buyPrice > 0) is { } bought) Text(window, farm.Restored("shop") ? $"{config.Item(bought.id).displayName} من دكان هاني" : "رمّم دكان هاني، بيجيبلك لحمة", "badge-line").AddToClassList("centred");
 
             if (shop.Next is not { } tier) { Text(window, "أعلى درجة", "hint"); return; }
             bool can = farm.State.level >= shop.NextLevel;
@@ -119,7 +130,7 @@ namespace Qarya
                     Icon(tile, config.Item(r.output).icon, "badge-cup");
                     var side = Box(tile, "badge-side");
                     Text(side, r.count > 1 ? $"{config.Item(r.output).displayName} ×{r.count}" : config.Item(r.output).displayName, "tile-name");
-                    Text(side, open ? $"{shop.Def.title}، {shop.Seconds(r):0} ثانية" : wait, "badge-line");
+                    Text(side, open ? $"{shop.Def.title}، {Lasting(Mathf.RoundToInt(shop.Seconds(r)))}" : wait, "badge-line");
                     var line = Box(side, "stars");
                     foreach (var input in r.inputs)
                     {

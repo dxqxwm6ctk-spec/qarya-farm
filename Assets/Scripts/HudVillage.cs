@@ -57,6 +57,14 @@ namespace Qarya
                 Icon(say, Face(chapter.ending[^1].who), "talk-face");
                 Text(say, chapter.ending[^1].text, "talk-text");
             }
+            if (step == place.steps.Length && place.id == "shop")
+                foreach (var item in config.items.Where(farm.HaniSells))
+                {
+                    var buy = TextButton(Box(window, "buttons"), $"اشتري {item.displayName}: {item.buyPrice} ذهب (عندك {farm.StockOf(item.id)})", "action", () => PurchaseClicked?.Invoke(item.id));
+                    buy.name = $"buy-{item.id}";
+                    buy.AddToClassList("wide");
+                    buy.SetEnabled(farm.State.coins >= item.buyPrice && farm.Room > 0);
+                }
             Text(window, step < place.steps.Length ? $"لما يكمل: {place.perk}" : place.perk, "hint");
         }
 

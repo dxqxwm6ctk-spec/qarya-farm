@@ -2,7 +2,7 @@
 # Rebuild scene and Windows player in one editor launch, then run the automated playtest.
 cd "$(dirname "$0")/.." || exit 1
 U="/c/Program Files/Unity/Hub/Editor/6000.5.0f1-x86_64/Editor/Unity.exe"; R="$(cygpath -m "$PWD")"
-SUITES="${SUITES:-start shops life menus land village decor}"
+SUITES="${SUITES:-start shops life menus land village decor life2}"
 rm -rf Logs/shots Logs/tests.xml
 "$U" -batchmode -quit -projectPath "$R" -executeMethod Qarya.EditorTools.SceneBuilder.BuildAll -logFile "$R/Logs/build.log"; code=$?
 echo "unity $code"; grep -v emory Logs/build.log | grep -E 'error CS|QARYA|^[A-Za-z.]*Exception:|Shader error' | sort -u | head -20

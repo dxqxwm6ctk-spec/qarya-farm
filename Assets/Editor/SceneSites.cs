@@ -95,12 +95,22 @@ namespace Qarya.EditorTools
             var place = at + new Vector3(-1.85f, 0.1f, 0);
             var animal = new GameObject("Donkey").transform;
             animal.position = place;
-            animal.SetParent(pivot, true);
+            press.beast = animal;
+            press.harness = new GameObject("Harness").transform;
+            press.harness.position = place;
+            press.harness.SetParent(pivot, true);
+            press.pasture = new Vector3(12.7f, 0, -2.6f);
+            var touch = animal.gameObject.AddComponent<BoxCollider>();
+            touch.center = new Vector3(0, 0.95f, 0.15f);
+            touch.size = new Vector3(0.6f, 0.9f, 1.5f);
+            MakeSpot(animal.gameObject, Spot.Kind.Donkey, 0, 1.8f);
             press.donkey = Place("donkey_body", place, 0, 1, animal).transform;
+            press.dress = new[] { "donkey_bells", "donkey_blanket", "donkey_crown" }.Select(m => Place(m, place, 0, 1, press.donkey)).ToArray();
             press.legs = new[] { (-1, 1), (1, 1), (-1, -1), (1, -1) }
                 .Select(l => Place("donkey_leg", place + new Vector3(l.Item1 * 0.13f, 0.6f, l.Item2 * 0.3f), 0, 1, animal).transform).ToArray();
             pivot.rotation = Quaternion.Euler(0, 330, 0);
             pivot.SetParent(yard.built.transform, true);
+            animal.SetParent(yard.built.transform, true);
             press.wheel = pivot;
             return press;
         }
@@ -122,6 +132,7 @@ namespace Qarya.EditorTools
                 var hen = Place("hen", yard.At(0.15f + i * 0.42f, -0.75f + i % 2 * 0.45f, 0), i * 100, 0.9f).AddComponent<Animal>();
                 hen.radius = 0.32f;
                 hen.voice = Clip("cluck");
+                Strokable(hen, config, "coop", i, 0.26f);
                 hen.gameObject.SetActive(false);
                 return hen;
             }).ToArray();
@@ -172,6 +183,7 @@ namespace Qarya.EditorTools
                 a.legs = new[] { (-1, 1), (1, 1), (-1, -1), (1, -1) }.Select(l => Place("sheep_leg", new Vector3(l.Item1 * 0.11f, 0.26f, l.Item2 * 0.16f), 0, 1, root).transform).ToArray();
                 a.voice = Clip("sheep");
                 a.voiceVolume = 0.4f;
+                Strokable(a, config, "sheep", i, 0.42f);
                 a.radius = 0.5f; a.speed = 0.45f; a.fastSpeed = 1.1f;
                 root.localScale = Vector3.one * (1.05f + i * 0.06f);
                 root.SetPositionAndRotation(yard.At(new[] { 0.35f, 1.3f, 0.9f }[i], new[] { -0.75f, -0.6f, 0.6f }[i], 0), Quaternion.Euler(0, 160 + i * 70, 0));

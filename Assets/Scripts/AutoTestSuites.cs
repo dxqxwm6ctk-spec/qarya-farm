@@ -81,7 +81,7 @@ namespace Qarya
         IEnumerator Shops()
         {
             yield return SkipIntro();
-            Grant(30, 90_000);
+            Grant(30, 900_000);
             while (game.Farm.GrowStore()) { }
             foreach (var view in game.workshops)
             {
@@ -91,6 +91,7 @@ namespace Qarya
                 Check($"{id}: one tap does not buy", shop.Status == SiteStatus.ForSale);
                 yield return Tap(Over(view.transform, 0.8f));
                 Check($"{id}: bought", shop.Data.owned);
+                for (int i = 0; i < shop.Def.animals; i++) game.Farm.Pet(id, i);
                 yield return new WaitForSeconds(0.7f);
                 yield return Tap(Over(view.transform, 0.8f));
                 Check($"{id}: tapping opens its window", game.hud.PanelOpen);
@@ -156,6 +157,8 @@ namespace Qarya
             switch (View(id))
             {
                 case PressView press when !late:
+                    for (float t = 0; t < 9 && !press.Harnessed; t += Time.deltaTime) yield return null;
+                    yield return new WaitForSeconds(0.5f);
                     float turned = press.wheel.eulerAngles.y;
                     yield return new WaitForSeconds(0.7f);
                     Check("the donkey turns the mill", Mathf.Abs(Mathf.DeltaAngle(turned, press.wheel.eulerAngles.y)) > 5);
@@ -184,6 +187,17 @@ namespace Qarya
                     for (float t = 0; t < 1.6f; t += Time.deltaTime) { most = Mathf.Max(most, Mathf.Abs(Mathf.DeltaAngle(0, dairy.skin.localEulerAngles.z))); yield return null; }
                     Check("the goat skin swings", most > 10);
                     break;
+                case BeesView bees:
+                    var buzz = bees.bees[0].position;
+                    yield return new WaitForSeconds(0.3f);
+                    Check("bees fly around the hives", bees.bees.Count(b => b.gameObject.activeInHierarchy) > 8 && bees.bees[0].position != buzz);
+                    break;
+                case KitchenView kitchen when !late:
+                    for (float t = 0; t < 25 && !kitchen.cook.AtWork; t += Time.deltaTime) yield return null;
+                    Check("teta stands at the stove", kitchen.cook.AtWork && Vector3.Distance(kitchen.cook.transform.position, kitchen.transform.position) < 2);
+                    Check("the fire burns under the pot", kitchen.fire.gameObject.activeInHierarchy && kitchen.steam.emission.enabled);
+                    break;
+                case PantryView pantry: Check("the jar fills up", pantry.jars.Count(j => j.gameObject.activeInHierarchy) == 1); break;
                 case OvenView oven: Check("fire and smoke while baking", oven.fire.gameObject.activeInHierarchy && oven.smoke.emission.enabled && oven.sound.on); break;
             }
         }
@@ -202,8 +216,9 @@ namespace Qarya
                 yield return LookAt(spot.transform.position);
                 Vector2 at = Over(spot.transform, 1);
                 Check($"{spot.name} can be brought on screen", at.x > 90 && at.x < Screen.width - 90 && at.y > 130 && at.y < Screen.height - 60);
-                if (spot.kind is Spot.Kind.Customer or Spot.Kind.Person) continue;
-                bool reachable = new[] { 0.3f, 0.8f, 1.3f }.All(h => Physics.Raycast(game.cam.ScreenPointToRay(Over(spot.transform, h)), out var hit) && hit.collider.GetComponentInParent<Spot>() == spot);
+                if (spot.kind is Spot.Kind.Customer or Spot.Kind.Person or Spot.Kind.Donkey or Spot.Kind.Animal) continue;
+                bool reachable = new[] { 0.3f, 0.8f, 1.3f }.All(h => Physics.RaycastAll(game.cam.ScreenPointToRay(Over(spot.transform, h))).OrderBy(hit => hit.distance)
+                    .Select(hit => hit.collider.GetComponentInParent<Spot>()).First(s => !s || s.kind is not (Spot.Kind.Person or Spot.Kind.Customer)) == spot); // people walk on
                 Check($"{spot.name} is not covered by another place", reachable);
             }
             yield return LookAt(game.rig.focus);
@@ -256,7 +271,8 @@ namespace Qarya
             yield return Shot("life_5_night");
 
             var before = game.cam.transform.position;
-            Vector2 ground = new Vector2(Screen.width * 0.7f, Screen.height * 0.93f);
+            var ground = Enumerable.Range(0, 200).Select(i => new Vector2(Screen.width * (0.3f + i % 20 * 0.03f), Screen.height * (0.35f + i / 20 * 0.05f)))
+                .First(p => !game.hud.IsOverUi(p) && Physics.OverlapSphere(game.cam.ScreenPointToRay(p).GetPoint(-game.cam.transform.position.y / game.cam.ScreenPointToRay(p).direction.y), 0.1f).Length == 0 && !Physics.Raycast(game.cam.ScreenPointToRay(p)));
             Send(ground, UnityEngine.InputSystem.TouchPhase.Began); yield return Frames();
             Send(ground + new Vector2(-150, -60), UnityEngine.InputSystem.TouchPhase.Moved); yield return Frames();
             Send(ground + new Vector2(-150, -60), UnityEngine.InputSystem.TouchPhase.Ended); yield return Frames();
@@ -361,7 +377,7 @@ namespace Qarya
             yield return Shot("land_3_fields_ripe");
             yield return CloseUp("land_4_crops_close", game.lands[0].transform.position + Vector3.up * 0.3f, new Vector3(-4.2f, 4.6f, -5f));
             for (int p = 6; p < 18; p++) { yield return LookAt(game.plots[p].transform.position); yield return Tap(PlotPos(p)); }
-            Check("every new plot can be reached and harvested", State.plots.Skip(6).All(p => p.cropId == "") && crops.All(c => game.Farm.StockOf(c.id) > 0));
+            Check("every new plot can be reached and harvested", State.plots.Skip(6).All(p => p.cropId == "") && crops.All(c => game.Farm.StockOf(c.id) + game.Farm.StockOf(FarmLogic.Golden(c.id)) > 0));
 
             yield return Visit(game.stall, 1);
             yield return new WaitForSeconds(0.4f);
@@ -392,6 +408,130 @@ namespace Qarya
             yield return new WaitForSeconds(1);
             Check("a recipe leads to its place", !game.hud.PanelOpen && Over(View("coop").transform, 1).x > 200);
             yield return Shot("land_8_all");
+        }
+
+        /// <summary>Manure, golden crops, strokes, the donkey, bees and flowers, Hani's meat, the bus and the map.</summary>
+        IEnumerator FarmLife()
+        {
+            yield return SkipIntro();
+            Grant(30, 200_000);
+            State.store = 6;
+            foreach (var id in new[] { "coop", "sheep", "press", "bees", "kitchen", "pantry" }) Shop(id).Buy();
+            for (int i = 3; i < State.trees.Count; i++) game.Farm.BuyTree(i);
+            Give("wheat", 40);
+            Shop("coop").Start(Shop("coop").Def.recipes[0]);
+            Wait(60);
+            yield return Visit(View("coop"));
+            Check("animals leave manure", State.manure == 1 && Element("manure") != null);
+            State.manure = 5;
+            yield return LookAt(game.rig.focus);
+            yield return Swipe(new[] { 0, 1, 2, 3, 4, 5 });
+            yield return Click("manure");
+            yield return Swipe(new[] { 0, 1, 2 });
+            Check("a swipe spreads manure", State.manure == 2 && State.plots.Take(3).All(p => p.rich) && !State.plots[3].rich);
+            for (int i = 0; i < 6; i++) State.plots[i].gold = i % 2 == 0;
+            Wait(30);
+            yield return new WaitForSeconds(1.6f);
+            yield return CloseUp("life2_1_golden", game.plots[1].transform.position + Vector3.up * 0.4f, new Vector3(-3.5f, 3.9f, -4.6f));
+            int before = game.Farm.StockOf("wheat");
+            yield return Click("seed-wheat");
+            yield return Swipe(new[] { 0, 1, 2, 3, 4, 5 });
+            Check("manure doubles and gold comes in", game.Farm.StockOf("gold_wheat") == 5 && game.Farm.StockOf("wheat") == before + 4);
+
+            // Strokes.
+            var coop = (CoopView)View("coop");
+            yield return LookAt(coop.transform.position);
+            yield return new WaitForSeconds(0.5f);
+            int points = game.Farm.PetPoints("coop");
+            for (int i = 0; i < 3; i++) { yield return Tap(Over(coop.hens[i].transform, 0.25f)); if (i == 0) yield return Shot("life2_2_stroke"); if (game.hud.PanelOpen) yield return Click("close"); }
+            Check("hens like to be stroked", game.Farm.PetPoints("coop") > points);
+            for (int i = 0; i < 30; i++) { Wait(1000); game.Farm.Pet("coop", i % 3); }
+            Check("affection brings luck", game.Farm.PetLuck("coop") >= 21);
+
+            // The donkey grazes when there is no work, answers a tap and wears bells.
+            var press = (PressView)View("press");
+            yield return LookAt(press.transform.position);
+            for (float t = 0; t < 14 && (press.Harnessed || Vector3.Distance(press.beast.position, press.pasture) > 1.2f); t += Time.deltaTime) yield return null;
+            Check("the idle donkey goes to graze", !press.Harnessed && Vector3.Distance(press.beast.position, press.pasture) < 1.3f);
+            yield return Tap(Over(press.beast, 0.9f));
+            yield return new WaitForSeconds(0.4f);
+            Check("a tap opens the donkey's window", game.hud.PanelOpen);
+            yield return Click("name-1");
+            for (int i = 0; i < 3; i++) yield return Click("dress");
+            Check("it has a name and nice things", State.donkeyName == "مشمش" && State.donkey == 3 && press.dress.All(d => d.activeInHierarchy));
+            yield return Shot("life2_3_donkey_window");
+            yield return Click("close");
+            yield return CloseUp("life2_4_donkey", press.beast.position + Vector3.up * 0.7f, new Vector3(-2.4f, 2.2f, -3.2f));
+            Give("olive", 8);
+            Shop("press").Start(Shop("press").Def.recipes[0]);
+            for (float t = 0; t < 14 && !press.Harnessed; t += Time.deltaTime) { if (Shop("press").Current == null) { Give("olive", 4); Shop("press").Start(Shop("press").Def.recipes[0]); } yield return null; }
+            Check("and it comes back to work", press.Harnessed);
+
+            // Fruit, bees, kitchen and pantry.
+            Wait(500);
+            yield return new WaitForSeconds(0.6f);
+            yield return LookAt(new Vector3(1.5f, 0, -8));
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("life2_5_orchard");
+            foreach (var tree in game.trees.Skip(3))
+            {
+                string fruit = game.config.trees[tree.spot.index].itemId;
+                Check($"{fruit} shows its fruit", tree.ripe.activeInHierarchy);
+                yield return Visit(tree, 1.1f);
+                Check($"{fruit} is picked with a tap", game.Farm.StockOf(fruit) == game.config.trees[tree.spot.index].yield);
+            }
+            Wait(500);
+            Check("trees and flowers help the bees", game.Farm.BeeFriends >= 4 && game.Farm.BeeBonus >= 1);
+            Give("mint", 3);
+            Shop("bees").Start(Shop("bees").Def.recipes[0]);
+            yield return new WaitForSeconds(1);
+            yield return CloseUp("life2_6_bees_and_vine", new Vector3(-6.3f, 0.9f, 8.2f), new Vector3(-6.2f, 5.6f, -8f));
+
+            // Hani's meat for the mansaf.
+            foreach (var p in game.config.places) while (!game.Farm.Restored(p.id)) { foreach (var i in p.steps[game.Farm.PlaceStep(p)].items) Give(i.id, i.count); if (!game.Farm.Restore(p)) break; }
+            game.hud.OpenPlace(1);
+            yield return Click("buy-meat");
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("life2_7_hani");
+            Check("Hani sells meat", game.Farm.StockOf("meat") == 1);
+            yield return Click("close");
+            Give("jameed", 1); Give("bread", 2);
+            game.hud.OpenWorkshop(View("kitchen").spot.index);
+            yield return Click("recipe-mansaf");
+            yield return Click("work-start");
+            Check("teta cooks a mansaf", Shop("kitchen").Current?.output == "mansaf");
+            yield return Click("close");
+
+            // The bus.
+            yield return LookAt(game.bus.transform.position);
+            for (float t = 0; t < 12 && !game.bus.Parked; t += Time.deltaTime) yield return null;
+            Check("the bus waits at its stop", game.bus.Parked && game.Farm.Bus.phase == BusPhase.Loading);
+            foreach (var c in State.bus.crates.Take(3)) Give(c.item, c.count);
+            yield return Tap(Over(game.bus.transform, 1));
+            for (int i = 0; i < 2; i++) yield return Click($"crate-{i}");
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("life2_8_bus_window");
+            yield return Click("close");
+            yield return new WaitForSeconds(0.4f);
+            yield return Shot("life2_9_bus");
+            yield return CloseUp("life2_9_bus_close", game.bus.transform.position + Vector3.up, new Vector3(-5.2f, 4.2f, -6.4f));
+            for (int i = 0; i < 4; i++) { Give(State.bus.crates[i].item, State.bus.crates[i].full ? 0 : State.bus.crates[i].count); game.Farm.FillCrate(i); }
+            Check("with the last crate it leaves", game.Farm.Bus.phase == BusPhase.Selling);
+            for (float t = 0; t < 20 && game.bus.bus.gameObject.activeSelf; t += Time.deltaTime) yield return null;
+            Check("it drives out of sight", !game.bus.bus.gameObject.activeSelf);
+            Wait(game.config.bus.awaySeconds);
+            for (float t = 0; t < 20 && !game.bus.Parked; t += Time.deltaTime) yield return null;
+            int coins = State.coins, pay = State.bus.coins, pieces = State.decor.Count;
+            yield return Tap(Over(game.bus.transform, 1));
+            Check("it brings money and a gift", State.coins >= coins + pay && State.decor.Count == pieces + 1);
+
+            yield return Click("level");
+            yield return new WaitForSeconds(0.5f);
+            Check("the level opens the map", game.hud.PanelOpen);
+            yield return Shot("life2_10_map");
+            yield return Click("close");
+            yield return Reopen();
+            Check("all of it is saved", State.donkey == 3 && State.donkeyName == "مشمش" && game.Farm.PetHearts("coop") >= 3 && State.trees[6].owned);
         }
 
         PlaceView Ruin(string id) => game.places.First(p => game.config.places[p.spot.index].id == id);
@@ -551,7 +691,7 @@ namespace Qarya
             yield return Click("decor-store");
 
             // A garden with every piece.
-            var spots = new[] { (-4.5f, -6.5f), (-4.5f, -5f), (-6f, -6f), (-6f, -4.2f), (6.5f, -7.5f), (8f, -8f), (9.5f, -9f), (11f, -8f), (7.5f, -10f), (5.5f, -9.5f), (12.5f, -5.5f), (13f, -3f), (14f, -7.5f) };
+            var spots = new[] { (-4.5f, -6.5f), (-4.5f, -5f), (-6f, -6f), (-6f, -4.2f), (6.5f, -7.5f), (14.6f, -7f), (9.5f, -9f), (11f, -8f), (7.5f, -10f), (7.2f, -6.0f), (12.5f, -5.5f), (13f, -0.6f), (8f, -8f) };
             for (int i = 0; i < game.config.decor.Length; i++) game.Farm.PlaceDecor(game.config.decor[i], spots[i].Item1, spots[i].Item2, 4);
             State.coins += 10_000;
             yield return Frames();

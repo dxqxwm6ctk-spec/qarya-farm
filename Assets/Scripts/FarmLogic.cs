@@ -40,6 +40,7 @@ namespace Qarya
                 if (!string.IsNullOrEmpty(p.cropId) && config.Crop(p.cropId) == null) p.cropId = "";
             foreach (var o in State.orders)
                 if (o.lines.Any(l => config.Item(l.cropId) == null)) o.lines.Clear();
+            if (State.bus.crates.Any(c => config.Item(c.item) == null)) State.bus = new BusData();
             State.decor.RemoveAll(d => config.Decor(d.id) == null);
             State.house = Math.Clamp(State.house, 0, Math.Max(0, config.house.Length - 1));
             State.stock.RemoveAll(s => config.Item(s.cropId) == null);
@@ -83,6 +84,7 @@ namespace Qarya
         {
             foreach (var w in Workshops) w.Settle();
             FillOrders();
+            RunBus();
             FinishGoals();
             FindPhotos();
             bool any = changed;
@@ -223,7 +225,8 @@ namespace Qarya
             if (crop == null || State.level < crop.level || Status(plot) != PlotStatus.Empty || !Pay(SeedCost(cropId))) return false;
             State.plots[plot].cropId = cropId;
             State.plots[plot].plantedAtMs = nowMs();
-            State.plots[plot].watered = false;
+            State.plots[plot].watered = State.plots[plot].rich = false;
+            State.plots[plot].gold = GoldLuck(config.goldCropOneIn);
             Count("plant");
             Count($"plant:{cropId}");
             return true;
@@ -232,11 +235,14 @@ namespace Qarya
         /// <summary>Returns what the plot gave, or null when nothing was ripe.</summary>
         public Stack Harvest(int plot)
         {
-            if (Status(plot) != PlotStatus.Ripe || Room < 1) return null;
-            int xp = CropAt(plot).xp;
-            var got = new Stack(State.plots[plot].cropId, 1);
-            State.plots[plot].cropId = "";
+            var p = State.plots[plot];
+            int count = p.rich ? 2 : 1;
+            if (Status(plot) != PlotStatus.Ripe || Room < count) return null;
+            int xp = CropAt(plot).xp * (p.gold ? 3 : 1);
+            var got = new Stack(p.gold ? Golden(p.cropId) : p.cropId, count);
             Gain(got.id, got.count);
+            if (p.gold) { Count("golden", count); Count($"get:{p.cropId}", count); }
+            p.cropId = "";
             Count("harvest");
             AddXp(xp);
             return got;

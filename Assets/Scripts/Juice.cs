@@ -6,7 +6,7 @@ namespace Qarya
     public class Juice : MonoBehaviour
     {
         public AudioSource effects, music, nightMusic, ambience;
-        public AudioClip plant, harvest, coins, deny, levelUp, goal, click, splash, talk, build, photo, moment;
+        public AudioClip plant, harvest, coins, deny, levelUp, goal, click, splash, talk, build, photo, moment, love, bray;
         public ParticleSystem dirt, grain, sparkle, olives, drops;
         public Person[] villagers;
         public DayCycle day;
@@ -26,6 +26,7 @@ namespace Qarya
         public void Harvest(Vector3 at) { Play(harvest, 0.8f); Burst(grain, at + Vector3.up * 0.6f, 26); }
         public void Olives(Vector3 at) => Burst(olives, at, 34);
         public void Sold(Vector3 at) { Play(coins, 0.7f); Burst(sparkle, at + Vector3.up * 1.6f, 36); foreach (var v in villagers) v.Cheer(); }
+        public void Golden(Vector3 at) { Play(goal, 0.7f); Burst(sparkle, at + Vector3.up * 0.5f, 50); }
         public void LevelUp() { Play(levelUp, 0.8f); foreach (var v in villagers) v.Cheer(); }
         public void Goal() => Play(goal, 0.7f);
         public void Click() => Play(click, 0.5f);
@@ -33,6 +34,8 @@ namespace Qarya
         public void Build(Vector3 at) { Play(build, 0.9f); Burst(dirt, at + Vector3.up * 0.4f, 40); }
         public void Photo() => Play(photo, 0.8f);
         public void Moment() => Play(moment, 0.8f);
+        public void Love() => Play(love, 0.6f);
+        public void Bray() => Play(bray, 0.4f);
         public void Deny() => Play(deny, 0.6f);
 
         void Play(AudioClip clip, float volume)

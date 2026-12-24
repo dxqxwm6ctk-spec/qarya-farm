@@ -9,6 +9,8 @@ namespace Qarya
     {
         public event Action GoalClicked, GuideSkipped;
         public string Seed { get; private set; } = "wheat";
+        /// <summary>True while touches on growing plots spread manure.</summary>
+        public bool Spreading { get; private set; }
         Vector2 handAt;
         float handSince;
         VisualElement skipGuide;
@@ -32,9 +34,9 @@ namespace Qarya
                 bool open = crop.level <= farm.State.level;
                 if (!open && nextShown) continue;
                 nextShown |= !open;
-                var button = new Button(() => { Seed = crop.id; RefreshSeeds(); }) { name = $"seed-{crop.id}" };
+                var button = new Button(() => { Seed = crop.id; Spreading = false; RefreshSeeds(); }) { name = $"seed-{crop.id}" };
                 button.AddToClassList("seed");
-                button.EnableInClassList("seed-on", crop.id == Seed);
+                button.EnableInClassList("seed-on", crop.id == Seed && !Spreading);
                 button.SetEnabled(open);
                 Icon(button, config.Item(crop.id).icon, "seed-icon");
                 var cost = Box(button, "seed-cost");
@@ -42,6 +44,15 @@ namespace Qarya
                 Text(cost, open ? farm.SeedCost(crop.id).ToString() : $"مستوى {crop.level}", "seed-text");
                 seeds.Add(button);
             }
+            if (farm.State.manure == 0) Spreading = false;
+            if (farm.CounterOf("batch:coop") + farm.CounterOf("batch:sheep") == 0) return;
+            var dung = new Button(() => { Spreading = !Spreading; RefreshSeeds(); }) { name = "manure" };
+            dung.AddToClassList("seed");
+            dung.EnableInClassList("seed-on", Spreading);
+            dung.SetEnabled(farm.State.manure > 0);
+            Icon(dung, manureIcon, "seed-icon");
+            Text(Box(dung, "seed-cost"), $"×{farm.State.manure}", "seed-text");
+            seeds.Add(dung);
         }
 
         // ---------- goal ----------

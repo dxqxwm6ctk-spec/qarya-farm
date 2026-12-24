@@ -111,7 +111,7 @@ namespace Qarya
                     card.AddToClassList("card-waiting");
                     Text(card, "زبون جاي بالطريق", "card-name");
                     var wait = Text(card, "", "card-wait");
-                    live += () => wait.text = $"{farm.OrderSecondsLeft(order)} ثانية";
+                    live += () => wait.text = Lasting(farm.OrderSecondsLeft(order));
                     continue;
                 }
                 card.EnableInClassList("card-gold", order.Gold);

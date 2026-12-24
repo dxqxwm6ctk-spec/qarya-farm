@@ -8,8 +8,9 @@ namespace Qarya
     public class AwayReport
     {
         public int minutes, plots, trees, newOrders;
+        public bool bus;
         public List<Stack> made = new List<Stack>();
-        public bool Any => plots + trees + newOrders + made.Count > 0;
+        public bool Any => bus || plots + trees + newOrders + made.Count > 0;
     }
 
     /// <summary>Levels, goals, achievements and the look back after a break.</summary>
@@ -112,6 +113,7 @@ namespace Qarya
                 w.Settle();
                 foreach (var g in w.Data.done.Skip(before).GroupBy(o => o)) Away.made.Add(new Stack(g.Key, g.Count() * w.Recipe(g.Key).count));
             }
+            Away.bus = Bus.phase == BusPhase.Selling && BusSecondsLeft == 0;
             Away.newOrders = State.orders.Count(o => o.Waiting && OrderSecondsLeft(o) == 0);
         }
     }

@@ -27,7 +27,7 @@ namespace Qarya
 
         public FarmLogic Farm { get; private set; }
 
-        enum Drag { None, Plant, Harvest, Water, Pan, Decor }
+        enum Drag { None, Plant, Harvest, Water, Feed, Pan, Decor }
         Drag drag;
         bool wasPressed, awayShown, resetting;
         Vector2 lastPos;
@@ -42,6 +42,7 @@ namespace Qarya
             Farm.Achieved += (a, step) => hud.Notice(hud.trophyIcon, a.title, $"{a.text}: {a.targets[step - 1]}");
             hud.Bind(config, Farm);
             StartVillage();
+            StartLife();
             hud.SellClicked += (item, amount) => Earned(Farm.Sell(item, amount));
             hud.DeliverClicked += Deliver;
             hud.StartClicked += Load;
@@ -66,6 +67,7 @@ namespace Qarya
             for (int i = 0; i < crates.Length; i++) crates[i].SetActive(i < Farm.State.store);
             customers.Refresh(config, Farm);
             UpdateVillage();
+            UpdateLife();
             if (rig.InIntro) hud.ShowIntro(rig.IntroProgress);
             else if (!awayShown)
             {
@@ -91,7 +93,7 @@ namespace Qarya
                 var shop = Farm.Workshops[w.spot.index];
                 var status = shop.Status;
                 var product = status == SiteStatus.Ready ? config.Item(shop.Data.done[0]).icon : null;
-                SiteBadge(n++, w.spot, status, shop.Def.level, shop.Def.price, product, status == SiteStatus.Busy ? $"{shop.SecondsLeft} ث" : "");
+                SiteBadge(n++, w.spot, status, shop.Def.level, shop.Def.price, product, status == SiteStatus.Busy ? Hud.Clock(shop.SecondsLeft) : "");
             }
             for (int i = 0; i < Farm.State.orders.Count; i++)
             {
@@ -108,6 +110,7 @@ namespace Qarya
             bool canWater = Farm.State.level >= config.waterLevel;
             hud.Badge(n++, OnScreen(well.transform.position + Vector3.up * well.badgeHeight), canWater ? hud.canIcon : null, canWater ? $"{Farm.State.water}/{Farm.WaterMax}" : "", false);
             VillageBadges(ref n);
+            LifeBadges(ref n);
             Guide();
         }
 
@@ -119,7 +122,7 @@ namespace Qarya
                 bool next = !Farm.Restored(def.id) && config.places.TakeWhile(d => d != def).All(d => Farm.Restored(d.id));
                 var at = OnScreen(p.transform.position + Vector3.up * p.spot.badgeHeight);
                 bool open = next && Farm.PlaceOpen(def);
-                hud.Badge(n++, at, open ? hud.hammerIcon : null, next && !open ? $"مستوى {def.level}" : "", open && Farm.CanRestore(def));
+                hud.Badge(n++, at, open ? hud.hammerIcon : null, next && !open && def.level - Farm.State.level is > 0 and <= 4 ? $"مستوى {def.level}" : "", open && Farm.CanRestore(def));
             }
             bool grow = Farm.NextHouse is { } h && h.level <= Farm.State.level && h.price <= Farm.State.coins;
             hud.Badge(n++, OnScreen(house.transform.position + Vector3.up * 4.2f), grow ? hud.hammerIcon : null, "", grow);
@@ -130,7 +133,7 @@ namespace Qarya
             var at = OnScreen(spot.transform.position + Vector3.up * spot.badgeHeight);
             switch (status)
             {
-                case SiteStatus.Locked: hud.Badge(index, at, null, $"مستوى {level}", false); break;
+                case SiteStatus.Locked: hud.Badge(index, at, null, level - Farm.State.level > 4 ? "" : $"مستوى {level}", false); break;
                 case SiteStatus.ForSale: hud.Badge(index, at, hud.coinIcon, price.ToString(), false); break;
                 case SiteStatus.Ready: hud.Badge(index, at, product, "", true); break;
                 default: hud.Badge(index, at, null, working, false); break;
@@ -176,6 +179,10 @@ namespace Qarya
             }
 
             var spot = hit.collider.GetComponentInParent<Spot>();
+            // Animals live inside the box of their workshop.
+            if (began && spot && spot.kind == Spot.Kind.Workshop)
+                foreach (var inside in Physics.RaycastAll(cam.ScreenPointToRay(pos)))
+                    if (inside.collider.TryGetComponent<Spot>(out var beast) && (beast.kind == Spot.Kind.Donkey || beast.kind == Spot.Kind.Animal && beast.index == spot.index)) { spot = beast; break; }
             if (spot) { if (began) Tap(spot); return; }
             var plot = hit.collider.GetComponentInParent<PlotView>();
             if (plot) TouchPlot(plot, began);
@@ -187,9 +194,20 @@ namespace Qarya
             var status = Farm.Status(plot.index);
             if (began)
             {
-                drag = status == PlotStatus.Empty ? Drag.Plant : status == PlotStatus.Ripe ? Drag.Harvest : Farm.State.water > 0 && !Farm.State.plots[plot.index].watered ? Drag.Water : Drag.None;
+                drag = hud.Spreading && status == PlotStatus.Growing ? Drag.Feed : status == PlotStatus.Empty ? Drag.Plant : status == PlotStatus.Ripe ? Drag.Harvest : Farm.State.water > 0 && !Farm.State.plots[plot.index].watered ? Drag.Water : Drag.None;
                 if (status == PlotStatus.Growing && drag == Drag.None)
-                    Float(plot.transform, $"باقي {Farm.SecondsLeft(plot.index)} ثانية");
+                    Float(plot.transform, $"باقي {Hud.Lasting(Farm.SecondsLeft(plot.index))}");
+            }
+
+            if (drag == Drag.Feed && status == PlotStatus.Growing)
+            {
+                if (Farm.Enrich(plot.index))
+                {
+                    juice.Plant(plot.transform.position);
+                    Changed(plot.transform, "غلّة مضاعفة!");
+                }
+                else if (began) Float(plot.transform, Farm.State.manure == 0 ? "أطعم الدجاج والغنم، وبيجيك سماد" : "عليه سماد");
+                return;
             }
 
             if (drag == Drag.Plant && status == PlotStatus.Empty)
@@ -207,7 +225,7 @@ namespace Qarya
                 juice.Water(plot.transform.position);
                 Save();
             }
-            else if (drag == Drag.Harvest && status == PlotStatus.Ripe && Farm.Room == 0)
+            else if (drag == Drag.Harvest && status == PlotStatus.Ripe && Farm.Room < (Farm.State.plots[plot.index].rich ? 2 : 1))
             {
                 if (began) Full(plot.transform);
             }
@@ -215,7 +233,9 @@ namespace Qarya
             {
                 juice.Harvest(plot.transform.position);
                 hud.FlyItem(ToScreen(plot.transform), got.id, got.count);
-                rig.Kick(0.5f);
+                bool gold = got.id.StartsWith("gold_");
+                rig.Kick(gold ? 1 : 0.5f);
+                if (gold) juice.Golden(plot.transform.position);
                 Changed(plot.transform, $"+{got.count} {config.Item(got.id).displayName}");
             }
         }
@@ -231,6 +251,9 @@ namespace Qarya
                 case Spot.Kind.Home: hud.OpenFriend(spot.index); break;
                 case Spot.Kind.House: hud.OpenHouse(); break;
                 case Spot.Kind.Person: TapPerson(spot); break;
+                case Spot.Kind.Animal: TapAnimal(spot); break;
+                case Spot.Kind.Donkey: TapDonkey(); break;
+                case Spot.Kind.Bus: TapBus(); break;
                 case Spot.Kind.Tree: TapTree(spot); break;
                 case Spot.Kind.Workshop: TapWorkshop(spot); break;
                 case Spot.Kind.Well: TapWell(); break;
@@ -273,12 +296,12 @@ namespace Qarya
                 case SiteStatus.ForSale:
                     if (Confirmed(spot, def.price) && Farm.BuyTree(spot.index)) Bought(at, "مبروك الشجرة!");
                     break;
-                case SiteStatus.Busy: Float(at, $"باقي {Farm.TreeSecondsLeft(spot.index)} ثانية"); break;
+                case SiteStatus.Busy: Float(at, $"باقي {Hud.Lasting(Farm.TreeSecondsLeft(spot.index))}"); break;
                 case SiteStatus.Ready:
                     var got = Farm.PickTree(spot.index);
                     if (got == null) { Full(at); break; }
                     trees.First(t => t.spot == spot).Shake();
-                    juice.Olives(at.position + Vector3.up * 1.7f);
+                    if (def.itemId == "olive") juice.Olives(at.position + Vector3.up * 1.7f);
                     Gained(at, got.id, got.count);
                     break;
             }

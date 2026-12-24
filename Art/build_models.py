@@ -1083,3 +1083,132 @@ for i in range(8): ball("red", (0, 0, .06 - i * .06), .36 - i * .043, .55, 3)
 export("item_heart", ground=False)
 folk("groom", "white", vest="black", sash="gold2", head="agal", cloth="white", hair="lash", tache="lash"); folk("bride", "white", sash="red", trim=["red", "gold", "red"], head="scarf", cloth="white", hair="lash", woman=True)
 cyl("wood", (0, 0, -.05), .07, 1.2, 10); box("iron", (0, 0, .52), (.62, .26, .28), bevel=.05); box("steel", (.33, 0, .52), (.1, .3, .32), bevel=.03); export("item_hammer", ground=False)
+
+# ---------- batch 4: orchard ----------
+COLORS.update(figleaf="4C8A3E", figleaf2="6BA84C", lemonleaf="3E8E46", lemonleaf2="68B254", pomleaf="6FA03A", pomleaf2="8DBB4B", figfruit="6B3A63", lemonfruit="FFD93B", pomfruit="D8342F", grapes="7A3F8E", grapes2="9A5CB0", honey="F2A41C", busblue="3E7FB5", glass="A9D8E6", pickle="8FA84A", jam="8A2F4A", molasses="5B1626", lid="C9A05A")
+WIND.update(("figleaf", "figleaf2", "lemonleaf", "lemonleaf2", "pomleaf", "pomleaf2"))
+def fruit_tree(name, seed, leaves, count, size, wide, tall, bloom, unripe, ripe, r, squash=1.0, stems=1):
+    R.seed(seed)
+    if ONLY and not (name + "_tree").startswith(tuple(ONLY)) and not any(q.startswith(name + "_") for q in ONLY): return
+    for k in range(stems + 2):
+        a = k / (stems + 2) * math.tau; cyl("trunk2" if k % 2 else "trunk", (.07 * stems * math.cos(a), .07 * stems * math.sin(a), .45), .13, 1.0, 6, (U(-.2, .2), U(-.2, .2), 0), .08)
+    for k in range(4): a = k / 4 * math.tau + .3; cyl("trunk", (.22 * math.cos(a), .22 * math.sin(a), 1.05), .075, .7, 5, (0, .65, a), .04)
+    centres = [((0, 0, tall), .6)] + [((wide * math.cos(k / 6 * math.tau + U(-.2, .2)), wide * math.sin(k / 6 * math.tau), tall - U(.15, .55)), U(.42, .55)) for k in range(6)]
+    for c, r_ in centres: ball(leaves[0], c, r_ * .78, .9, 1, .05)
+    foliage(leaves, centres, count, size, size * 1.7); sway = lambda c: max(0, c.z - .9) / 3; export(name + "_tree", wind=sway, reach=1.0)
+    for part, colours, n, k_ in (("blossom", bloom, 60, .55), ("green", unripe, 38, .75), ("fruit", ripe, 46, 1)):
+        for _ in range(n):
+            c, q = R.choice(centres); d = Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(-.05, .8))).normalized(); ball(R.choice(colours), Vector(c) + d * q * 1.08, r * k_, squash, 2)
+        export(f"{name}_{part}", wind=sway, ao=.1)
+fruit_tree("fig", 41, ["figleaf", "figleaf2", "figleaf"], 760, .17, .72, 1.75, ["figleaf2", "pomleaf2"], ["pomleaf2", "figleaf2"], ["figfruit", "figfruit", "plum"], .085, 1.15, 2)
+fruit_tree("lemon", 43, ["lemonleaf", "lemonleaf2", "lemonleaf"], 1500, .08, .58, 1.8, ["white", "cream"], ["pomleaf2", "lemonleaf2"], ["lemonfruit", "lemonfruit", "yellow"], .085, 1.25)
+fruit_tree("pomegranate", 47, ["pomleaf", "pomleaf2", "pomleaf"], 1500, .07, .62, 1.6, ["poppy", "fire2"], ["blush", "pomleaf2"], ["pomfruit", "pomfruit", "poppy"], .115, .95, 3)
+R.seed(53)
+for x in (-1.1, 1.1):
+    for y in (-.8, .8): cyl("wood2", (x, y, 1.05), .06, 2.1, 8)
+for y in (-.8, .8): cyl("wood", (0, y, 2.1), .05, 2.6, 7, (0, math.pi / 2, 0))
+for i in range(6): cyl("wood", (-1.1 + i * .44, 0, 2.17), .035, 2.0, 6, (math.pi / 2, 0, 0))
+for x, y in ((-1.1, .8), (1.1, -.8)): cyl("trunk", (x + .1, y, .9), .07, 1.8, 6, (U(-.06, .06), U(-.06, .06), 0), .05); cyl("trunk2", (x + .02, y - .08, 1.0), .045, 1.9, 6, (.05, .07, 0))
+vine = [((-1.0 + (i % 6) * .4, -.75 + (i // 6) * .5, 2.27 + U(-.05, .05)), U(.22, .3)) for i in range(24)]; foliage(["vineleaf", "tomatoleaf", "vineleaf"], vine, 1100, .09, .16)
+box("cream", (0, 0, .04), (1.6, 1.1, .06)); box("red", (0, 0, .05), (1.4, .9, .06)); sway = lambda c: .2 if c.z > 2 else 0; export("grape_tree", wind=sway)
+BUNCH = [(-.9 + (i % 5) * .45 + U(-.06, .06), -.6 + (i // 5) * .6 + U(-.08, .08)) for i in range(15)]
+for x, y in BUNCH: ball("pomleaf2", (x, y, 2.08), .05, 1, 1)
+export("grape_blossom", wind=sway, ao=.1)
+for colours, n, name in ((("pomleaf2", "mintl2"), 9, "grape_green"), (("grapes", "grapes2"), 16, "grape_fruit")):
+    for x, y in BUNCH:
+        for k in range(n): q = (1 - k / n) * .085; a = k * 2.4; ball(R.choice(colours), (x + q * math.cos(a), y + q * math.sin(a), 2.08 - k * (.022 if n > 9 else .028)), .05, 1, 1)
+    export(name, wind=sway, ao=.2)
+def one(name, *what): 
+    for w in what: w()
+    export(name, ao=.3, ground=False)
+one("item_fig", *[lambda x=x, z=z, t=t: (ball("figfruit", (x, 0, z), .2, 1.1, 3), cyl("figleaf2", (x + t, 0, z + .24), .035, .14, 7, (0, t * 2, 0), .02)) for x, z, t in ((-.2, 0, -.05), (.2, .02, .05), (0, .3, 0))])
+one("item_lemon", *[lambda x=x, z=z, y=y: (ball("lemonfruit", (x, y, z), .2, .92, 3, stretch=1.2), ball("lemonfruit", (x + .24, y, z), .06, .9, 2), box("lemonleaf", (x - .2, y, z + .14), (.18, .02, .09), (0, -.5, 0), .01)) for x, z, y in ((-.22, 0, 0), (.2, 0, .02), (0, .3, .05))])
+one("item_pomegranate", lambda: ball("pomfruit", (-.18, .05, .05), .29, .95, 3), lambda: [box("poppy", (-.18 + .06 * math.cos(a), .05 + .06 * math.sin(a), .36), (.035, .035, .12), (.3 * math.sin(a), .3 * math.cos(a), 0), 0) for a in (0, 1.26, 2.5, 3.8, 5)],
+    lambda: ball("pomfruit", (.28, -.12, -.04), .24, .9, 3), lambda: cyl("cream", (.29, -.3, -.02), .19, .05, 20, (math.pi / 2 - .2, 0, 0)), lambda: [ball(R.choice(["pomfruit", "poppy"]), (.29 + U(-.14, .14), -.34, -.02 + U(-.13, .13)), .036, 1, 1) for _ in range(30)])
+one("item_grape", lambda: [ball(R.choice(["grapes", "grapes2"]), ((1 - k / 34) * .27 * math.cos(k * 2.4), (1 - k / 34) * .2 * math.sin(k * 2.4) - .02, .3 - k * .024), .085, 1, 2) for k in range(34)], lambda: cyl("trunk", (0, 0, .42), .025, .2, 6), lambda: box("vineleaf", (.18, 0, .42), (.3, .03, .24), (0, .3, 0), .06))
+
+# bees
+R.seed(59)
+def hive(x, y, turn):
+    c, n = math.cos(turn), math.sin(turn); P = lambda a, b, z: (x + a * c - b * n, y + a * n + b * c, z)
+    for a in (-.2, .2):
+        for b in (-.18, .18): box("wood2", P(a, b, .16), (.06, .06, .32), (0, 0, turn), 0)
+    box("cream", P(0, 0, .5), (.56, .5, .36), (0, 0, turn), .02); box(R.choice(["mint", "gold2", "blue"]), P(0, 0, .78), (.54, .48, .2), (0, 0, turn), .02); box("steel", P(0, 0, .92), (.64, .58, .07), (0, 0, turn), .02)
+    box("dark", P(0, -.26, .37), (.24, .02, .04), (0, 0, turn), 0); box("wood", P(0, -.32, .33), (.36, .14, .03), (0, 0, turn), 0)
+for i, (x, y, q) in enumerate(((-.95, .35, .12), (0, .55, 0), (.95, .35, -.12))): hive(x, y, q)
+for x in (-1.6, 1.6, -.5, .5): flowers_on(x, -.55 if abs(x) < 1 else -.1, .12, .55)
+foliage(["purple", "grapes2", "green2"], [((-1.55, .7, .3), .24), ((1.55, .7, .3), .24)], 240, .03, .16)
+box("wood", (1.45, -1.05, .28), (.7, .45, .06)); [box("wood2", (1.45 + a * .28, -1.05 + b * .16, .13), (.05, .05, .26), bevel=0) for a in (-1, 1) for b in (-1, 1)]
+export("bees", wind=lambda c: .2 * max(0, c.z - .2)); ball("wood", (0, .3, .1), .2, .5, 1); box("wood2", (-.6, .3, .2), (.6, .5, .3), (0, .2, .3)); box("wood", (.5, .5, .1), (.7, .5, .06), (0, .1, -.2)); sign(.8, -.6); export("bees_site")
+cyl("honey", (0, 0, .13), .12, .24, 18, r2=.125, smooth=True); cyl("lid", (0, 0, .28), .128, .06, 18); box("cream", (0, -.122, .13), (.13, .02, .1), bevel=0); ball("honey", (0, -.135, .13), .03, 1, 1); export("honey", ao=.3)
+ball("gold", (0, 0, 0), .035, .9, 2, stretch=.9); ball("dark", (0, .03, 0), .03, .9, 2); [box("white", (s_ * .035, 0, .03), (.05, .03, .004), (0, s_ * .4, 0), 0) for s_ in (-1, 1)]; export("bee", ao=0, ground=False)
+
+# teta's kitchen
+R.seed(61)
+box("stone", (0, 1.0, .95), (3.2, .3, 1.9), bevel=.05)
+for _ in range(34): box(R.choice(["stone2", "dome", "stone3"]), (U(-1.45, 1.45), .84, .2 + R.randrange(6) * .28), (U(.28, .44), .05, .2), bevel=.02)
+box("stone2", (0, 1.0, 1.95), (3.4, .46, .14)); box("wood", (.75, .74, 1.45), (1.5, .24, .05))
+for i, c in enumerate(("clay", "teal", "gold2", "clay2", "cream")): cyl(c, (.2 + i * .27, .72, 1.56), .08, .18, 12, r2=.1)
+cyl("dark", (-.85, .8, .7), .42, .1, 24, (math.pi / 2, 0, 0)); cyl("stone3", (-.85, .83, .7), .52, .1, 24, (math.pi / 2, 0, 0))
+box("stone2", (-.75, .25, .4), (1.6, 1.0, .8), bevel=.05); box("stone3", (-.75, .25, .82), (1.7, 1.1, .08))
+for x in (-1.15, -.35): box("dark", (x, -.26, .38), (.4, .06, .36)); cyl("iron", (x, .2, .87), .24, .04, 18)
+box("wood", (1.1, -.35, .74), (1.3, .8, .07)); [box("wood2", (1.1 + a * .55, -.35 + b * .3, .36), (.08, .08, .72)) for a in (-1, 1) for b in (-1, 1)]; box("cream", (1.1, -.35, .785), (1.34, .5, .02), bevel=0); [box("red", (.55 + i * .22, -.35, .797), (.08, .5, .01), bevel=0) for i in range(6)]
+for x in (-1.6, 1.6): cyl("wood2", (x, -.95, 1.05), .05, 2.1, 7)
+for i in range(8): box("roof" if i % 2 else "cream", (-1.4 + i * .4, .05, 2.17), (.4, 2.2, .05), (.14, 0, 0), .01)
+for i in range(5): ball("onion", (-.2 + i * .1, .72, 1.2 - .04 * (i % 2)), .05, 1.1, 1); ball("poppy", (-1.45 + (i % 2) * .08, .75, 1.6 - i * .09), .035, 1.6, 1)
+flowers_on(-1.55, -.9, .16, .4); export("kitchen", reach=.9)
+cyl("steel", (0, 0, .14), .22, .28, 22, r2=.24, smooth=True); [cyl("iron", (s_ * .27, 0, .2), .03, .08, 8, (0, math.pi / 2, 0)) for s_ in (-1, 1)]; export("pot", ao=.4, ground=False)
+cyl("steel", (0, 0, 0), .25, .03, 22); ball("dark", (0, 0, .04), .04, 1, 1); export("pot_lid", ao=.2, ground=False)
+for i in range(7): a = i * .9; cyl("fire" if i % 2 else "fire2", (.09 * math.cos(a), .09 * math.sin(a), .1), .05, .2, 6, r2=.004)
+export("stove_fire", ao=0, ground=False)
+box("stone3", (0, 0, .04), (3.0, 1.8, .06)); [box(R.choice(["stone", "stone2"]), (-1.3 + i * .43, .9, .2 + (i % 3) * .1), (.4, .3, .4), bevel=.05) for i in range(7)]; cyl("steel", (.7, -.1, .16), .22, .26, 18, (.6, 0, .3)); sign(-.7, -.9); export("kitchen_site")
+def dish(name, body, *top): cyl("cream", (0, 0, .03), .17, .05, 20, r2=.22); cyl("teal", (0, 0, .057), .222, .012, 20); body(); [t() for t in top]; export(name, ao=.3)
+dish("qallaya", lambda: ball("tomato", (0, 0, .06), .185, .35, 3), lambda: [ball(R.choice(["tomato2", "cream", "mintl"]), (U(-.12, .12), U(-.12, .12), .115), .025, .5, 1) for _ in range(14)])
+dish("mujaddara", lambda: ball("lentil", (0, 0, .06), .185, .5, 3), lambda: [box("crust2", (U(-.08, .08), U(-.08, .08), .155), (.1, .018, .018), (0, U(-.3, .3), U(0, 3)), 0) for _ in range(16)])
+dish("mansaf", lambda: (cyl("dough", (0, 0, .07), .21, .02, 20), ball("milk", (0, 0, .07), .18, .55, 3)), lambda: [ball("brown", (.08 * math.cos(a), .08 * math.sin(a), .16), .05, .9, 1, .1) for a in (0, 1.6, 3.1, 4.7)], lambda: [ball(R.choice(["gold2", "mintl"]), (U(-.13, .13), U(-.13, .13), .135), .014, 1, 1) for _ in range(26)])
+dish("manaqeesh", lambda: cyl("crust", (0, 0, .08), .2, .04, 22), lambda: cyl("fruit2", (0, 0, .105), .165, .012, 20), lambda: [ball("cream", (U(-.11, .11), U(-.11, .11), .115), .009, 1, 1) for _ in range(24)])
+box("blush", (0, 0, .06), (.3, .22, .1), bevel=.04); box("cream", (0, .09, .07), (.28, .05, .09), bevel=.02); box("wood", (0, 0, 0), (.44, .32, .03)); box("poppy", (.02, -.03, .112), (.18, .1, .01), bevel=0); export("item_meat", ao=.3)
+
+# pantry
+R.seed(67)
+box("stone", (0, .55, 1.0), (2.9, 1.5, 2.0), bevel=.06)
+for _ in range(40): box(R.choice(["stone2", "dome", "stone3"]), (U(-1.35, 1.35), -.21, .2 + R.randrange(7) * .26), (U(.26, .42), .05, .2), bevel=.02)
+box("stone2", (0, .55, 2.05), (3.1, 1.7, .16)); ball("dome", (0, .6, 2.05), .85, .5, 3); box("dark", (-.55, -.2, .85), (1.4, .1, 1.35), bevel=0)
+for z in (.4, .85, 1.3):
+    box("wood", (-.55, -.28, z), (1.36, .24, .05))
+    if z > .5: [cyl(R.choice(["pickle", "jam", "honey", "figfruit", "gold2"]), (-1.08 + i * .21, -.28, z + .12), .07, .19, 12) or cyl("lid", (-1.08 + i * .21, -.28, z + .235), .072, .04, 12) for i in range(6)]
+box("door", (.85, -.24, .72), (.75, .08, 1.4)); box("frame", (.85, -.29, .75), (.5, .04, 1.1)); cyl("stone2", (.85, -.2, 1.42), .46, .12, 18, (math.pi / 2, 0, 0))
+for i in range(3): ball("clay", (1.6 + i * .06, -.55 + i * .5, .3), .24, 1.3, 2); cyl("clay2", (1.6 + i * .06, -.55 + i * .5, .63), .11, .1, 12)
+box("wood", (-.55, -1.0, .38), (1.7, .5, .06)); [box("wood2", (-.55 + a * .75, -1.0 + b * .18, .18), (.07, .07, .36)) for a in (-1, 1) for b in (-1, 1)]; export("pantry")
+[box(R.choice(["stone", "stone2"]), (-1.2 + i * .42, .7, .2 + (i % 4) * .11), (.4, .5, .42), bevel=.05) for i in range(7)]; cyl("clay", (.7, -.3, .2), .2, .5, 12, (1.4, 0, .4)); box("wood", (-.4, -.3, .08), (1.3, .3, .06), (0, 0, .2)); sign(.1, -.95); export("pantry_site")
+for name, c in (("rasees", "pickle"), ("pickles", "cuke2"), ("figjam", "jam"), ("molasses", "molasses")):
+    cyl(c, (0, 0, .14), .125, .26, 18, r2=.13, smooth=True); cyl("glass", (0, 0, .28), .125, .03, 18); cyl("lid" if name != "molasses" else "red", (0, 0, .32), .135, .07, 18); box("cream", (0, -.127, .14), (.14, .02, .11), bevel=0)
+    ball({"rasees": "fruit2", "pickles": "cuke", "figjam": "figfruit", "molasses": "pomfruit"}[name], (0, -.14, .14), .035, 1.1, 1); export(name, ao=.3)
+
+# bus to Amman
+R.seed(71)
+box("busblue", (0, .1, .95), (1.5, 3.6, 1.1), bevel=.12); box("cream", (0, .15, 1.72), (1.42, 3.3, .75), bevel=.14); box("busblue", (0, .15, 2.12), (1.5, 3.4, .1), bevel=.04); box("busblue", (0, -1.95, .8), (1.3, .7, .7), bevel=.14)
+for s_ in (-1, 1):
+    for i in range(5): box("window", (s_ * .72, -1.05 + i * .62, 1.75), (.04, .48, .46), bevel=.02)
+    for y in (-1.6, 1.2): cyl("dark", (s_ * .72, y, .36), .36, .24, 22, (0, math.pi / 2, 0)); cyl("steel", (s_ * .85, y, .36), .17, .04, 14, (0, math.pi / 2, 0))
+    ball("window", (s_ * .42, -2.32, .85), .12, 1, 2); box("red", (s_ * .76, .1, 1.22), (.02, 3.4, .1), bevel=0)
+box("glass", (0, -1.52, 1.75), (1.2, .06, .5), bevel=.02); box("steel", (0, -2.34, .52), (1.36, .1, .14)); box("steel", (0, -2.31, .85), (.5, .04, .26)); [box("dark", (0, -2.34, .77 + i * .07), (.46, .02, .02), bevel=0) for i in range(3)]
+box("gold", (0, -1.56, 2.02), (.9, .05, .16), bevel=0); box("wood2", (0, .5, 2.22), (1.3, 2.4, .05)); [cyl("steel", (s_ * .64, .5, 2.36), .02, 2.4, 6, (math.pi / 2, 0, 0)) for s_ in (-1, 1)]
+export("bus", reach=.8)
+box("wood", (0, 0, .2), (.5, .42, .4), bevel=.02); [box("wood2", (0, -.215, .08 + i * .12), (.52, .02, .06), bevel=0) for i in range(3)]; ball("gold", (-.1, 0, .4), .13, .8, 2); ball("tomato", (.12, .04, .4), .12, .8, 2); ball("cuke2", (.02, -.1, .42), .1, .8, 2); export("bus_crate", ao=.5)
+cyl("iron", (0, 0, 1.2), .045, 2.4, 8); box("busblue", (0, -.03, 2.15), (.75, .06, .5)); box("cream", (0, -.065, 2.15), (.62, .02, .38), bevel=0); box("busblue", (0, -.08, 2.17), (.34, .02, .18), bevel=.02); [cyl("dark", (s_ * .1, -.09, 2.06), .035, .02, 10, (math.pi / 2, 0, 0)) for s_ in (-1, 1)]
+box("wood", (1.0, .1, .42), (1.2, .4, .07)); [box("wood2", (1.0 + a * .48, .1, .2), (.08, .34, .4)) for a in (-1, 1)]; export("bus_stop")
+
+# soil, love, donkey dress
+R.seed(73)
+for i in range(4):
+    for _ in range(9): ball(R.choice(["mud", "mud2", "furrow"]), (U(-.95, .95), -.75 + i * .5 + U(-.07, .07), .2), U(.04, .075), .6, 1, .15, False)
+for _ in range(30): box(R.choice(["hay", "hay2"]), (U(-.95, .95), U(-.9, .9), .22), (.12, .014, .012), (0, U(-.2, .2), U(0, 3)), 0)
+export("plot_rich", ao=.2, ground=False)
+ball("mud", (0, 0, .1), .3, .6, 2, .1); ball("furrow", (-.12, -.08, .17), .2, .7, 2, .1); ball("mud", (.14, .02, .17), .17, .7, 2, .1); [box("hay", (U(-.2, .2), U(-.2, .1), .27), (.16, .02, .015), (0, U(-.4, .4), U(0, 3)), 0) for _ in range(14)]; ball("green2", (.05, 0, .38), .05, 2, 1); ball("green", (.12, 0, .38), .05, 1.6, 1); export("item_manure", ground=False)
+box("gold2", (0, .04, 1.055), (.46, .56, .05), bevel=.02); [box(("teal", "red", "cream", "plum")[i % 4], (0, -.2 + i * .08, 1.085), (.44, .035, .02), bevel=0) for i in range(7)]
+for s_ in (-1, 1): box("gold2", (s_ * .265, .04, .9), (.04, .54, .3), (0, s_ * -.3, 0), .01); [ball("red", (s_ * .315, -.18 + i * .11, .73), .035, 1.3, 1) for i in range(5)]
+export("donkey_blanket", ao=.2, ground=False)
+cyl("red", (0, -.44, .92), .225, .09, 18, (1.0, 0, 0)); [ball("gold", (.2 * math.sin(a), -.5 - .07 * math.cos(a), .9 - .19 * math.cos(a)), .042, 1.1, 2) for a in (-1.0, -.5, 0, .5, 1.0)]; export("donkey_bells", ao=.2, ground=False)
+for i in range(12): a = i / 12 * math.tau; ball(R.choice(["poppy", "yellow", "pink", "white"]), (.15 * math.cos(a), -.7 + .12 * math.sin(a), 1.36 + .02 * math.sin(a * 3)), .045, .9, 1)
+export("donkey_crown", ao=.2, ground=False)

@@ -151,3 +151,6 @@ for n in ("album", "heart", "hammer"): goods("icon_" + n, "item_" + n, {"album":
 goods("icon_kaak", "kaak")
 for n in ("jar", "roses", "bench", "tiles", "sunflowers", "scarecrow", "swing", "majlis", "arch", "dovecote", "fountain"): goods("icon_decor_" + n, "decor_" + n, .5, -1.2)
 goods("icon_decor_fence", "fence", .5, -1.2); goods("icon_decor_lantern", "lantern", .5, -1.3)
+for n in ("fig", "lemon", "pomegranate", "grape", "meat", "manure"): goods("icon_" + n, "item_" + n)
+for n in ("honey", "qallaya", "mujaddara", "mansaf", "manaqeesh", "rasees", "pickles", "figjam", "molasses", "bus"): goods("icon_" + n, n, .45 if n != "bus" else .7, -.72 if n not in ("honey", "rasees", "pickles", "figjam", "molasses", "bus") else -1.3)
+goods("icon_donkey", "donkey_body", .7, -1.35)

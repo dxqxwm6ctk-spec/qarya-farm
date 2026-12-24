@@ -32,6 +32,9 @@ namespace Qarya
             var top = Box(root, "top");
             coins = Chip(top, coinIcon, out coinChip);
             level = Chip(top, starIcon, out levelChip);
+            levelChip.pickingMode = PickingMode.Position;
+            levelChip.name = "level";
+            levelChip.RegisterCallback<ClickEvent>(_ => OpenMap());
             var track = Box(levelChip, "level-track");
             levelFill = Box(track, "level-fill");
 

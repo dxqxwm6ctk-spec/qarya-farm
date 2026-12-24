@@ -21,103 +21,260 @@ MonoBehaviour:
     sellPrice: 5
     level: 1
     maxPerOrder: 5
+    buyPrice: 0
     icon: {fileID: 2800000, guid: 6becd11a1d65d184282ac105cd8c2d04, type: 3}
   - id: tomato
     displayName: "\u0628\u0646\u062F\u0648\u0631\u0629"
     sellPrice: 10
     level: 2
     maxPerOrder: 4
+    buyPrice: 0
     icon: {fileID: 2800000, guid: ac9c1892ca6539546a21f65d2c6b4805, type: 3}
   - id: olive
     displayName: "\u0632\u064A\u062A\u0648\u0646"
     sellPrice: 8
     level: 2
     maxPerOrder: 5
+    buyPrice: 0
     icon: {fileID: 2800000, guid: f7e9467a1ec988a4db5acab6996e130e, type: 3}
   - id: oil
     displayName: "\u0632\u064A\u062A"
     sellPrice: 45
     level: 3
     maxPerOrder: 2
+    buyPrice: 0
     icon: {fileID: 2800000, guid: c30501345917b43498d80edbc3a40d4b, type: 3}
   - id: egg
     displayName: "\u0628\u064A\u0636"
     sellPrice: 9
     level: 4
     maxPerOrder: 6
+    buyPrice: 0
     icon: {fileID: 2800000, guid: c0dde5242869c804fbb626a3985c790d, type: 3}
   - id: bread
     displayName: "\u062E\u0628\u0632"
     sellPrice: 26
     level: 5
     maxPerOrder: 3
+    buyPrice: 0
     icon: {fileID: 2800000, guid: c1a99b60ebe6c2d4a99c754514e976c2, type: 3}
   - id: mint
     displayName: "\u0646\u0639\u0646\u0639"
     sellPrice: 14
     level: 8
     maxPerOrder: 4
+    buyPrice: 0
     icon: {fileID: 2800000, guid: e2d8053b5a0c70f4c887a0e9b7aad8c2, type: 3}
   - id: milk
     displayName: "\u062D\u0644\u064A\u0628"
     sellPrice: 24
     level: 10
     maxPerOrder: 4
+    buyPrice: 0
     icon: {fileID: 2800000, guid: 23e103666b6df1e4ca87c11ec445a61b, type: 3}
   - id: labneh
     displayName: "\u0644\u0628\u0646\u0629"
     sellPrice: 72
     level: 11
     maxPerOrder: 2
+    buyPrice: 0
     icon: {fileID: 2800000, guid: 471067e400248b54a89cc52d9f066db7, type: 3}
   - id: onion
     displayName: "\u0628\u0635\u0644"
     sellPrice: 19
     level: 12
     maxPerOrder: 5
+    buyPrice: 0
     icon: {fileID: 2800000, guid: 205009dbbfc9ff249acabe9673650ad6, type: 3}
   - id: cucumber
     displayName: "\u062E\u064A\u0627\u0631"
     sellPrice: 22
     level: 12
     maxPerOrder: 5
+    buyPrice: 0
     icon: {fileID: 2800000, guid: b82b920237a1f0949916b24c6fa54637, type: 3}
   - id: wool
     displayName: "\u0635\u0648\u0641"
     sellPrice: 58
     level: 10
     maxPerOrder: 2
+    buyPrice: 0
     icon: {fileID: 2800000, guid: 824d3f64e51eb67458bc3b8f07e094c3, type: 3}
   - id: cheese
     displayName: "\u062C\u0628\u0646\u0629"
     sellPrice: 115
     level: 13
     maxPerOrder: 2
+    buyPrice: 0
     icon: {fileID: 2800000, guid: 1ca75470c3f3854489d889f3a846af71, type: 3}
   - id: jameed
     displayName: "\u062C\u0645\u064A\u062F"
     sellPrice: 170
     level: 15
     maxPerOrder: 2
+    buyPrice: 0
     icon: {fileID: 2800000, guid: b36407d7233d76540bd6c951c1764451, type: 3}
   - id: lentil
     displayName: "\u0639\u062F\u0633"
     sellPrice: 32
     level: 16
     maxPerOrder: 5
+    buyPrice: 0
     icon: {fileID: 2800000, guid: b0f98817f994b8f428c6f42cec2a990d, type: 3}
   - id: watermelon
     displayName: "\u0628\u0637\u064A\u062E"
     sellPrice: 75
     level: 27
     maxPerOrder: 3
+    buyPrice: 0
     icon: {fileID: 2800000, guid: ce8c083e3325a2641a0013717d1b0231, type: 3}
   - id: kaak
     displayName: "\u0643\u0639\u0643 \u0628\u0633\u0645\u0633\u0645"
     sellPrice: 48
     level: 5
     maxPerOrder: 4
+    buyPrice: 0
     icon: {fileID: 2800000, guid: 8dea408ada0820c479739ff1c9144d3c, type: 3}
+  - id: fig
+    displayName: "\u062A\u064A\u0646"
+    sellPrice: 34
+    level: 13
+    maxPerOrder: 5
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: b1a689f53eb925644b012bb8e77861c9, type: 3}
+  - id: lemon
+    displayName: "\u0644\u064A\u0645\u0648\u0646"
+    sellPrice: 28
+    level: 13
+    maxPerOrder: 5
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: 1d5da0a9422e8044fa31fa0390ced4b1, type: 3}
+  - id: grape
+    displayName: "\u0639\u0646\u0628"
+    sellPrice: 40
+    level: 15
+    maxPerOrder: 5
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: d6b783072d4cf5443a8743678faa70ed, type: 3}
+  - id: pomegranate
+    displayName: "\u0631\u0645\u0627\u0646"
+    sellPrice: 72
+    level: 21
+    maxPerOrder: 4
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: a6b150c6e7df62649a6000ae6d9ed5be, type: 3}
+  - id: honey
+    displayName: "\u0639\u0633\u0644"
+    sellPrice: 95
+    level: 17
+    maxPerOrder: 2
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: a61cbb3c9ef964f4fae3dfd726a7fd09, type: 3}
+  - id: meat
+    displayName: "\u0644\u062D\u0645\u0629"
+    sellPrice: 40
+    level: 20
+    maxPerOrder: 0
+    buyPrice: 65
+    icon: {fileID: 2800000, guid: 9f4d4082f50b52b47bd56684deb26e0e, type: 3}
+  - id: qallaya
+    displayName: "\u0642\u0644\u0627\u064A\u0629 \u0628\u0646\u062F\u0648\u0631\u0629"
+    sellPrice: 180
+    level: 18
+    maxPerOrder: 2
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: 7f3076cf673f06e44b6de6a911172f90, type: 3}
+  - id: mujaddara
+    displayName: "\u0645\u062C\u062F\u0651\u0631\u0629"
+    sellPrice: 270
+    level: 19
+    maxPerOrder: 2
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: 6df0c448ad40dd548a11133f313faa20, type: 3}
+  - id: mansaf
+    displayName: "\u0645\u0646\u0633\u0641"
+    sellPrice: 460
+    level: 21
+    maxPerOrder: 1
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: e68f27a35185572478447561634e2316, type: 3}
+  - id: rasees
+    displayName: "\u0632\u064A\u062A\u0648\u0646 \u0645\u0643\u0628\u0648\u0633"
+    sellPrice: 260
+    level: 22
+    maxPerOrder: 2
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: 81dd11425fe721d478ca8ae80a0acfd5, type: 3}
+  - id: pickles
+    displayName: "\u0645\u062E\u0644\u0644"
+    sellPrice: 270
+    level: 22
+    maxPerOrder: 2
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: 7e881644e9acb6e43a21f85f37108257, type: 3}
+  - id: figjam
+    displayName: "\u0645\u0631\u0628\u0651\u0649 \u062A\u064A\u0646"
+    sellPrice: 390
+    level: 23
+    maxPerOrder: 2
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: e448aa7cdb52a9045840d7a886cf5208, type: 3}
+  - id: molasses
+    displayName: "\u062F\u0628\u0633 \u0631\u0645\u0627\u0646"
+    sellPrice: 620
+    level: 24
+    maxPerOrder: 1
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: 75a4fc3944d26cb42b97dfad778c07ba, type: 3}
+  - id: gold_wheat
+    displayName: "\u0642\u0645\u062D \u0630\u0647\u0628\u064A"
+    sellPrice: 15
+    level: 9
+    maxPerOrder: 0
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: dd958b3e7ab79be409afa3d8876e3262, type: 3}
+  - id: gold_tomato
+    displayName: "\u0628\u0646\u062F\u0648\u0631\u0629 \u0630\u0647\u0628\u064A\u0629"
+    sellPrice: 30
+    level: 9
+    maxPerOrder: 0
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: bd79e6161d86edc43b8980fea159ecbf, type: 3}
+  - id: gold_mint
+    displayName: "\u0646\u0639\u0646\u0639 \u0630\u0647\u0628\u064A"
+    sellPrice: 42
+    level: 9
+    maxPerOrder: 0
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: d5bcd25068951be418b5b1b6081b7d1b, type: 3}
+  - id: gold_onion
+    displayName: "\u0628\u0635\u0644 \u0630\u0647\u0628\u064A"
+    sellPrice: 57
+    level: 9
+    maxPerOrder: 0
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: a67ea5b3134b79448bd19834446d2376, type: 3}
+  - id: gold_cucumber
+    displayName: "\u062E\u064A\u0627\u0631 \u0630\u0647\u0628\u064A"
+    sellPrice: 66
+    level: 9
+    maxPerOrder: 0
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: d2054509684e64c418ca48eb68cd9757, type: 3}
+  - id: gold_lentil
+    displayName: "\u0639\u062F\u0633 \u0630\u0647\u0628\u064A"
+    sellPrice: 96
+    level: 9
+    maxPerOrder: 0
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: c75e436657778fb4e937275f1e6141bf, type: 3}
+  - id: gold_watermelon
+    displayName: "\u0628\u0637\u064A\u062E \u0630\u0647\u0628\u064A"
+    sellPrice: 225
+    level: 9
+    maxPerOrder: 0
+    buyPrice: 0
+    icon: {fileID: 2800000, guid: 4e8400d1a1f42bf4893bc333a02df089, type: 3}
   crops:
   - id: wheat
     displayName: "\u0642\u0645\u062D"
@@ -126,10 +283,10 @@ MonoBehaviour:
     growSeconds: 20
     xp: 1
     stages:
-    - {fileID: 1546267703900536556, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
-    - {fileID: 1590445770569130615, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
-    - {fileID: 2538761848022126165, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
-    - {fileID: 6108884951740793140, guid: e31c251781895b74ea91a61060154b27, type: 3}
+    - {fileID: 1067069813481671811, guid: 02a056ec99f0fa64296d08c1a275ed85, type: 3}
+    - {fileID: 8109784629503566669, guid: 8c62f9c745faab54db96f3cdd48322d0, type: 3}
+    - {fileID: 4887258292906902162, guid: fef2d0eda96246c48b0b42092c3b9e1d, type: 3}
+    - {fileID: 5111480739128602735, guid: e31c251781895b74ea91a61060154b27, type: 3}
   - id: tomato
     displayName: "\u0628\u0646\u062F\u0648\u0631\u0629"
     level: 2
@@ -137,10 +294,10 @@ MonoBehaviour:
     growSeconds: 40
     xp: 1
     stages:
-    - {fileID: 3127988509366297170, guid: f46fa5bffd2c7c94ba65206ff7897c77, type: 3}
-    - {fileID: 3361672914169732374, guid: 9adf45a1e0d02ba4bbcba0266eed0cd1, type: 3}
-    - {fileID: 1918363247224987, guid: cf20ca9792a22604cbe758b3938a4eab, type: 3}
-    - {fileID: 1533281647107411814, guid: 15fc3cd83af61804698a8f62e04af059, type: 3}
+    - {fileID: 2886811011086169179, guid: f46fa5bffd2c7c94ba65206ff7897c77, type: 3}
+    - {fileID: 7305793805408602817, guid: 9adf45a1e0d02ba4bbcba0266eed0cd1, type: 3}
+    - {fileID: 93541703102750575, guid: cf20ca9792a22604cbe758b3938a4eab, type: 3}
+    - {fileID: 1994166607598565132, guid: 15fc3cd83af61804698a8f62e04af059, type: 3}
   - id: mint
     displayName: "\u0646\u0639\u0646\u0639"
     level: 8
@@ -148,10 +305,10 @@ MonoBehaviour:
     growSeconds: 50
     xp: 2
     stages:
-    - {fileID: 1110458034102991839, guid: 3e778732a93fc4c45aeda16e584b56a0, type: 3}
-    - {fileID: 2763750421122127020, guid: 53f92bf1643d049419d326354e7318b5, type: 3}
-    - {fileID: 5083326021493161364, guid: d304147a39eb97e44b736bfc0584618f, type: 3}
-    - {fileID: 2497860187502092652, guid: 033ad609d9a2c824b8c18621a3002b3e, type: 3}
+    - {fileID: 6493385494316674172, guid: 3e778732a93fc4c45aeda16e584b56a0, type: 3}
+    - {fileID: 6328517017503783105, guid: 53f92bf1643d049419d326354e7318b5, type: 3}
+    - {fileID: 6722691513790298494, guid: d304147a39eb97e44b736bfc0584618f, type: 3}
+    - {fileID: 3299298978693465139, guid: 033ad609d9a2c824b8c18621a3002b3e, type: 3}
   - id: onion
     displayName: "\u0628\u0635\u0644"
     level: 12
@@ -159,10 +316,10 @@ MonoBehaviour:
     growSeconds: 75
     xp: 3
     stages:
-    - {fileID: 7133047374555126473, guid: 4d7b301a96ffc9142b64486584db8ee3, type: 3}
-    - {fileID: 4696915789134267515, guid: 203263884b2ef5943881953a3c37a6a3, type: 3}
-    - {fileID: 923606057364792381, guid: e07ab57a5461c76459541e3dc17fe1d6, type: 3}
-    - {fileID: 7753952100208121171, guid: 60f6b4fc36390374b9aec1996646817a, type: 3}
+    - {fileID: 1933332875702790987, guid: 4d7b301a96ffc9142b64486584db8ee3, type: 3}
+    - {fileID: 9051981804178197038, guid: 203263884b2ef5943881953a3c37a6a3, type: 3}
+    - {fileID: 8754440064071206671, guid: e07ab57a5461c76459541e3dc17fe1d6, type: 3}
+    - {fileID: 3713092455182758198, guid: 60f6b4fc36390374b9aec1996646817a, type: 3}
   - id: cucumber
     displayName: "\u062E\u064A\u0627\u0631"
     level: 12
@@ -170,10 +327,10 @@ MonoBehaviour:
     growSeconds: 90
     xp: 3
     stages:
-    - {fileID: 1651532296896258843, guid: 1788eccd49a52bb40877c586ddd50462, type: 3}
-    - {fileID: 6098792672791554822, guid: 6616444d1d5b03b4ea7dbe1a5b32e9a4, type: 3}
-    - {fileID: 793919795675981924, guid: d03f40da624e99042bbaf769ca5b951b, type: 3}
-    - {fileID: 2996935257582734226, guid: 51e58cc1157b3f94e94b17d475ff9663, type: 3}
+    - {fileID: 7680398716572129428, guid: 1788eccd49a52bb40877c586ddd50462, type: 3}
+    - {fileID: 586223494952475170, guid: 6616444d1d5b03b4ea7dbe1a5b32e9a4, type: 3}
+    - {fileID: 3576868328162787597, guid: d03f40da624e99042bbaf769ca5b951b, type: 3}
+    - {fileID: 6257314790728496053, guid: 51e58cc1157b3f94e94b17d475ff9663, type: 3}
   - id: lentil
     displayName: "\u0639\u062F\u0633"
     level: 16
@@ -181,10 +338,10 @@ MonoBehaviour:
     growSeconds: 140
     xp: 5
     stages:
-    - {fileID: 6950542122449321979, guid: 0da139393dd466345906e72ed9de71ea, type: 3}
-    - {fileID: 4315796098160943109, guid: 160d80d993a1048428594f112948bc1e, type: 3}
-    - {fileID: 4719267109907858970, guid: 45508298873c1a747ac0aa7ebd8e4160, type: 3}
-    - {fileID: 6625611255051003400, guid: b974fdcd409a8b042a280c218e8f1718, type: 3}
+    - {fileID: 855258147800002349, guid: 0da139393dd466345906e72ed9de71ea, type: 3}
+    - {fileID: 5721192505054375982, guid: 160d80d993a1048428594f112948bc1e, type: 3}
+    - {fileID: 7191960382145272692, guid: 45508298873c1a747ac0aa7ebd8e4160, type: 3}
+    - {fileID: 706349581135622605, guid: b974fdcd409a8b042a280c218e8f1718, type: 3}
   - id: watermelon
     displayName: "\u0628\u0637\u064A\u062E"
     level: 27
@@ -192,10 +349,10 @@ MonoBehaviour:
     growSeconds: 330
     xp: 12
     stages:
-    - {fileID: 2452483940741344535, guid: 2713311bdaacf8e4d8f26479dbea16cc, type: 3}
-    - {fileID: 2991167741425554558, guid: d402054e7726f9445823744ee63074fc, type: 3}
-    - {fileID: 8084110883260387632, guid: b1f13a18aff47de4f96c3fb464b885f2, type: 3}
-    - {fileID: 596193294429389122, guid: 1a0022bf909d4d5449ffb824f35f545d, type: 3}
+    - {fileID: 6328486646448817118, guid: 2713311bdaacf8e4d8f26479dbea16cc, type: 3}
+    - {fileID: 5999945624852977435, guid: d402054e7726f9445823744ee63074fc, type: 3}
+    - {fileID: 924714050319320210, guid: b1f13a18aff47de4f96c3fb464b885f2, type: 3}
+    - {fileID: 4329096336300749027, guid: 1a0022bf909d4d5449ffb824f35f545d, type: 3}
   trees:
   - itemId: olive
     displayName: "\u0634\u062C\u0631 \u0627\u0644\u0632\u064A\u062A\u0648\u0646"
@@ -218,6 +375,34 @@ MonoBehaviour:
     yield: 3
     xp: 3
     growSeconds: 60
+  - itemId: fig
+    displayName: "\u0634\u062C\u0631\u0629 \u0627\u0644\u062A\u064A\u0646"
+    level: 13
+    price: 1400
+    yield: 4
+    xp: 9
+    growSeconds: 240
+  - itemId: lemon
+    displayName: "\u0634\u062C\u0631\u0629 \u0627\u0644\u0644\u064A\u0645\u0648\u0646"
+    level: 13
+    price: 1200
+    yield: 4
+    xp: 8
+    growSeconds: 200
+  - itemId: grape
+    displayName: "\u062F\u0627\u0644\u064A\u0629 \u0627\u0644\u0639\u0646\u0628"
+    level: 15
+    price: 2600
+    yield: 5
+    xp: 12
+    growSeconds: 300
+  - itemId: pomegranate
+    displayName: "\u0634\u062C\u0631\u0629 \u0627\u0644\u0631\u0645\u0627\u0646"
+    level: 21
+    price: 9000
+    yield: 4
+    xp: 18
+    growSeconds: 420
   workshops:
   - id: press
     title: "\u0627\u0644\u0645\u0639\u0635\u0631\u0629"
@@ -236,6 +421,7 @@ MonoBehaviour:
       inputs:
       - id: olive
         count: 4
+    animals: 0
   - id: coop
     title: "\u062E\u0645 \u0627\u0644\u062F\u062C\u0627\u062C"
     start: "\u0623\u0637\u0639\u0645 \u0627\u0644\u062F\u062C\u0627\u062C"
@@ -253,6 +439,7 @@ MonoBehaviour:
       inputs:
       - id: wheat
         count: 3
+    animals: 3
   - id: oven
     title: "\u0627\u0644\u0637\u0627\u0628\u0648\u0646"
     start: "\u0627\u062E\u0628\u0632"
@@ -281,6 +468,7 @@ MonoBehaviour:
         count: 3
       - id: egg
         count: 1
+    animals: 0
   - id: sheep
     title: "\u062D\u0638\u064A\u0631\u0629 \u0627\u0644\u063A\u0646\u0645"
     start: "\u0623\u0637\u0639\u0645 \u0627\u0644\u063A\u0646\u0645"
@@ -309,6 +497,7 @@ MonoBehaviour:
         count: 4
       - id: mint
         count: 1
+    animals: 3
   - id: dairy
     title: "\u0627\u0644\u0645\u0644\u0628\u0646\u0629"
     start: "\u0627\u0634\u062A\u063A\u0644"
@@ -344,6 +533,124 @@ MonoBehaviour:
       inputs:
       - id: milk
         count: 4
+    animals: 0
+  - id: bees
+    title: "\u0627\u0644\u0645\u0646\u062D\u0644\u0629"
+    start: "\u0627\u0632\u0631\u0639 \u062D\u0648\u0644\u0647\u0645 \u0646\u0639\u0646\u0639"
+    collect: "\u0627\u0642\u0637\u0641 \u0627\u0644\u0639\u0633\u0644"
+    level: 17
+    price: 7000
+    slots: 3
+    recipes:
+    - output: honey
+      friend: 
+      count: 1
+      level: 17
+      seconds: 240
+      xp: 14
+      inputs:
+      - id: mint
+        count: 3
+    animals: 0
+  - id: kitchen
+    title: "\u0645\u0637\u0628\u062E \u0627\u0644\u062A\u064A\u062A\u0627"
+    start: "\u0627\u0637\u0628\u062E\u064A \u064A\u0627 \u062A\u064A\u062A\u0627"
+    collect: "\u0627\u0633\u062A\u0644\u0645 \u0627\u0644\u0637\u0628\u062E\u0629"
+    level: 18
+    price: 9000
+    slots: 3
+    recipes:
+    - output: qallaya
+      friend: 
+      count: 1
+      level: 18
+      seconds: 120
+      xp: 18
+      inputs:
+      - id: tomato
+        count: 4
+      - id: onion
+        count: 2
+      - id: oil
+        count: 1
+    - output: mujaddara
+      friend: 
+      count: 1
+      level: 19
+      seconds: 160
+      xp: 24
+      inputs:
+      - id: lentil
+        count: 4
+      - id: onion
+        count: 2
+      - id: oil
+        count: 1
+    - output: mansaf
+      friend: 
+      count: 1
+      level: 21
+      seconds: 300
+      xp: 38
+      inputs:
+      - id: jameed
+        count: 1
+      - id: bread
+        count: 2
+      - id: meat
+        count: 1
+    animals: 0
+  - id: pantry
+    title: "\u0628\u064A\u062A \u0627\u0644\u0645\u0648\u0646\u0629"
+    start: "\u0643\u0628\u0651\u0633 \u0645\u0648\u0646\u0629"
+    collect: "\u0646\u0632\u0651\u0644 \u0627\u0644\u0645\u0631\u0637\u0628\u0627\u0646\u0627\u062A"
+    level: 22
+    price: 24000
+    slots: 3
+    recipes:
+    - output: rasees
+      friend: 
+      count: 1
+      level: 22
+      seconds: 1200
+      xp: 34
+      inputs:
+      - id: olive
+        count: 10
+      - id: lemon
+        count: 2
+    - output: pickles
+      friend: 
+      count: 1
+      level: 22
+      seconds: 900
+      xp: 32
+      inputs:
+      - id: cucumber
+        count: 6
+      - id: onion
+        count: 2
+    - output: figjam
+      friend: 
+      count: 1
+      level: 23
+      seconds: 1500
+      xp: 44
+      inputs:
+      - id: fig
+        count: 6
+      - id: lemon
+        count: 1
+    - output: molasses
+      friend: 
+      count: 1
+      level: 24
+      seconds: 2400
+      xp: 60
+      inputs:
+      - id: pomegranate
+        count: 5
+    animals: 0
   tiers:
   - priceFactor: 2
     levelsLater: 6
@@ -646,6 +953,14 @@ MonoBehaviour:
     coins: 20
     focus: coop
     guide: 0
+  - id: pet
+    text: "\u0631\u0628\u0651\u062A \u0639\u0644\u0649 3 \u062F\u062C\u0627\u062C\u0627\u062A"
+    counter: pet
+    target: 3
+    level: 4
+    coins: 20
+    focus: coop
+    guide: 0
   - id: spring
     text: "\u0631\u062C\u0651\u0639 \u0627\u0644\u0645\u064A\u0651 \u0644\u0644\u0639\u064A\u0646"
     counter: place:spring
@@ -686,6 +1001,15 @@ MonoBehaviour:
     level: 7
     coins: 40
     focus: land1
+    guide: 0
+  - id: manure
+    text: "\u062D\u0637\u0651 \u0633\u0645\u0627\u062F \u0639\u0644\u0649 \u062D\u0648\u0636\u064A\u0646
+      \u0645\u0632\u0631\u0648\u0639\u064A\u0646"
+    counter: manure
+    target: 2
+    level: 7
+    coins: 40
+    focus: manure
     guide: 0
   - id: decor
     text: "\u0632\u064A\u0651\u0646 \u0645\u0632\u0631\u0639\u062A\u0643 \u0628\u0642\u0637\u0639\u062A\u064A\u0646"
@@ -766,6 +1090,80 @@ MonoBehaviour:
     level: 13
     coins: 120
     focus: dairy
+    guide: 0
+  - id: fig
+    text: "\u0627\u0634\u062A\u0631\u064A \u0634\u062C\u0631\u0629 \u062A\u064A\u0646"
+    counter: own:fig
+    target: 1
+    level: 13
+    coins: 120
+    focus: fig
+    guide: 0
+  - id: grape
+    text: "\u0627\u0642\u0637\u0641 5 \u0642\u0637\u0648\u0641 \u0639\u0646\u0628"
+    counter: get:grape
+    target: 5
+    level: 15
+    coins: 150
+    focus: grape
+    guide: 0
+  - id: bees
+    text: "\u062C\u064A\u0628 \u0627\u0644\u0645\u0646\u062D\u0644\u0629"
+    counter: own:bees
+    target: 1
+    level: 17
+    coins: 200
+    focus: bees
+    guide: 0
+  - id: honey
+    text: "\u0627\u0642\u0637\u0641 3 \u0645\u0631\u0637\u0628\u0627\u0646\u0627\u062A
+      \u0639\u0633\u0644"
+    counter: get:honey
+    target: 3
+    level: 17
+    coins: 200
+    focus: bees
+    guide: 0
+  - id: kitchen
+    text: "\u0639\u0645\u0651\u0631 \u0645\u0637\u0628\u062E \u0627\u0644\u062A\u064A\u062A\u0627"
+    counter: own:kitchen
+    target: 1
+    level: 18
+    coins: 300
+    focus: kitchen
+    guide: 0
+  - id: qallaya
+    text: "\u0627\u0637\u0628\u062E\u0648\u0627 \u0642\u0644\u0627\u064A\u062A\u064A\u0646
+      \u0628\u0646\u062F\u0648\u0631\u0629"
+    counter: get:qallaya
+    target: 2
+    level: 18
+    coins: 250
+    focus: kitchen
+    guide: 0
+  - id: bus
+    text: "\u0639\u0628\u0651\u064A \u0623\u0648\u0644 \u0628\u0627\u0635 \u0644\u0639\u0645\u0651\u0627\u0646"
+    counter: bus
+    target: 1
+    level: 20
+    coins: 500
+    focus: bus
+    guide: 0
+  - id: mansaf
+    text: "\u0627\u0637\u0628\u062E\u0648\u0627 \u0623\u0648\u0644 \u0645\u0646\u0633\u0641"
+    counter: get:mansaf
+    target: 1
+    level: 21
+    coins: 500
+    focus: kitchen
+    guide: 0
+  - id: pantry
+    text: "\u0639\u0645\u0651\u0631 \u0628\u064A\u062A \u0627\u0644\u0645\u0648\u0646\u0629"
+    counter: own:pantry
+    target: 1
+    level: 22
+    coins: 600
+    focus: pantry
     guide: 0
   - id: school
     text: "\u0631\u0645\u0651\u0645 \u0627\u0644\u0645\u062F\u0631\u0633\u0629"
@@ -983,6 +1381,36 @@ MonoBehaviour:
     text: "\u0643\u0628\u0651\u0631 \u0628\u064A\u062A \u062C\u062F\u0651\u0643"
     counter: house
     targets: 010000000200000003000000
+  - id: golden
+    title: "\u063A\u0644\u0651\u0629 \u0630\u0647\u0628"
+    text: "\u0627\u062D\u0635\u062F \u0645\u062D\u0635\u0648\u0644 \u0630\u0647\u0628\u064A"
+    counter: golden
+    targets: 010000001900000096000000
+  - id: pet
+    title: "\u062D\u0646\u0648\u0646"
+    text: "\u0631\u0628\u0651\u062A \u0639\u0644\u0649 \u0627\u0644\u062D\u064A\u0648\u0627\u0646\u0627\u062A"
+    counter: pet
+    targets: 050000003c0000002c010000
+  - id: honey
+    title: "\u0635\u0627\u062D\u0628 \u0627\u0644\u0646\u062D\u0644"
+    text: "\u0627\u0642\u0637\u0641 \u0639\u0633\u0644"
+    counter: get:honey
+    targets: 0500000032000000fa000000
+  - id: cook
+    title: "\u0646\u0641\u064E\u0633 \u0627\u0644\u062A\u064A\u062A\u0627"
+    text: "\u0627\u0637\u0628\u062E \u0637\u0628\u062E\u0627\u062A"
+    counter: batch:kitchen
+    targets: 0500000032000000fa000000
+  - id: pantry
+    title: "\u0628\u064A\u062A \u0627\u0644\u0645\u0648\u0646\u0629"
+    text: "\u0643\u0628\u0651\u0633 \u0645\u0648\u0646\u0629"
+    counter: batch:pantry
+    targets: 030000001900000078000000
+  - id: bus
+    title: "\u062A\u0627\u062C\u0631 \u0639\u0645\u0651\u0627\u0646"
+    text: "\u0639\u0628\u0651\u064A \u0628\u0627\u0635\u0627\u062A"
+    counter: bus
+    targets: 010000000a00000032000000
   - id: skip
     title: "\u0646\u064A\u0642\u0629"
     text: "\u0628\u062F\u0651\u0644 \u0637\u0644\u0628\u0627\u062A"
@@ -1361,6 +1789,7 @@ MonoBehaviour:
     level: 3
     beauty: 2
     price: 50
+    flowers: 1
     radius: 0.45
     icon: {fileID: 2800000, guid: a4457a8a90e7e1b49b0ca4c2bb2cb810, type: 3}
   - id: fence
@@ -1368,6 +1797,7 @@ MonoBehaviour:
     level: 4
     beauty: 1
     price: 30
+    flowers: 0
     radius: 1
     icon: {fileID: 2800000, guid: 1313fde91bdfacb4eaf87d4fa3e7eec4, type: 3}
   - id: tiles
@@ -1375,6 +1805,7 @@ MonoBehaviour:
     level: 4
     beauty: 1
     price: 25
+    flowers: 0
     radius: 0.65
     icon: {fileID: 2800000, guid: 3037ba709a1252a4f8befccaa4b3539f, type: 3}
   - id: roses
@@ -1382,6 +1813,7 @@ MonoBehaviour:
     level: 5
     beauty: 4
     price: 120
+    flowers: 1
     radius: 0.65
     icon: {fileID: 2800000, guid: 76ca195a7f859a6488c5863d42d84e20, type: 3}
   - id: bench
@@ -1389,6 +1821,7 @@ MonoBehaviour:
     level: 6
     beauty: 4
     price: 160
+    flowers: 0
     radius: 0.7
     icon: {fileID: 2800000, guid: 41f11ab31d8237949ab3a1d897873743, type: 3}
   - id: lantern
@@ -1396,6 +1829,7 @@ MonoBehaviour:
     level: 7
     beauty: 5
     price: 220
+    flowers: 0
     radius: 0.35
     icon: {fileID: 2800000, guid: a6ad120af0ee5b149a21f88acc140ee8, type: 3}
   - id: sunflowers
@@ -1403,6 +1837,7 @@ MonoBehaviour:
     level: 8
     beauty: 6
     price: 280
+    flowers: 1
     radius: 0.6
     icon: {fileID: 2800000, guid: 3e949a737751ec044a1e0a977e2b1919, type: 3}
   - id: scarecrow
@@ -1410,6 +1845,7 @@ MonoBehaviour:
     level: 9
     beauty: 7
     price: 400
+    flowers: 0
     radius: 0.6
     icon: {fileID: 2800000, guid: 1bc9b2039affce6428d776bd2bb8ca0a, type: 3}
   - id: swing
@@ -1417,6 +1853,7 @@ MonoBehaviour:
     level: 11
     beauty: 10
     price: 900
+    flowers: 0
     radius: 1.1
     icon: {fileID: 2800000, guid: 7106519342af9fe4f82666b2016aecd0, type: 3}
   - id: majlis
@@ -1424,6 +1861,7 @@ MonoBehaviour:
     level: 13
     beauty: 13
     price: 1600
+    flowers: 0
     radius: 1.1
     icon: {fileID: 2800000, guid: fdea8085ac7575a4bb87567080deacc5, type: 3}
   - id: arch
@@ -1431,6 +1869,7 @@ MonoBehaviour:
     level: 15
     beauty: 16
     price: 2600
+    flowers: 1
     radius: 0.8
     icon: {fileID: 2800000, guid: 1ff011b7358bca8429817a0031478fce, type: 3}
   - id: dovecote
@@ -1438,6 +1877,7 @@ MonoBehaviour:
     level: 18
     beauty: 20
     price: 5000
+    flowers: 0
     radius: 0.75
     icon: {fileID: 2800000, guid: 695d0e244191b6248b905cd6e66d655b, type: 3}
   - id: fountain
@@ -1445,8 +1885,44 @@ MonoBehaviour:
     level: 21
     beauty: 30
     price: 11000
+    flowers: 0
     radius: 1
     icon: {fileID: 2800000, guid: c4aa31eda011b6344a777690b0bbd710, type: 3}
+  donkeyNames:
+  - "\u0623\u0628\u0648 \u0635\u0627\u0628\u0631"
+  - "\u0645\u0634\u0645\u0634"
+  - "\u063A\u0646\u062F\u0648\u0631"
+  - "\u0633\u0645\u0633\u0645"
+  - "\u0632\u0639\u062A\u0631"
+  donkey:
+  - title: "\u0637\u0648\u0642 \u0623\u062C\u0631\u0627\u0633"
+    level: 12
+    price: 1500
+  - title: "\u0628\u0631\u062F\u0639\u0629 \u0645\u0644\u0648\u0651\u0646\u0629"
+    level: 18
+    price: 6000
+  - title: "\u0625\u0643\u0644\u064A\u0644 \u0648\u0631\u062F"
+    level: 25
+    price: 20000
+  donkeyTime: 0.9
+  bus:
+    level: 20
+    crates: 4
+    awaySeconds: 5400
+    skipSeconds: 600
+    payFactor: 2.1
+    giftWorth: 1600
+  goldCropLevel: 9
+  goldCropOneIn: 16
+  goldCropWithManure: 6
+  manureMost: 20
+  petSteps: 030000000a00000018000000320000005a000000
+  petLuck: 7
+  petSeconds: 900
+  hive: {x: -7.4, y: 9.6}
+  hiveReach: 12
+  beeStep: 4
+  beeMost: 2
   friendSteps: 0300000008000000100000001c0000002d000000
   orders:
     slots: 3

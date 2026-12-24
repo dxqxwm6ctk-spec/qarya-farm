@@ -20,9 +20,10 @@ namespace Qarya
         /// <summary>The place in the world a goal is about.</summary>
         Vector3? Place(string focus)
         {
-            if (focus == "plot" || focus.StartsWith("seeds:")) return plots[0].transform.position;
+            if (focus is "plot" or "manure" || focus.StartsWith("seeds:")) return plots[0].transform.position;
             if (focus == "orders") return board.transform.position;
             if (focus == "well") return well.transform.position;
+            if (focus == "bus") return bus.transform.position;
             var land = lands.FirstOrDefault(l => config.lands[l.spot.index].id == focus);
             if (land) return land.transform.position;
             var shop = workshops.FirstOrDefault(w => config.workshops[w.spot.index].id == focus);
@@ -57,6 +58,12 @@ namespace Qarya
                 case "well" when Farm.State.water > 0:
                     var dry = plots.FirstOrDefault(p => Farm.Status(p.index) == PlotStatus.Growing && !Farm.State.plots[p.index].watered);
                     if (dry) hud.Point(OnScreen(dry.transform.position + Vector3.up * 0.3f)); else PointAtPlot(false);
+                    break;
+                case "manure":
+                    if (Farm.State.manure == 0) hud.Point(Place("coop") is { } coop ? OnScreen(coop + Vector3.up) : null);
+                    else if (!hud.Spreading) hud.PointAt("manure");
+                    else if (plots.FirstOrDefault(p => Farm.Status(p.index) == PlotStatus.Growing && !Farm.State.plots[p.index].rich) is { } poor) hud.Point(OnScreen(poor.transform.position + Vector3.up * 0.3f));
+                    else PointAtPlot(false);
                     break;
                 case "orders":
                     if (Enumerable.Range(0, Farm.State.orders.Count).Any(Farm.CanDeliver)) hud.PointAt("orders");

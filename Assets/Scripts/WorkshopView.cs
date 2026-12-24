@@ -14,7 +14,7 @@ namespace Qarya
 
         protected Workshop shop;
 
-        public void Refresh(FarmLogic farm)
+        public virtual void Refresh(FarmLogic farm)
         {
             var shop = farm.Workshops[spot.index];
             bool working = shop.Working;

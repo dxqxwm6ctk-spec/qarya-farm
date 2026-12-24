@@ -6,6 +6,8 @@ namespace Qarya
     {
         public int index;
         [Tooltip("Dark soil over the dry rows.")] public GameObject wet;
+        [Tooltip("Lumps of manure between the rows.")] public GameObject rich;
+        [Tooltip("Sparkles over a golden crop.")] public ParticleSystem shine;
         CropDef shownCrop;
         int shownStage = -1;
         GameObject visual;
@@ -18,6 +20,9 @@ namespace Qarya
             if (!open) return;
             var crop = farm.CropAt(index);
             wet.SetActive(crop != null && farm.State.plots[index].watered);
+            rich.SetActive(crop != null && farm.State.plots[index].rich);
+            var emission = shine.emission;
+            emission.enabled = farm.State.plots[index].gold && farm.Status(index) == PlotStatus.Ripe;
             float progress = farm.Progress(index);
             int stage = crop == null ? -1
                 : progress >= 1f ? crop.stages.Length - 1
@@ -37,7 +42,7 @@ namespace Qarya
             float t = Mathf.Clamp01(popTime / 0.3f);
             float pop = t + Mathf.Sin(t * Mathf.PI) * 0.25f;
             float sway = progress >= 1f ? Mathf.Sin(Time.time * 3f + index) * 0.05f : 0f;
-            visual.transform.localScale = new Vector3(1f, 1f + sway * 0.6f, 1f) * Mathf.Max(pop, 0.01f);
+            visual.transform.localScale = new Vector3(1f, 1f + sway * 0.6f, 1f) * (emission.enabled ? 1.18f : 1) * Mathf.Max(pop, 0.01f);
         }
     }
 }

@@ -19,7 +19,8 @@ namespace Qarya
         public string id, displayName;
         [Min(0)] public int sellPrice;
         [Min(1), Tooltip("Orders ask for this item from this level on.")] public int level = 1;
-        [Min(1), Tooltip("Most of this item one order line may ask for.")] public int maxPerOrder = 4;
+        [Min(0), Tooltip("Most of this item one order line may ask for. 0 keeps it out of orders.")] public int maxPerOrder = 4;
+        [Min(0), Tooltip("Price in Hani's shop. 0 when he does not have it.")] public int buyPrice;
         public Texture2D icon;
     }
 
@@ -68,6 +69,19 @@ namespace Qarya
         [Min(0)] public int price = 100;
         [Min(1), Tooltip("Batches it holds: waiting, working and finished together.")] public int slots = 3;
         public RecipeDef[] recipes;
+        [Tooltip("Animals living there. They like to be stroked and give manure.")] public int animals;
+    }
+
+    /// <summary>Something the donkey wears. Each piece makes the press faster.</summary>
+    [Serializable]
+    public class DonkeyDef { public string title; [Min(1)] public int level = 12; [Min(0)] public int price = 1000; }
+
+    [Serializable]
+    public class BusDef
+    {
+        [Min(1)] public int level = 20, crates = 4;
+        public float awaySeconds = 5400, skipSeconds = 600, payFactor = 2.1f;
+        [Tooltip("The dearest decoration it brings.")] public int giftWorth = 1600;
     }
 
     /// <summary>A better version of a workshop. Counts from the second one.</summary>
@@ -168,6 +182,7 @@ namespace Qarya
         public string id, title;
         [Min(1)] public int level = 3, beauty = 1;
         [Min(0)] public int price = 50;
+        [Tooltip("Bees like it.")] public bool flowers;
         [Tooltip("Ground it needs, in metres around its centre.")] public float radius = 0.5f;
         public Texture2D icon;
     }
@@ -206,6 +221,18 @@ namespace Qarya
         [Tooltip("The first look is the one the game starts with.")] public HouseDef[] house = { };
         public PhotoDef[] photos = { };
         public DecorDef[] decor = { };
+        public string[] donkeyNames = { "أبو صابر", "مشمش", "غندور", "سمسم", "زعتر" };
+        public DonkeyDef[] donkey = { };
+        [Tooltip("Press time with each thing the donkey wears.")] public float donkeyTime = 0.9f;
+        public BusDef bus = new BusDef();
+        [Min(1), Tooltip("Golden crops: from this level, one in so many, and one in so many with manure.")] public int goldCropLevel = 9, goldCropOneIn = 16, goldCropWithManure = 6;
+        [Min(1)] public int manureMost = 20;
+        [Tooltip("Strokes for each heart of the animals, percent of luck for each heart, and the wait between strokes.")] public int[] petSteps = { 3, 10, 24, 50, 90 };
+        public int petLuck = 7;
+        public float petSeconds = 900;
+        [Tooltip("Where the hives stand and how far bees fly for flowers. Every few friends give one more jar, up to a limit.")] public Vector2 hive = new Vector2(-7.4f, 9.6f);
+        public float hiveReach = 12;
+        [Min(1)] public int beeStep = 4, beeMost = 2;
         [Tooltip("Points of friendship for each heart. One delivery gives one point.")] public int[] friendSteps = { };
         public OrdersDef orders = new OrdersDef();
         [Tooltip("Experience needed to leave level 1, 2, 3...")]
@@ -226,6 +253,9 @@ namespace Qarya
                 .Concat(workshops.Where(w => w.level == level).Select(w => w.title))
                 .Concat(workshops.SelectMany(w => w.recipes.Where(r => r.level == level && r.level > w.level && r.friend == "").Select(r => Item(r.output).displayName)))
                 .Concat(level == waterLevel ? new[] { "السقاية من البير" } : new string[0])
+                .Concat(donkey.Where(d => d.level == level).Select(d => $"للحمار: {d.title}"))
+                .Concat(level == goldCropLevel ? new[] { "المحصول الذهبي" } : new string[0])
+                .Concat(level == bus.level ? new[] { "باص عمّان" } : new string[0])
                 .Concat(lands.Where(l => l.level == level).Select(_ => "أرض جديدة"))
                 .Concat(places.Where(p => p.level == level).Select(p => $"ترميم {p.title}"))
                 .Concat(house.Where(h => h.level == level && level > 1).Select(h => $"البيت: {h.title}"))

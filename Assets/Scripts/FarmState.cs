@@ -3,7 +3,11 @@ using System.Collections.Generic;
 
 namespace Qarya
 {
-    [Serializable] public class PlotData { public string cropId = ""; public long plantedAtMs; public bool watered; }
+    [Serializable] public class PlotData { public string cropId = ""; public long plantedAtMs; public bool watered, rich, gold; }
+    [Serializable] public class PetData { public string id; public long lastMs; }
+    [Serializable] public class CrateData { public string item; public int count; public bool full; }
+    public enum BusPhase { Gone, Loading, Selling, Back }
+    [Serializable] public class BusData { public BusPhase phase; public List<CrateData> crates = new List<CrateData>(); public int coins, xp; public long untilMs; }
     [Serializable] public class TreeData { public bool owned; public long startedAtMs; }
     /// <summary>Only read from saves made when the press was the one workshop.</summary>
     [Serializable] public class PressData { public bool owned, working; public int batches, done; public long startedAtMs; }
@@ -54,6 +58,11 @@ namespace Qarya
         public List<string> lands = new List<string>();
         /// <summary>Repairs made to the family house, and the colour of its doors.</summary>
         public int house, doors;
+        /// <summary>Manure at hand, and what the donkey wears.</summary>
+        public int manure, donkey;
+        public string donkeyName = "";
+        public List<PetData> pets = new List<PetData>();
+        public BusData bus = new BusData();
         public List<DecorData> decor = new List<DecorData>();
         public List<PlotData> plots = new List<PlotData>();
         public List<StockData> stock = new List<StockData>();

@@ -204,7 +204,7 @@ Button.card-head { background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 
 .tales { padding: 6px 20px; }
 .tale { font-size: 28px; color: rgb(94, 45, 16); white-space: normal; -unity-text-align: middle-right; margin-bottom: 10px; padding: 10px 22px; background-color: rgba(255, 252, 240, 0.85); border-radius: 20px; }
 .slot-small { font-size: 23px; -unity-font-style: bold; color: rgb(94, 45, 16); white-space: normal; -unity-text-align: middle-center; }
-.centred { -unity-text-align: middle-center; margin-top: 14px; }
+.centred { align-self: center; justify-content: center; -unity-text-align: middle-center; margin-top: 14px; }
 .swatch { width: 66px; height: 66px; border-radius: 33px; }
 .photo-tile { width: 236px; height: 236px; margin: 0 8px 16px 8px; padding: 10px; align-items: center; background-color: rgba(255, 252, 240, 0.9); border-radius: 14px; border-width: 3px; border-color: rgb(205, 160, 100); }
 .photo { width: 204px; height: 146px; align-items: center; justify-content: center; background-color: rgba(190, 150, 100, 0.25); }
@@ -228,3 +228,20 @@ Button.card-head { background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 
 .decorating .bottom { translate: 0 300px; }
 .decorating .badges { opacity: 0; }
 .decorating .hand { display: none; }
+
+/* Donkey, bus and the map of levels */
+.tab-word { width: auto; min-width: 130px; padding: 0 20px; }
+.wide { width: auto; min-width: 420px; padding: 0 44px; align-self: center; }
+.card-crate { width: 230px; min-height: 300px; align-items: center; }
+.card-full { background-color: rgb(222, 240, 200); border-color: rgb(110, 160, 60); }
+.crate-icon { width: 96px; height: 96px; -unity-background-scale-mode: scale-to-fit; }
+.map { flex-direction: column; }
+.map-row { flex-direction: row-reverse; align-items: center; margin: 5px 12px; padding: 8px 18px; border-radius: 22px; background-color: rgb(236, 246, 214); }
+.map-now { background-color: rgb(255, 232, 160); border-width: 3px; border-color: rgb(226, 160, 40); }
+.map-later { background-color: rgba(255, 255, 255, 0.5); }
+.map-medal { width: 74px; height: 74px; -unity-background-scale-mode: scale-to-fit; align-items: center; justify-content: center; flex-shrink: 0; }
+.map-later .map-medal { opacity: 0.45; }
+.map-number { font-size: 28px; -unity-font-style: bold; color: rgb(60, 36, 14); margin: 0; padding: 0; }
+.map-text { font-size: 28px; color: rgb(74, 44, 18); white-space: normal; flex-shrink: 1; margin-right: 18px; }
+.tab-word .tab-text { font-size: 28px; margin-top: 0; }
+.tab-word { height: 70px; }

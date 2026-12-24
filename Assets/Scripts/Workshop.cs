@@ -24,22 +24,26 @@ namespace Qarya
 
         public int Slots => Def.slots + farm.Config.tiers.Take(Data.tier).Sum(t => t.extraSlots);
         public RecipeDef Recipe(string output) => Array.Find(Def.recipes, r => r.output == output);
-        public float Seconds(RecipeDef recipe) => recipe.seconds * (Data.tier > 0 ? farm.Config.tiers[Data.tier - 1].timeFactor : 1);
+        public float Seconds(RecipeDef recipe) => recipe.seconds * (Data.tier > 0 ? farm.Config.tiers[Data.tier - 1].timeFactor : 1) * farm.SpeedOf(Def);
+
+        /// <summary>Changes something that sets the speed. The batch at work stays as far as it is.</summary>
+        internal void KeepProgress(Action change)
+        {
+            float progress = Progress;
+            change();
+            if (Data.queue.Count > 0) Data.startedAtMs = farm.Now - (long)(progress * Seconds(Recipe(Data.queue[0])) * 1000);
+        }
 
         /// <summary>The upgrade that comes next, or null.</summary>
         public TierDef Next => Data.owned && Data.tier < farm.Config.tiers.Length ? farm.Config.tiers[Data.tier] : null;
         public int NextPrice => (int)(Math.Round(Def.price * Next.priceFactor / 10) * 10);
-        public int NextLevel => Def.level + Next.levelsLater;
+        public int NextLevel => Math.Min(Def.level + Next.levelsLater, farm.Config.xpPerLevel.Length);
 
         public bool Upgrade()
         {
             if (Next == null || farm.State.level < NextLevel) return false;
-            Settle();
-            // The batch at work keeps its progress.
-            float progress = Progress;
             if (!farm.Pay(NextPrice)) return false;
-            Data.tier++;
-            if (Working) Data.startedAtMs = farm.Now - (long)(progress * Seconds(Current) * 1000);
+            KeepProgress(() => Data.tier++);
             farm.Count("upgrade");
             return true;
         }
@@ -98,13 +102,15 @@ namespace Qarya
         {
             Settle();
             var got = new List<Stack>();
-            while (Data.done.Count > 0 && farm.Room >= Recipe(Data.done[0]).count)
+            while (Data.done.Count > 0 && farm.Room >= farm.YieldOf(Def, Recipe(Data.done[0])))
             {
                 var recipe = Recipe(Data.done[0]);
+                int count = farm.YieldOf(Def, recipe);
                 Data.done.RemoveAt(0);
                 var same = got.Find(g => g.id == recipe.output);
-                if (same == null) got.Add(new Stack(recipe.output, recipe.count)); else same.count += recipe.count;
-                farm.Gain(recipe.output, recipe.count);
+                if (same == null) got.Add(new Stack(recipe.output, count)); else same.count += count;
+                farm.Gain(recipe.output, count);
+                farm.AfterBatch(Def, got, recipe.output);
                 farm.AddXp(recipe.xp);
             }
             return got;

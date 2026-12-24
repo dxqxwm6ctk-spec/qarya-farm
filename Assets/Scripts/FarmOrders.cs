@@ -32,6 +32,7 @@ namespace Qarya
         {
             if (State.level < config.Item(itemId).level) return false;
             if (config.Crop(itemId) != null) return true;
+            if (HaniSells(config.Item(itemId))) return true;
             for (int i = 0; i < config.trees.Length; i++)
                 if (config.trees[i].itemId == itemId && State.trees[i].owned) return true;
             foreach (var w in Workshops)
@@ -41,13 +42,23 @@ namespace Qarya
 
         void FillOrder(OrderData order)
         {
-            var choices = config.items.Where(i => CanMake(i.id)).ToList();
+            var choices = config.items.Where(i => i.maxPerOrder > 0 && CanMake(i.id)).ToList();
             if (choices.Count == 0) return;
             bool first = CounterOf("deliver") == 0 && State.level == 1 && order == State.orders[0];
             var free = config.customers.Where(c => State.orders.All(o => o.customer != c.name)).ToArray();
             var who = free.Length > 0 ? free[random(free.Length)] : config.customers[0];
             bool gold = State.level >= config.orders.goldLevel && State.orders.All(o => !o.Gold) && random(100) >= 100 - 100 / Math.Max(1, config.orders.goldOneIn - (Restored("square") ? 3 : 0));
             int lines = Math.Min(choices.Count, 1 + random(State.level < 12 ? 2 : 3)), value = 0;
+            // Golden goods are asked for by name, but only when some are there.
+            var golden = config.items.Where(i => i.id.StartsWith("gold_") && StockOf(i.id) > 0 && State.orders.All(o => o.lines.All(l => l.cropId != i.id))).ToArray();
+            if (golden.Length > 0 && random(3) == 0)
+            {
+                var item = golden[random(golden.Length)];
+                int count = Math.Min(2, StockOf(item.id));
+                order.lines.Add(new StockData { cropId = item.id, count = count });
+                value += count * item.sellPrice;
+                lines--;
+            }
             for (int i = 0; i < lines; i++)
             {
                 var item = i == 0 && random(3) == 2 && choices.Find(c => c.id == who.likes) is { } liked ? liked : choices[random(choices.Count)];

@@ -426,6 +426,13 @@ namespace Qarya.Tests
             foreach (var i in saved) Want(i.id, i.count);
 
             for (int i = 0; i < 3; i++) farm.Deliver(i);
+            farm.GreetBus();
+            for (int i = 0; i < farm.Bus.crates.Count; i++) if (farm.StockOf(farm.Bus.crates[i].item) >= farm.Bus.crates[i].count + 2) farm.FillCrate(i);
+            foreach (var crate in farm.Bus.crates.Where(k => !k.full)) Want(crate.item, crate.count);
+            foreach (var shop in new[] { "coop", "sheep", "press" }) if (farm.WorkshopOf(shop).Data.owned) farm.Pet(shop, 0);
+            if (farm.State.coins > 3000 && farm.StockOf("meat") < 1) farm.Purchase("meat");
+            if (farm.NextDonkey != null && farm.State.coins > farm.NextDonkey.price * 2) farm.DressDonkey();
+            if (farm.CounterOf("decor") < 40 && config.decor.LastOrDefault(d => d.level <= farm.State.level && d.price * 4 < farm.State.coins) is { } piece) farm.PlaceDecor(piece, farm.State.decor.Count * 3, 40, 0);
             var crops = config.crops.Where(c => c.level <= farm.State.level).ToArray();
             for (int i = 0; i < farm.State.plots.Count; i++)
             {
@@ -436,6 +443,7 @@ namespace Qarya.Tests
                 if (!farm.Plant(i, next.id)) farm.Plant(i, "wheat");
                 if (farm.State.water == 0) farm.FillCan();
                 farm.Water(i);
+                farm.Enrich(i);
             }
             for (int i = 0; i < config.trees.Length; i++) { farm.PickTree(i); farm.BuyTree(i); }
             foreach (var w in farm.Workshops)
@@ -573,6 +581,95 @@ namespace Qarya.Tests
             farm.PlaceDecor(jar, 7, 7, 2);
             Assert.AreEqual((coins - jar.price, 1), (farm.State.coins, farm.State.decor.Count), "a stored piece is free");
             Assert.IsNull(farm.PlaceDecor(config.Decor("fountain"), 0, 0, 0), "level 21");
+        }
+
+        [Test]
+        public void Manure_Doubles_AndGoldIsWorthMore()
+        {
+            var farm = Rich(12);
+            farm.State.manure = 1;
+            Assert.IsFalse(farm.Enrich(0), "nothing grows there");
+            farm.Plant(0, "wheat"); farm.Plant(1, "wheat");
+            Assert.IsTrue(farm.Enrich(0));
+            Assert.IsFalse(farm.Enrich(1), "used up");
+            farm.State.plots[0].gold = false; farm.State.plots[1].gold = true;
+            now += 20_000;
+            Assert.AreEqual(("wheat", 2), (farm.Harvest(0).id, farm.StockOf("wheat")));
+            Assert.AreEqual("gold_wheat", farm.Harvest(1).id);
+            Assert.AreEqual(3 * config.Item("wheat").sellPrice, farm.Sell("gold_wheat", 1));
+            Assert.AreEqual(3, farm.CounterOf("get:wheat"), "golden wheat counts as wheat");
+            farm.Plant(0, "wheat");
+            Assert.IsFalse(farm.State.plots[0].rich, "one harvest per portion");
+        }
+
+        [Test]
+        public void Bus_FillsAtLeisure_AndReturnsWithAPrize()
+        {
+            var farm = Rich(25);
+            Assert.AreEqual(BusPhase.Loading, farm.Bus.phase);
+            Assert.AreEqual(config.bus.crates, farm.Bus.crates.Select(c => c.item).Distinct().Count());
+            foreach (var c in farm.Bus.crates) Give(farm, c.item, c.count);
+            Assert.IsTrue(farm.FillCrate(0));
+            Assert.IsFalse(farm.FillCrate(0));
+            Assert.IsFalse(farm.SkipBus(), "goods are on it");
+            now += 40 * 3_600_000L;
+            farm = Make(Reload(farm.State));
+            Assert.IsTrue(farm.Bus.crates[0].full, "it waits as long as it takes");
+            for (int i = 1; i < config.bus.crates; i++) Assert.IsTrue(farm.FillCrate(i));
+            Assert.IsNull(farm.GreetBus());
+            farm.State.lastSeenMs = now;
+            now += (long)(config.bus.awaySeconds * 1000);
+            farm = Make(Reload(farm.State));
+            Assert.IsTrue(farm.Away.bus);
+            int coins = farm.State.coins, pay = farm.Bus.coins;
+            var gift = farm.GreetBus();
+            Assert.AreEqual((1, true), (farm.Stored(gift.id), farm.State.coins >= coins + pay));
+            Assert.IsNull(farm.GreetBus());
+            now += 61_000;
+            farm.Tick();
+            Assert.AreEqual(BusPhase.Loading, farm.Bus.phase);
+            Assert.AreEqual(BusPhase.Gone, Rich(19).Bus.phase);
+        }
+
+        [Test]
+        public void Donkey_SpeedsThePress_AndKeepsTheBatch()
+        {
+            var farm = Rich(12);
+            farm.State.coins = 9000;
+            var press = farm.WorkshopOf("press");
+            Assert.IsFalse(farm.DressDonkey(), "no press, no donkey");
+            press.Buy();
+            Give(farm, "olive", 4);
+            press.Start(press.Def.recipes[0]);
+            now += 20_000;
+            Assert.IsTrue(farm.DressDonkey());
+            Assert.AreEqual((18, false), (press.SecondsLeft, farm.DressDonkey()));
+        }
+
+        [Test]
+        public void Affection_WaitsAndBringsLuck_AndBeesLikeFlowers()
+        {
+            var farm = Rich(20);
+            farm.State.coins = 100_000;
+            Assert.IsTrue(farm.Pet("coop", 0));
+            Assert.IsFalse(farm.Pet("coop", 0));
+            Assert.IsTrue(farm.Pet("coop", 1));
+            now += (long)(config.petSeconds * 1000);
+            Assert.IsTrue(farm.Pet("coop", 0));
+            Assert.AreEqual((1, config.petLuck), (farm.PetHearts("coop"), farm.PetLuck("coop")));
+            var coop = farm.WorkshopOf("coop");
+            coop.Buy();
+            farm.State.store = 6;
+            int eggs = 0;
+            for (int i = 0; i < 200; i++) { Give(farm, "wheat", 3); coop.Start(coop.Def.recipes[0]); now += 40_000; eggs += coop.Collect().Single().count; farm.Sell("egg", 9); }
+            Assert.That(eggs, Is.InRange(602, 640));
+            Assert.AreEqual(config.manureMost, farm.State.manure);
+
+            Assert.AreEqual(0, farm.BeeBonus);
+            for (int i = 0; i < 4; i++) farm.PlaceDecor(config.Decor("jar"), config.hive.x + i, config.hive.y - 2, 0);
+            farm.PlaceDecor(config.Decor("jar"), config.hive.x + 30, 0, 0);
+            Assert.AreEqual((4, 1), (farm.BeeFriends, farm.BeeBonus));
+            Assert.IsFalse(farm.Purchase("meat"), "Hani's shop is a ruin");
         }
 
         [Test]

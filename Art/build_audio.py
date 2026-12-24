@@ -109,3 +109,12 @@ x = np.zeros(int(3.4 * SR))
 for n_ in ("D", "a", "d", "f#"): put(x, ney(N[n_] * 2, 3.0) * .4, 0)
 for i, n_ in enumerate(("D", "a", "d", "f#", "a")): put(x, pluck(N[n_] * 2, 2.0, .8), .5 + i * .16)
 save("moment", x, .6)
+# ---------- batch 4 ----------
+a = t(3); hum = sum(np.sin(2 * np.pi * (f_ + 6 * np.sin(2 * np.pi * (1 / 3) * k_ * a)) * a) * (.6 + .4 * np.sin(2 * np.pi * k_ / 3 * a)) for f_, k_ in ((210, 1), (233, 2), (187, 3))); save("bees", band(hum + .15 * noise(3), 150, 900), .4)
+x = band(noise(3), 200, 1400) * .25
+for _ in range(70): b_ = t(.09); put(x, np.sin(2 * np.pi * (rng.uniform(160, 380) + 700 * b_) * b_) * np.exp(-b_ * 40) * rng.uniform(.2, .8), rng.uniform(0, 3))
+save("pot", x, .5)
+a = t(1.6); horn = sum(np.sin(2 * np.pi * f_ * a) + .5 * np.sin(4 * np.pi * f_ * a) + .3 * np.sin(6 * np.pi * f_ * a) for f_ in (311, 392)) * (np.minimum(1, a / .02) * ((a < .35) | ((a > .5) & (a < 1.3)))); save("horn", smooth(horn, 6), .4)
+a = t(3); save("engine", band(np.sign(np.sin(2 * np.pi * 42 * a)) * (.7 + .3 * np.sin(2 * np.pi * 14 * a)) + .3 * noise(3), 40, 400), .4)
+x = np.zeros(int(.7 * SR)); put(x, pluck(N["f#"] * 4, .5, .6) * .6, 0); put(x, pluck(N["a"] * 4, .5, .6) * .6, .1); save("love", x, .4)
+a = t(1.5); f0 = np.where(a % .5 < .25, 640, 330); ph = 2 * np.pi * np.cumsum(f0 * (1 + .03 * np.sin(2 * np.pi * 30 * a))) / SR; save("donkey", band(sum(np.sin(k * ph) / k for k in range(1, 7)) * np.sin(np.pi * np.minimum(1, (a % .5) / .45)) * np.exp(-a * .6), 250, 2200), .35)

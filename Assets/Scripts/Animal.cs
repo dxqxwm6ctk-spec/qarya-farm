@@ -28,6 +28,10 @@ namespace Qarya
             wait = 1;
         }
 
+        float hop;
+        /// <summary>A little jump for joy.</summary>
+        public void Hop() => hop = 1;
+
         void Update()
         {
             float dt = Time.deltaTime, bob = 0, pitch = 0, walk = 0;
@@ -59,7 +63,8 @@ namespace Qarya
             height = Mathf.MoveTowards(height, goal, dt * 2.2f);
             transform.position = new Vector3(transform.position.x, height, transform.position.z);
             var body = transform.GetChild(0);
-            body.localPosition = Vector3.up * bob;
+            hop = Mathf.MoveTowards(hop, 0, dt * 1.6f);
+            body.localPosition = Vector3.up * (bob + Mathf.Abs(Mathf.Sin(hop * Mathf.PI * 2)) * 0.16f);
             if (!head) { body.localRotation = Quaternion.Euler(pitch, 0, 0); return; }
             nod = Mathf.MoveTowards(nod, pitch > 0 ? 1 : 0, dt * 2.5f);
             head.localRotation = Quaternion.Euler(nod * 48 + pitch * 0.25f, Mathf.Sin(Time.time * 0.7f + home.x) * 14 * (1 - nod), 0);

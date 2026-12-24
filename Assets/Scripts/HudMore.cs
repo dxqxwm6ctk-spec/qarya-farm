@@ -91,15 +91,16 @@ namespace Qarya
             if (away.plots > 0) News(list, config.crops[0].id, Counted(away.plots, "حوض", "حوضين", "أحواض", "حوض") + " جاهز للحصاد");
             if (away.trees > 0) News(list, "olive", Counted(away.trees, "شجرة", "شجرتين", "شجرات", "شجرة") + " للقطاف");
             foreach (var made in away.made) News(list, made.id, $"{config.Item(made.id).displayName} ×{made.count} جاهز");
+            if (away.bus) News(list, null, "رجع الباص من عمّان بهدية", busIcon);
             if (away.newOrders > 0) News(list, null, Counted(away.newOrders, "زبون جديد", "زبونين جداد", "زباين جداد", "زبون"));
             var row = Box(window, "buttons");
             TextButton(row, "يلا نشتغل", "action", ClosePanel).name = "away-ok";
         }
 
-        void News(VisualElement list, string item, string text)
+        void News(VisualElement list, string item, string text, Texture2D icon = null)
         {
             var row = Box(list, "news-row");
-            Icon(row, item == null ? ordersIcon : config.Item(item).icon, "need-icon");
+            Icon(row, icon ? icon : item == null ? ordersIcon : config.Item(item).icon, "need-icon");
             Text(row, text, "news-text");
         }
     }

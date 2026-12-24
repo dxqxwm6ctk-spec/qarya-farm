@@ -45,6 +45,8 @@ namespace Qarya.EditorTools
             RenderSettings.fogStartDistance = 45;
             RenderSettings.fogEndDistance = 150;
 
+            var glow = Mat("Glow", "Qarya/Glow", ("_Additive", 1), ("_Boost", 3));
+            var soft = Mat("Soft", "Qarya/Glow", ("_Additive", 0), ("_Boost", 1));
             var plots = new PlotView[config.plotCount + config.lands.Sum(l => l.plots)];
             for (int i = 0; i < plots.Length; i++)
             {
@@ -55,6 +57,12 @@ namespace Qarya.EditorTools
                 plots[i].index = i;
                 plots[i].wet = Place("plot_wet", go.transform.position, 0, 1, go.transform);
                 plots[i].wet.SetActive(false);
+                plots[i].rich = Place("plot_rich", go.transform.position, 0, 1, go.transform);
+                plots[i].rich.SetActive(false);
+                plots[i].shine = Particles("Shine", go.transform.position + Vector3.up * 0.7f, glow, new Color(1, 0.85f, 0.35f, 1), 0.1f, 0.26f, 1.1f, 14, new Vector3(1.9f, 0.9f, 1.9f));
+                plots[i].shine.transform.SetParent(go.transform, true);
+                var shine = plots[i].shine.emission;
+                shine.enabled = false;
             }
             var lands = Enumerable.Range(0, config.lands.Length).Select(Land).ToArray();
 
@@ -69,9 +77,9 @@ namespace Qarya.EditorTools
             AddBox(board, new Vector3(0, 1.1f, 0), new Vector3(2f, 2.2f, 1f));
             var boardSpot = MakeSpot(board, Spot.Kind.OrderBoard, 0, 2.5f);
 
-            var groveSpots = new[] { new Vector3(-1.3f, 0, -6.35f), new Vector3(1.5f, 0, -6.35f), new Vector3(4.3f, 0, -6.35f) };
+            var groveSpots = new[] { new Vector3(-1.3f, 0, -6.35f), new Vector3(1.5f, 0, -6.35f), new Vector3(4.3f, 0, -6.35f), new Vector3(-1.3f, 0, -10.2f), new Vector3(1.5f, 0, -10.2f), WorldBuilder.Vine, new Vector3(4.3f, 0, -10.2f) };
             var trees = new TreeView[groveSpots.Length];
-            for (int i = 0; i < trees.Length; i++) trees[i] = OliveTree(i, groveSpots[i]);
+            for (int i = 0; i < trees.Length; i++) trees[i] = config.trees[i].itemId == "olive" ? OliveTree(i, groveSpots[i]) : FruitTree(config, i, groveSpots[i]);
             for (int i = 0; i < 5; i++) Place("low_wall", new Vector3(-1.95f + i * 1.98f, 0, -8.05f), i % 2 * 180);
             for (int i = 0; i < 2; i++) Place("low_wall", new Vector3(-3.0f, 0, -7.05f + i * 1.75f), 90);
             Place("ladder", new Vector3(0.1f, 0, -7.0f), 60);
@@ -95,8 +103,6 @@ namespace Qarya.EditorTools
                 for (int w = 0; w < 2; w++) Place("bird_wing", bird.transform.position, w * 180, 1, bird.transform);
             }
 
-            var glow = Mat("Glow", "Qarya/Glow", ("_Additive", 1), ("_Boost", 3));
-            var soft = Mat("Soft", "Qarya/Glow", ("_Additive", 0), ("_Boost", 1));
             Smoke("Chimney smoke", WorldBuilder.HomePlace(0) + new Vector3(0.6f, 3.2f, 0.4f), soft);
             var pollen = Particles("Pollen", new Vector3(1, 2, 1), glow, new Color(1, 0.86f, 0.5f, 0.5f), 0.03f, 0.08f, 7, 14, new Vector3(18, 4, 18));
             var fireflies = Particles("Fireflies", new Vector3(0, 1.1f, 1), glow, new Color(0.85f, 1, 0.35f, 1), 0.06f, 0.14f, 5, 11, new Vector3(16, 1.6f, 14));
@@ -120,7 +126,7 @@ namespace Qarya.EditorTools
             camData.renderPostProcessing = true;
             var rig = cam.gameObject.AddComponent<CameraRig>();
             rig.focus = new Vector3(1.1f, 0.4f, 1.3f);
-            rig.areas = new[] { new Vector3(1.1f, 1.3f, 7), new Vector3(-8, 2, 6), new Vector3(-13, 4, 5), new Vector3(-11, -5, 5), new Vector3(10, 0, 6), new Vector3(8, 7.5f, 4), new Vector3(13, 14, 5.5f) };
+            rig.areas = new[] { new Vector3(1.1f, 1.3f, 7), new Vector3(-8, 2, 6), new Vector3(-13, 4, 5), new Vector3(-11, -5, 5), new Vector3(10, 0, 6), new Vector3(1.5f, -5, 5), new Vector3(12.5f, -5.5f, 5.5f), new Vector3(8, 7.5f, 4), new Vector3(13, 14, 5.5f) };
             rig.ear = new GameObject("Ear").AddComponent<AudioListener>().transform;
             rig.intro = new[]
             {
@@ -143,7 +149,7 @@ namespace Qarya.EditorTools
             juice.plant = Clip("plant"); juice.harvest = Clip("harvest"); juice.coins = Clip("coins"); juice.deny = Clip("deny"); juice.levelUp = Clip("levelup");
             juice.dirt = Burst("Dirt", soft, new Color(0.42f, 0.26f, 0.15f, 1), 0.09f, 0.24f, 3);
             juice.grain = Burst("Grain", soft, new Color(1, 0.76f, 0.22f, 1), 0.06f, 0.17f, 4.5f);
-            juice.splash = Clip("splash"); juice.talk = Clip("talk"); juice.build = Clip("build"); juice.photo = Clip("photo"); juice.moment = Clip("moment");
+            juice.splash = Clip("splash"); juice.talk = Clip("talk"); juice.build = Clip("build"); juice.photo = Clip("photo"); juice.moment = Clip("moment"); juice.love = Clip("love"); juice.bray = Clip("donkey");
             juice.drops = Burst("Drops", soft, new Color(0.45f, 0.78f, 0.95f, 0.9f), 0.05f, 0.13f, 3.2f);
             juice.olives = Burst("Olives", soft, new Color(0.27f, 0.12f, 0.30f, 1), 0.10f, 0.17f, 2.2f);
             juice.sparkle = Burst("Sparkle", glow, new Color(1, 0.75f, 0.25f, 1), 0.08f, 0.22f, 5);
@@ -155,7 +161,7 @@ namespace Qarya.EditorTools
             hud.style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss");
             hud.coinIcon = Picture("icon_coin"); hud.starIcon = Picture("icon_star"); hud.ordersIcon = Picture("icon_orders"); hud.storageIcon = Picture("icon_storage");
             hud.settingsIcon = Picture("icon_settings"); hud.trophyIcon = Picture("icon_trophy"); hud.handIcon = Picture("icon_hand"); hud.canIcon = Picture("icon_can"); hud.bookIcon = Picture("icon_book");
-            hud.heartIcon = Picture("icon_heart"); hud.hammerIcon = Picture("icon_hammer"); hud.albumIcon = Picture("icon_album"); hud.decorIcon = Picture("icon_decor_jar");
+            hud.heartIcon = Picture("icon_heart"); hud.hammerIcon = Picture("icon_hammer"); hud.albumIcon = Picture("icon_album"); hud.decorIcon = Picture("icon_decor_jar"); hud.manureIcon = Picture("icon_manure"); hud.busIcon = Picture("icon_bus"); hud.donkeyIcon = Picture("icon_donkey");
             hud.faces = AssetDatabase.FindAssets("face_ t:Texture2D", new[] { "Assets/UI" }).Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
             hud.paperPanel = Picture("panel_paper");
             hud.woodPanel = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/panel_wood.png");
@@ -165,7 +171,8 @@ namespace Qarya.EditorTools
 
             var game = new GameObject("Game").AddComponent<FarmGame>();
             game.config = config; game.plots = plots; game.stall = stall; game.trees = trees; game.board = boardSpot; game.customers = Customers(config);
-            game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft), Sheep(config), Dairy(config) };
+            game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft), Sheep(config), Dairy(config), Bees(config, day), Kitchen(config, soft, villagers[1]), Pantry(config) };
+            game.bus = Bus(config);
             game.lands = lands; game.well = well; game.crates = Crates(config);
             game.places = Ruins(config, day); game.house = FamilyHouse(); game.homes = Homes(config); game.yard = DecorGround(config);
             game.hud = hud; game.cam = cam; game.rig = rig; game.juice = juice;
