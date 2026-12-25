@@ -1,0 +1,44 @@
+name: iOS to TestFlight
+
+# The Xcode project is exported from Unity on the developer's machine and attached to a draft release
+# (see Art/release-ios.sh), so no Unity licence or password is needed here. This job signs and uploads it.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release that holds xcode-project.tgz
+        required: true
+
+permissions:
+  contents: write # draft releases are only visible with write access
+
+jobs:
+  upload:
+    runs-on: xcode-27 # GitHub's macOS 27 machine
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: ci }
+      - name: Download the Xcode project
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag }}" }
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'xcode-project.tgz'
+          tar -xzf xcode-project.tgz
+          find iOS -name '*.sh' -exec chmod +x {} +
+          find iOS -type f \( -name il2cpp -o -name bee_backend -o -name UnityLinker -o -name 'usymtool*' -o -name 'process_symbols*' \) -exec chmod +x {} +
+          sw_vers; xcodebuild -version
+      - name: Build number and export compliance
+        run: |
+          P=/usr/libexec/PlistBuddy
+          $P -c "Set :CFBundleVersion ${{ github.run_number }}" iOS/Info.plist
+          $P -c "Add :ITSAppUsesNonExemptEncryption bool false" iOS/Info.plist || $P -c "Set :ITSAppUsesNonExemptEncryption false" iOS/Info.plist
+      - name: Archive, sign and upload
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          C=iOS/Unity-iPhone.xcodeproj
+          [ -d iOS/Unity-iPhone.xcworkspace ] && C=iOS/Unity-iPhone.xcworkspace
+          bash ci/archive_upload.sh "$C" Unity-iPhone

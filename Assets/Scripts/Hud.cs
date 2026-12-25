@@ -121,8 +121,21 @@ namespace Qarya
             return Text(chip, "", "chip-text");
         }
 
+        Rect clear;
+        /// <summary>Keeps the buttons away from the notch and the round corners of a phone.</summary>
+        void KeepClear()
+        {
+            if (clear == Screen.safeArea || float.IsNaN(root.layout.width) || root.layout.width <= 0 || Screen.width <= 0) return;
+            clear = Screen.safeArea;
+            float unit = root.layout.width / Screen.width;
+            root.Q(null, "top").style.marginLeft = root.Q(null, "bottom").style.marginLeft = clear.xMin * unit;
+            root.Q(null, "top").style.marginRight = root.Q(null, "bottom").style.marginRight = (Screen.width - clear.xMax) * unit;
+            root.Q(null, "bottom").style.marginBottom = clear.yMin * unit * 0.5f;
+        }
+
         void Update()
         {
+            KeepClear();
             live?.Invoke();
             if (farm != null) RefreshSky();
             AnimateHand();

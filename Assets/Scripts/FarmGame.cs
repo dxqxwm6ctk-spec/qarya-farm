@@ -37,6 +37,12 @@ namespace Qarya
         void Start()
         {
             Application.targetFrameRate = 60;
+            // Phone screens have far more pixels than the picture needs.
+            if (Application.isMobilePlatform)
+            {
+                float k = Mathf.Min(1, 1000f / Mathf.Min(Screen.width, Screen.height));
+                Screen.SetResolution(Mathf.RoundToInt(Screen.width * k), Mathf.RoundToInt(Screen.height * k), true);
+            }
             Farm = new FarmLogic(config, SaveFile.Load(), () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + clockOffsetMs);
             Farm.LeveledUp += OnLevelUp;
             Farm.GoalFinished += OnGoal;

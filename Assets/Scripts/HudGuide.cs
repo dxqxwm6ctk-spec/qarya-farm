@@ -126,6 +126,7 @@ namespace Qarya
         public void Notice(Texture2D icon, string title, string text, bool stamped = false) => notices.Enqueue(() =>
         {
             var card = Box(root, "notice");
+            card.style.marginLeft = root.Q(null, "top").resolvedStyle.marginLeft;
             card.PlaceBehind(overlay);
             var picture = Icon(card, icon, "notice-icon");
             if (stamped)

@@ -16,3 +16,8 @@ Temp/
 obj/
 __pycache__/
 .vs/
+*.p8
+*.p12
+*.mobileprovision
+*.ulf
+*.tgz
