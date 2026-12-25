@@ -78,6 +78,7 @@ namespace Qarya
             UpdateVillage();
             UpdateLife();
             UpdateWorld();
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Back();
             if (rig.InIntro) hud.ShowIntro(rig.IntroProgress);
             else if (!awayShown)
             {
@@ -167,8 +168,10 @@ namespace Qarya
         void HandlePointer()
         {
             var pointer = Pointer.current;
-            bool pressed = pointer != null && pointer.press.isPressed;
-            bool began = pressed && !wasPressed;
+            // A quick tap can begin and end inside one frame.
+            bool tapped = pointer != null && pointer.press.wasPressedThisFrame;
+            bool pressed = tapped || pointer != null && pointer.press.isPressed;
+            bool began = pressed && (tapped || !wasPressed);
             wasPressed = pressed;
             if (!pressed) { drag = Drag.None; return; }
 
@@ -334,6 +337,18 @@ namespace Qarya
                 case SiteStatus.Ready: Collect(workshops.First(w => w.spot == spot)); break;
                 default: hud.OpenWorkshop(spot.index); break;
             }
+        }
+
+        /// <summary>The back button of Android phones, Escape elsewhere: closes the window, then leaves the game waiting.</summary>
+        void Back()
+        {
+            if (hud.PanelOpen) { hud.ClosePanel(); return; }
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Save();
+            using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+            using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+            activity.Call<bool>("moveTaskToBack", true);
+#endif
         }
 
         void Load(int index, string output)

@@ -1,0 +1,23 @@
+# ninja log v5
+4	1311	8198657393280978	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	7b7f2de63eada3c6
+14	254	8198657382767867	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	c0d6ec7e747e6671
+255	377	8198657383781891	D:/dev/QaryaFarm/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/2dz1o2v2/obj/arm64-v8a/libswappywrapper.so	d1e7a5fcab923516
+7	931	8198657389503291	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	760d0e612bb08d37
+6	963	8198657389822090	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	660b93ded1520c37
+10	1073	8198657390890723	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	ca71e7b74b8f374d
+0	984	8198657390033134	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	3fe501f1b16e400c
+3	1034	8198657390511824	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	a8e23d29085517b7
+12	1006	8198657390238132	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	febff7385b536278
+9	1252	8198657392716144	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	3419aff44f560570
+1311	1404	8198657394201617	D:/dev/QaryaFarm/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/2dz1o2v2/obj/arm64-v8a/libgame.so	3fc4b381b9b8e349
+24	141	8198660972725796	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	c0d6ec7e747e6671
+141	280	8198660973898193	D:/dev/QaryaFarm/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/2dz1o2v2/obj/arm64-v8a/libswappywrapper.so	d1e7a5fcab923516
+22	860	8198660979791004	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	760d0e612bb08d37
+15	891	8198660980197641	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	660b93ded1520c37
+17	905	8198660980336049	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	3fe501f1b16e400c
+19	906	8198660980336049	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	febff7385b536278
+18	960	8198660980891293	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	a8e23d29085517b7
+23	970	8198660980989622	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	ca71e7b74b8f374d
+21	1077	8198660982054019	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	3419aff44f560570
+14	1168	8198660982939504	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	7b7f2de63eada3c6
+1168	1247	8198660983746189	D:/dev/QaryaFarm/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/2dz1o2v2/obj/arm64-v8a/libgame.so	3fc4b381b9b8e349
