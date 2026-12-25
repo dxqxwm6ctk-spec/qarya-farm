@@ -510,6 +510,18 @@ namespace Qarya.EditorTools
         /// <summary>One editor launch for both steps.</summary>
         public static void BuildAll() { Build(); BuildWindows(); }
 
+        /// <summary>A player without the development mark, for the pictures in the stores.</summary>
+        public static void BuildStoreShots()
+        {
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath }, locationPathName = "Build/Store/QaryaFarm.exe", target = BuildTarget.StandaloneWindows64,
+                extraScriptingDefines = new[] { "STORE_SHOTS" }
+            });
+            Debug.Log($"QARYA store build {report.summary.result}, errors: {report.summary.totalErrors}");
+            if (report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+
         [MenuItem("Qarya/Build Windows Test")]
         public static void BuildWindows()
         {

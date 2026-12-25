@@ -1,4 +1,4 @@
-#if DEVELOPMENT_BUILD
+#if DEVELOPMENT_BUILD || STORE_SHOTS
 using System.Collections;
 using System.Linq;
 using UnityEngine;
