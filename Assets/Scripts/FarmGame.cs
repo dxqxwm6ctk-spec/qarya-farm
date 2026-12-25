@@ -56,6 +56,7 @@ namespace Qarya
             hud.DeliverClicked += Deliver;
             hud.StartClicked += Load;
             hud.CollectClicked += i => Collect(workshops.First(w => w.spot.index == i));
+            hud.VideoWatched += i => { if (Farm.Workshops[i].FinishNow()) Save(); };
             hud.SkipClicked += slot => { if (Farm.Skip(slot)) Save(); };
             hud.GoalClicked += ShowGoal;
             hud.GuideSkipped += () => { Farm.Once("guide-off"); Save(); };

@@ -48,6 +48,18 @@ namespace Qarya
             return true;
         }
 
+        /// <summary>A video finishes the batch at work, a few times a day. Never needed: time does the same.</summary>
+        public bool CanFinish => Working && SecondsLeft >= farm.Config.adWorth && farm.AdsLeft > 0;
+        public bool FinishNow()
+        {
+            if (!Working || farm.AdsLeft <= 0) return false;
+            farm.AdSeen();
+            Data.startedAtMs = farm.Now - (long)(Seconds(Current) * 1000);
+            Settle();
+            farm.MarkChanged();
+            return true;
+        }
+
         /// <summary>Moves batches whose time has passed to the finished pile.</summary>
         public void Settle()
         {

@@ -89,6 +89,7 @@ namespace Qarya
             var collect = TextButton(buttons, shop.Def.collect, "action", () => CollectClicked?.Invoke(index));
             collect.name = "work-collect";
             collect.SetEnabled(done > 0);
+            if (Ads.Offered && shop.CanFinish) OfferVideo(shop, index);
 
             if (shop.Def.animals > 0)
             {
@@ -113,6 +114,25 @@ namespace Qarya
             up.name = "upgrade";
             up.EnableInClassList("offer", can && farm.State.coins >= shop.NextPrice);
             up.SetEnabled(can && farm.State.coins >= shop.NextPrice);
+        }
+
+        public event Action<int> VideoWatched;
+
+        /// <summary>The offer to watch a video. It opens by itself once fetched, but only while this window is still open.</summary>
+        void OfferVideo(Workshop shop, int index)
+        {
+            bool wanted = false;
+            var offer = TextButton(window, "", "link", () => { wanted = true; Ads.Prepare(); });
+            offer.name = "work-video";
+            offer.AddToClassList("offer");
+            live += () =>
+            {
+                offer.style.display = shop.CanFinish ? DisplayStyle.Flex : DisplayStyle.None;
+                offer.text = !wanted ? $"شوف إعلان وخلّصها هسه (باقي {farm.AdsLeft} اليوم)" : Ads.State == AdState.None ? "ما في إعلان هسه، جرّب بعد شوي" : "لحظة، الإعلان جاي";
+                if (!wanted || Ads.State != AdState.Ready || !shop.CanFinish) return;
+                wanted = false;
+                Ads.Watch(() => VideoWatched?.Invoke(index));
+            };
         }
 
         public void OpenBook() => Open("دفتر الوصفات", BuildBook);

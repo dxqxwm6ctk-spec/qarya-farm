@@ -44,6 +44,7 @@ namespace Qarya
             Switch(list, "خط أكبر", "option-large", () => Options.LargeText, v => Options.LargeText = v);
             Switch(list, "حركة أهدى", "option-calm", () => Options.Calm, v => Options.Calm = v);
             Switch(list, "ألوان أوضح", "option-clear", () => Options.ClearColors, v => Options.ClearColors = v);
+            if (Ads.CanChoose) TextButton(window, "خيارات الإعلانات", "link", Ads.Choose).name = "ad-choices";
             var reset = TextButton(window, resetAsked ? "متأكد؟ رح تنمسح المزرعة كلها" : "ابدأ من جديد", "link", () =>
             {
                 if (resetAsked) ResetClicked?.Invoke();

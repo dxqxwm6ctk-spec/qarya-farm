@@ -63,6 +63,8 @@ namespace Qarya
         public List<string> eidiya = new List<string>();
         /// <summary>Upgrades of the storage, and water left in the can.</summary>
         public int store, water;
+        /// <summary>The day of the last videos watched, and how many.</summary>
+        public int adDay = -1, adsSeen;
         /// <summary>Ids of the land bought.</summary>
         public List<string> lands = new List<string>();
         /// <summary>Repairs made to the family house, and the colour of its doors.</summary>

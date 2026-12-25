@@ -83,6 +83,13 @@ namespace Qarya
         // ---------- Friday market ----------
 
         public MarketData Market => State.market;
+        public int AdsLeft => State.adDay == DayNumber ? Math.Max(0, config.adsPerDay - State.adsSeen) : config.adsPerDay;
+        internal void AdSeen()
+        {
+            if (State.adDay != DayNumber) { State.adDay = DayNumber; State.adsSeen = 0; }
+            State.adsSeen++;
+        }
+
         bool Friday => State.level >= config.market.level && Today.DayOfWeek == DayOfWeek.Friday;
         /// <summary>True on Fridays, once the stand has its goods.</summary>
         public bool MarketOpen => Friday && Market.day == DayNumber;

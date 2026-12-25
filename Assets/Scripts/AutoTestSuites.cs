@@ -113,6 +113,23 @@ namespace Qarya
                 yield return Tap(Over(view.transform, 0.8f));
                 if (shop.Def.recipes.Length > 1) yield return Click($"recipe-{recipe.output}");
                 yield return Click("work-start");
+                if (id == "press")
+                {
+                    int seen = game.Farm.AdsLeft;
+                    Ads.Pretend = true;
+                    yield return Click("close");
+                    yield return Tap(Over(view.transform, 0.8f));
+                    yield return new WaitForSeconds(0.5f);
+                    yield return Shot("video");
+                    yield return Click("work-video");
+                    yield return new WaitForSeconds(0.4f);
+                    Check("a video finishes the work once", shop.Data.done.Count == 1 && !shop.Working && game.Farm.AdsLeft == seen - 1);
+                    Ads.Pretend = false;
+                    shop.Data.queue.Add(shop.Data.done[0]);
+                    shop.Data.done.Clear();
+                    shop.Data.startedAtMs = game.Farm.Now;
+                    game.Farm.MarkChanged();
+                }
                 yield return Click("work-start");
                 Check($"{id}: two batches loaded", shop.Data.queue.Count == 2 && recipe.inputs.Select(i => game.Farm.StockOf(i.id)).SequenceEqual(had));
                 Wait(shop.Seconds(recipe) * 0.3f);

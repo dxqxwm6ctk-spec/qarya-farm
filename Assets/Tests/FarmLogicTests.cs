@@ -390,6 +390,28 @@ namespace Qarya.Tests
         }
 
         [Test]
+        public void Video_FinishesOneBatch_FiveTimesADay()
+        {
+            var farm = Rich(8);
+            var press = farm.WorkshopOf("press");
+            press.Buy();
+            for (int i = 0; i < 6; i++)
+            {
+                Give(farm, "olive", 8);
+                press.Start(press.Def.recipes[0]);
+                press.Start(press.Def.recipes[0]);
+                Assert.AreEqual(i < 5, press.CanFinish);
+                Assert.AreEqual(i < 5, press.FinishNow());
+                if (i < 5) Assert.AreEqual((1, 1), (press.Data.done.Count, press.Data.queue.Count), "only the batch at work");
+                now += 600_000;
+                press.Collect();
+            }
+            Assert.AreEqual(0, farm.AdsLeft);
+            now += 86_400_000;
+            Assert.AreEqual(5, farm.AdsLeft, "a new day");
+        }
+
+        [Test]
         public void Upgrade_AddsASlotAndSpeed_AndKeepsProgress()
         {
             var farm = Rich(8);

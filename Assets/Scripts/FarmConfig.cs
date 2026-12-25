@@ -267,6 +267,7 @@ namespace Qarya
         [Tooltip("Where the hives stand and how far bees fly for flowers. Every few friends give one more jar, up to a limit.")] public Vector2 hive = new Vector2(-7.4f, 9.6f);
         public float hiveReach = 12;
         [Min(1)] public int beeStep = 4, beeMost = 2;
+        [Tooltip("Videos a player may watch in a day, and the shortest wait worth one, in seconds.")] public int adsPerDay = 5, adWorth = 30;
         [Tooltip("Points of friendship for each heart. One delivery gives one point.")] public int[] friendSteps = { };
         public OrdersDef orders = new OrdersDef();
         [Tooltip("Experience needed to leave level 1, 2, 3...")]
