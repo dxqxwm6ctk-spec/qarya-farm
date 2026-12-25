@@ -27,3 +27,5 @@ Logs/store/
 /signing/
 *.keystore
 *.jks
+
+.utmp/
