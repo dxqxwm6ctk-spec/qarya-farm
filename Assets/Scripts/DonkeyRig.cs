@@ -47,6 +47,7 @@ namespace Qarya
         public float Walk => walk;
         /// <summary>The bone of the body at rest, seen from this transform.</summary>
         public Vector3 BodyRest => bodyRest;
+        public Transform HeadBone => bones[Head];
 
         void Awake()
         {

@@ -42,6 +42,18 @@ namespace Qarya.EditorTools
 
         static Vector2 V(float x, float z) => new Vector2(x, z);
 
+        /// <summary>The donkey's round with grandpa: from its grass by the square to the house. Then its own way home, and his way to it.</summary>
+        public static readonly Vector2[] Ride = { V(12.95f, -3.3f), V(13.65f, -3.28f), V(14.1f, -2.85f), V(14.2f, -2f), V(13.95f, -0.8f), V(13.2f, 0.55f), V(11.6f, 1.65f), V(10f, 2.1f), V(9f, 2.4f), V(8.1f, 3.1f), V(7.2f, 4.1f), V(6.95f, 5.3f), V(7.05f, 6.3f), V(7.45f, 6.95f), V(8.1f, 7.4f), V(9.1f, 7.8f), V(10.2f, 8.05f), V(10.65f, 8.8f), V(10.1f, 9.5f), V(9.2f, 9.35f), V(8.68f, 8.45f), V(8.1f, 7.48f), V(7.4f, 6.9f), V(7f, 6.2f), V(6.95f, 5.3f), V(6.95f, 4.2f), V(6.8f, 3.2f), V(6.2f, 2.35f), V(5.2f, 2.15f), V(3.8f, 2.2f), V(2.4f, 2.35f) };
+        public static readonly Vector2[] RideHome = { V(2.4f, 2.35f), V(3.8f, 2.2f), V(5.5f, 2.1f), V(7.2f, 1.85f), V(8.7f, 1.95f), V(10f, 2.1f), V(11.5f, 1.7f), V(13.1f, 0.6f), V(13.95f, -0.9f), V(13.9f, -2.1f), V(13f, -2.95f) };
+        public static readonly Vector2[] RideWalk = { V(3.3f, 1.85f), V(5.5f, 2.1f), V(7.2f, 1.85f), V(8.7f, 1.95f), V(10f, 2.1f), V(11.5f, 1.7f), V(13.1f, 0.6f), V(13.95f, -0.9f), V(13.65f, -2.05f), V(12.95f, -2.78f) };
+
+        /// <summary>Nothing hard may lie there.</summary>
+        static bool OnRide(float x, float z, float room) => new[] { Ride, RideHome, RideWalk }.Any(way => Enumerable.Range(1, way.Length - 1).Any(i =>
+        {
+            Vector2 a = way[i - 1], b = way[i], p = V(x, z);
+            return Vector2.Distance(p, a + (b - a) * Mathf.Clamp01(Vector2.Dot(p - a, b - a) / (b - a).sqrMagnitude)) < room;
+        }));
+
         public static readonly Vector2 Kitchen = V(5.2f, 8.5f), Pantry = V(16.4f, -4.4f);
         public static readonly Vector3 Vine = new Vector3(-5.2f, 0, 6.8f);
         /// <summary>Along the main path, from the stop to out of sight.</summary>
@@ -227,11 +239,12 @@ namespace Qarya.EditorTools
                 float x = mid.x + (float)(System.Math.Cos(a) * r), z = mid.y + (float)(System.Math.Sin(a) * r);
                 // Clumps look natural, even spacing does not.
                 if (Blocked(x, z, pad) || Mathf.PerlinNoise(x * 0.35f + 9, z * 0.35f) < (grass ? 0.2f : 0.36f) || Slope(x, z) > 0.6f) continue;
-                float s = Mathf.Lerp(min, max, (float)random.NextDouble());
+                float s = Mathf.Lerp(min, max, (float)random.NextDouble()), turn = (float)random.NextDouble() * 360;
+                if (model == "rock" && OnRide(x, z, 0.75f)) continue;
                 parts.Add(new CombineInstance
                 {
                     mesh = source.sharedMesh,
-                    transform = Matrix4x4.TRS(new Vector3(x, Height(x, z) - 0.02f, z), Quaternion.Euler(0, (float)random.NextDouble() * 360, 0), Vector3.one * s) * source.transform.localToWorldMatrix
+                    transform = Matrix4x4.TRS(new Vector3(x, Height(x, z) - 0.02f, z), Quaternion.Euler(0, turn, 0), Vector3.one * s) * source.transform.localToWorldMatrix
                 });
             }
             var mesh = new Mesh { name = model + place, indexFormat = IndexFormat.UInt32 };

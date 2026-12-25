@@ -148,6 +148,7 @@ namespace Qarya.EditorTools
             juice.effects = Audio(juice, null);
             juice.voice = Audio(juice, null);
             juice.donkey = new[] { Clip("donkey_a"), Clip("donkey_o"), Clip("donkey_i") };
+            juice.jiddo = new[] { Clip("jiddo_a"), Clip("jiddo_o"), Clip("jiddo_i") };
             juice.villagers = villagers;
             juice.day = day;
             juice.nightMusic = Audio(juice, "music_night");
@@ -183,6 +184,7 @@ namespace Qarya.EditorTools
             game.config = config; game.plots = plots; game.stall = stall; game.trees = trees; game.board = boardSpot; game.customers = Customers(config);
             game.jiddo = villagers[0];
             game.workshops = new WorkshopView[] { PressYard(config), Coop(config), Oven(config, day, soft), Sheep(config), Dairy(config), Bees(config, day), Kitchen(config, soft, villagers[1]), Pantry(config), Loom(config), Pond(config, soft), Goats(config) };
+            game.ride = Ride((PressView)game.workshops[0], villagers[0]);
             game.bus = Bus(config);
             game.lands = lands; game.well = well; game.crates = Crates(config);
             game.places = Ruins(config, day); game.house = FamilyHouse(); game.homes = Homes(config); game.yard = DecorGround(config);
@@ -254,6 +256,7 @@ namespace Qarya.EditorTools
             foreach (var (slot, picture) in new[] { ("_Color", "color"), ("_Normal", "normal"), ("_Mask", "mask") })
             {
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Textures/{set}_{picture}.jpg");
+                if (!texture) texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Textures/{set}_{picture}.png");
                 if (!texture) throw new FileNotFoundException($"Picture {set}_{picture} is missing. Run Art/build_real_*.py.");
                 mat.SetTexture(slot, texture);
             }

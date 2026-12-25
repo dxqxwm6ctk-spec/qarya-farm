@@ -13,6 +13,13 @@ namespace Qarya
         public AudioClip step;
         [Tooltip("Keeps the right hand on a walking stick.")]
         public bool holdsCane;
+        [Tooltip("A realistic person: its bones do all the moving, and the parts above are not used.")] public HumanRig human;
+
+        /// <summary>Something wide that goes through the village. People step aside for it.</summary>
+        public static Transform wide;
+
+        /// <summary>Stands still and turns this way, for a talk.</summary>
+        [System.NonSerialized] public float? listen;
 
         public bool Walking { get; private set; }
         public bool Cheering => cheer > 0;
@@ -23,6 +30,7 @@ namespace Qarya
 
         protected virtual void Awake()
         {
+            if (human) return;
             bodyRest = body.localPosition; headRest = head.localPosition;
             armLeftRest = armLeft.localPosition; armRightRest = armRight.localPosition;
             footLeftRest = footLeft.localPosition; footRightRest = footRight.localPosition;
@@ -39,10 +47,13 @@ namespace Qarya
         {
             float dt = Time.deltaTime;
             cheer = Mathf.MoveTowards(cheer, 0, dt * 0.5f);
-            var to = cheer > 0 ? null : Destination(dt);
+            // On the donkey it goes where the donkey goes.
+            if (human && human.Donkey) { Walking = false; Pose(); return; }
+            var to = cheer > 0 || listen != null ? null : Destination(dt);
             Walking = to != null;
             if (to is { } goal) Walk(goal, dt);
-            else Turn(cheer > 0 ? 225 : Facing, dt);
+            else Turn(listen ?? (cheer > 0 && !human ? 225 : Facing), dt);
+            if (wide) StepAside(dt);
 
             walk = Mathf.MoveTowards(walk, Walking ? 1 : 0, dt * 4);
             act = Mathf.MoveTowards(act, !Walking && cheer <= 0 ? 1 : 0, dt * 3);
@@ -71,10 +82,32 @@ namespace Qarya
         }
 
         void Turn(float yaw, float dt) =>
-            transform.rotation = Quaternion.Euler(0, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, 300 * dt), 0);
+            transform.rotation = Quaternion.Euler(0, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, (human ? 150 : 300) * dt), 0);
+
+        /// <summary>Keeps a little distance from the donkey when it comes along.</summary>
+        void StepAside(float dt)
+        {
+            const float Room = 0.66f;
+            var p = Quaternion.Inverse(wide.rotation) * (transform.position - wide.position);
+            var off = new Vector3(p.x, 0, p.z - Mathf.Clamp(p.z, -0.6f, 0.95f));
+            float far = off.magnitude;
+            if (far >= Room || Meeting) return;
+            var way = Mathf.Abs(off.x) < 0.05f ? Vector3.right : new Vector3(Mathf.Sign(off.x), 0, 0) + off.normalized;
+            transform.position += wide.rotation * way.normalized * Mathf.Min(Room - far, dt * 1.6f);
+        }
+
+        /// <summary>It wants to be close to the donkey.</summary>
+        protected virtual bool Meeting => false;
 
         void Pose()
         {
+            if (human)
+            {
+                human.act = Walking || cheer > 0 ? Act.Pass : current;
+                human.joy = cheer;
+                human.wet = SkyView.Raining && !human.Donkey;
+                return;
+            }
             float t = Time.time, swing = Mathf.Sin(stride) * walk, breath = Mathf.Sin(t * 2) * 0.012f;
             float joy = Mathf.Clamp01(cheer * 3), hop = Mathf.Abs(Mathf.Sin(cheer * Mathf.PI * 4)) * 0.26f * joy;
             float bob = Mathf.Abs(Mathf.Cos(stride)) * 0.035f * walk + hop;

@@ -122,7 +122,7 @@ namespace Qarya.EditorTools
             var root = new GameObject("donkey_body").transform;
             root.position = at;
             root.SetParent(parent, true);
-            var plan = ModelImport.DonkeyBones();
+            var plan = ModelImport.Bones("donkey");
             var bones = plan.Select(b => new GameObject(b.name).transform).ToArray();
             for (int i = 0; i < bones.Length; i++)
             {
@@ -151,6 +151,20 @@ namespace Qarya.EditorTools
             rig.bones = bones;
             rig.floor = floor;
             return rig;
+        }
+
+        static DonkeyRide Ride(PressView press, Villager rider)
+        {
+            var ride = new GameObject("Ride").AddComponent<DonkeyRide>();
+            ride.press = press;
+            ride.rider = rider;
+            ride.way = WorldBuilder.Ride.Select(Ground).ToArray();
+            ride.home = WorldBuilder.RideHome.Select(Ground).ToArray();
+            ride.walk = WorldBuilder.RideWalk.Select(Ground).ToArray();
+            var rein = new GameObject("Rein").AddComponent<Rein>();
+            rein.ride = ride;
+            rein.GetComponent<MeshRenderer>().sharedMaterial = RealMat("cloth_rope");
+            return ride;
         }
 
         static CoopView Coop(FarmConfig config)
@@ -340,7 +354,7 @@ namespace Qarya.EditorTools
 
         static Villager Person(string name, float scale, bool cane, params Villager.Stop[] route)
         {
-            var v = Figure<Villager>(name, scale, cane);
+            var v = name == "jiddo" ? Jiddo(name) : Figure<Villager>(name, scale, cane);
             v.route = route;
             AddBox(v.gameObject, new Vector3(0, 0.8f, 0), new Vector3(0.8f, 1.7f, 0.8f));
             MakeSpot(v.gameObject, Spot.Kind.Person, 0, 2).who = name;

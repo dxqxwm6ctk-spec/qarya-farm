@@ -17,24 +17,30 @@ namespace Qarya.EditorTools
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
             importer.importAnimation = false;
             importer.animationType = ModelImporterAnimationType.None;
+            importer.importBlendShapes = true;
+            importer.importBlendShapeNormals = ModelImporterNormals.None;   // new normals would show the seams of the skin
         }
 
-        const string Rig = "Assets/Models/donkey_rig.txt";
-
-        /// <summary>The bones written by Art/build_real_donkey.py: name, parent and joint.</summary>
-        public static (string name, int parent, Vector3 at)[] DonkeyBones() => File.ReadAllLines(Rig).Select(l => l.Split(' ')).Where(q => q.Length == 5).Select(q =>
+        /// <summary>The bones written by Art/build_real_donkey.py and Art/build_real_jiddo.py: name, parent and joint.</summary>
+        public static (string name, int parent, Vector3 at)[] Bones(string who) => File.ReadAllLines(Rig(who)).Select(l => l.Split(' ')).Where(q => q.Length == 5).Select(q =>
         {
             float V(int i) => float.Parse(q[i], CultureInfo.InvariantCulture);
             return (q[0], int.Parse(q[1]), new Vector3(V(2), V(3), V(4)));
         }).ToArray();
 
-        /// <summary>The donkey carries its bone shares in four extra sets of texture coordinates; here they become bone weights.</summary>
+        static string Rig(string who) => $"Assets/Models/{who}_rig.txt";
+
+        /// <summary>Donkey and grandpa carry their bone shares in four extra sets of texture coordinates; here they become bone weights.</summary>
         void OnPostprocessModel(GameObject model)
         {
-            if (!assetPath.StartsWith("Assets/Models/donkey_") || !File.Exists(Rig)) return;
-            context.DependsOnSourceAsset(Rig);
+            var who = new[] { "donkey", "jiddo" }.FirstOrDefault(w => assetPath.StartsWith($"Assets/Models/{w}_"));
+            if (who == null || !File.Exists(Rig(who))) return;
+            context.DependsOnSourceAsset(Rig(who));
+            // A mesh with shapes of the face comes in a skinned renderer.
             var filter = model.GetComponentInChildren<MeshFilter>();
-            var mesh = filter.sharedMesh;
+            var skin = model.GetComponentInChildren<SkinnedMeshRenderer>();
+            var mesh = filter ? filter.sharedMesh : skin.sharedMesh;
+            var place = filter ? filter.transform : skin.transform;
             var sets = Enumerable.Range(1, 4).Select(i => { var l = new List<Vector2>(); mesh.GetUVs(i, l); return l; }).ToArray();
             if (sets.Any(l => l.Count != mesh.vertexCount)) return;
             mesh.boneWeights = Enumerable.Range(0, mesh.vertexCount).Select(i => new BoneWeight
@@ -42,7 +48,7 @@ namespace Qarya.EditorTools
                 boneIndex0 = Mathf.RoundToInt(sets[0][i].x), boneIndex1 = Mathf.RoundToInt(sets[0][i].y), boneIndex2 = Mathf.RoundToInt(sets[2][i].x), boneIndex3 = Mathf.RoundToInt(sets[2][i].y),
                 weight0 = sets[1][i].x, weight1 = sets[1][i].y, weight2 = sets[3][i].x, weight3 = sets[3][i].y
             }).ToArray();
-            mesh.bindposes = DonkeyBones().Select(b => Matrix4x4.Translate(-b.at) * filter.transform.localToWorldMatrix).ToArray();
+            mesh.bindposes = Bones(who).Select(b => Matrix4x4.Translate(-b.at) * place.localToWorldMatrix).ToArray();
             mesh.uv2 = mesh.uv3 = mesh.uv4 = mesh.uv5 = null;
         }
 

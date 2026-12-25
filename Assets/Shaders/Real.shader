@@ -10,18 +10,27 @@ Shader "Qarya/Real"
         _Bump("Surface strength", Range(0, 2)) = 1.25
         _Fuzz("Light caught in short hair", Range(0, 1)) = 0
         [Enum(Both, 0, Front, 2)] _Cull("Sides", Float) = 2
+        [Toggle] _Flip("Cloth: the back faces the other way", Float) = 0
+        [KeywordEnum(Plain, Skin, Hair)] _Kind("What it is", Float) = 0
+        [Toggle] _Fine("Hair: edges by coverage", Float) = 0
     }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
         Cull [_Cull]
+        AlphaToMask [_Fine]
         HLSLINCLUDE
+        // Skin lets light in and gives it back a little further on, redder. Hair is cut out of its cards and shines across the strands.
+        #pragma shader_feature_local _ _KIND_SKIN _KIND_HAIR
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float _Bump, _Fuzz, _Cull;
+            float _Bump, _Fuzz, _Cull, _Fine, _Flip;
         CBUFFER_END
         float3 _LightDirection;
+        TEXTURE2D(_Color); SAMPLER(sampler_Color);
+        // How much of the pixel the strands cover. Far away they get thinner than a pixel, but the beard must not.
+        float Strands(float a) { return saturate((a - 0.38) / max(fwidth(a), 0.06) + 0.5); }
         ENDHLSL
 
         Pass
@@ -34,7 +43,7 @@ Shader "Qarya/Real"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
-            TEXTURE2D(_Color); SAMPLER(sampler_Color); TEXTURE2D(_Normal); SAMPLER(sampler_Normal); TEXTURE2D(_Mask); SAMPLER(sampler_Mask);
+            TEXTURE2D(_Normal); SAMPLER(sampler_Normal); TEXTURE2D(_Mask); SAMPLER(sampler_Mask);
             float _QaryaNight, _QaryaSnow, _QaryaWet;
             float4 _QaryaSkyTop, _QaryaSkyHorizon;
             float4 _QaryaLamps[16];
@@ -63,10 +72,17 @@ Shader "Qarya/Real"
                 float3 f = f0 + (1 - f0) * pow(1 - saturate(dot(l, h)), 5);
                 return f * a2 / (d * d) * 0.25 / ((nl * (1 - k) + k) * (nv * (1 - k) + k)) * nl;
             }
-            half4 frag(V i) : SV_Target
+            half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
-                float3 view = GetWorldSpaceNormalizeViewDir(i.ws), flat = normalize(i.n);
-                float3 albedo = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uvFog.xy).rgb * i.color;
+                float3 view = GetWorldSpaceNormalizeViewDir(i.ws), flat = normalize(i.n) * (front || _Flip < 0.5 ? 1 : -1);
+                float4 paint = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uvFog.xy);
+                float3 albedo = paint.rgb * i.color;
+                #if _KIND_HAIR
+                float cover = Strands(paint.a);
+                clip(cover - 0.05);
+                #else
+                float cover = 1;
+                #endif
                 float3 mask = SAMPLE_TEXTURE2D(_Mask, sampler_Mask, i.uvFog.xy).rgb;
                 float3 bump = UnpackNormalScale(SAMPLE_TEXTURE2D(_Normal, sampler_Normal, i.uvFog.xy), _Bump);
                 float3 t = normalize(i.t.xyz), n = normalize(bump.x * t + bump.y * cross(flat, t) * i.t.w + bump.z * flat);
@@ -85,10 +101,24 @@ Shader "Qarya/Real"
                 float3 f0 = lerp(0.04, albedo, metal), body = albedo * (1 - metal);
                 // Small hollows keep the low sun out as well.
                 float3 rays = sun.color * shadow * saturate(open * 1.6 + 0.1);
-                float3 c = (body * saturate(dot(n, sun.direction)) + Shine(n, view, sun.direction, a2, k, f0) * 1.4) * rays;
+                float nl = dot(n, sun.direction);
+                #if _KIND_SKIN
+                float3 in_ = float3(0.40, 0.15, 0.08), bent = lerp(nl, dot(flat, sun.direction), float3(0.55, 0.25, 0.1));
+                float3 lit = saturate((bent + in_) / ((1 + in_) * (1 + in_)));
+                float3 c = (body * lit + (Shine(n, view, sun.direction, a2, k, f0) * 0.8 + Shine(n, view, sun.direction, a2 * 5, k, f0) * 0.6) * open) * rays;
+                #elif _KIND_HAIR
+                float3 strand = normalize(cross(n, t)), half_ = normalize(sun.direction + view);
+                float th = dot(strand, half_), across = sqrt(saturate(1 - th * th));
+                float3 c = (body * (saturate(nl * 0.65 + 0.35) + 0.35 * pow(saturate(dot(-view, sun.direction)), 4)) + (0.10 * pow(across, 60) + albedo * 0.22 * pow(across, 14)) * saturate(nl + 0.3)) * rays;
+                #else
+                float3 c = (body * saturate(nl) + Shine(n, view, sun.direction, a2, k, f0) * 1.4) * rays;
+                #endif
 
                 // Light from the sky, and warm light thrown back from the sunlit ground. Occlusion keeps the colour of what it hides.
                 float3 closed = lerp(open, 1, albedo * 0.45) * open;
+                #if _KIND_SKIN
+                closed = lerp(closed, 1, 0.45);   // light wanders through skin into its hollows
+                #endif
                 float3 around = SampleSH(n) + sun.color * float3(0.34, 0.26, 0.15) * 0.42 * saturate(0.45 - n.y * 0.55) * (1 - _QaryaNight);
                 c += body * around * closed;
                 c += body * (rays * (0.35 + 0.65 * saturate(dot(-view, sun.direction))) * 0.9 + around * open * 0.5) * _Fuzz * pow(1 - nv, 3) * (1 - snow);
@@ -105,7 +135,7 @@ Shader "Qarya/Real"
                     float3 l = normalize(to), warm = float3(1.0, 0.56, 0.20) * fall * fall * 1.9 * _QaryaNight * open;
                     c += (body * (0.3 + 0.7 * saturate(dot(n, l))) + Shine(n, view, l, a2, k, f0)) * warm;
                 }
-                return half4(MixFog(c, i.uvFog.z), 1);
+                return half4(MixFog(c, i.uvFog.z), cover);
             }
             ENDHLSL
         }
@@ -117,9 +147,16 @@ Shader "Qarya/Real"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            struct A { float4 pos : POSITION; float3 n : NORMAL; };
-            float4 vert(A i) : SV_POSITION { return ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(i.pos.xyz), TransformObjectToWorldNormal(i.n), _LightDirection))); }
-            half4 frag() : SV_Target { return 0; }
+            struct A { float4 pos : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
+            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+            V vert(A i) { V o; o.pos = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(i.pos.xyz), TransformObjectToWorldNormal(i.n), _LightDirection))); o.uv = i.uv; return o; }
+            half4 frag(V i) : SV_Target
+            {
+                #if _KIND_HAIR
+                clip(SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv).a - 0.42);
+                #endif
+                return 0;
+            }
             ENDHLSL
         }
         Pass
@@ -130,8 +167,15 @@ Shader "Qarya/Real"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            float4 vert(float4 p : POSITION) : SV_POSITION { return TransformObjectToHClip(p.xyz); }
-            half4 frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
+            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+            V vert(float4 p : POSITION, float2 uv : TEXCOORD0) { V o; o.pos = TransformObjectToHClip(p.xyz); o.uv = uv; return o; }
+            half4 frag(V i) : SV_Target
+            {
+                #if _KIND_HAIR
+                clip(Strands(SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv).a) - 0.05);
+                #endif
+                return i.pos.z;
+            }
             ENDHLSL
         }
     }

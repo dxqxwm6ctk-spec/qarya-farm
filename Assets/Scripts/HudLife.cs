@@ -9,7 +9,9 @@ namespace Qarya
     public partial class Hud
     {
         public event Action<string> NameClicked, PurchaseClicked;
-        public event Action DressClicked, PetDonkeyClicked, BusSkipped;
+        public event Action DressClicked, PetDonkeyClicked, BusSkipped, RideClicked;
+        /// <summary>Why grandpa cannot ride the donkey now, or null. Not set while he cannot ride at all.</summary>
+        [NonSerialized] public Func<string> rideRefused;
         public event Action<int> CrateClicked;
         public Texture2D manureIcon, busIcon, donkeyIcon;
 
@@ -36,6 +38,13 @@ namespace Qarya
             var row = Box(side, "stars");
             Hearts(row, farm.PetHearts("press"), config.petSteps.Length);
             Text(side, farm.PetHearts("press") > 0 ? $"بيحبك، فبيعطي حظ {farm.PetLuck("press")}% لجرّة زيت زيادة" : "ربّت عليه كل ما تمرّ، بيرجعلك إياها زيت", "badge-line");
+            if (rideRefused != null)
+            {
+                var ride = TextButton(Box(window, "buttons"), "خلّي جدّي يركب ويلفّ البلد", "action", () => RideClicked?.Invoke());
+                ride.name = "ride";
+                ride.AddToClassList("wide");
+                live += () => { var why = rideRefused(); ride.text = why ?? "خلّي جدّي يركب ويلفّ البلد"; ride.SetEnabled(why == null); };
+            }
             Text(window, "شو اسمه؟", "tile-name").AddToClassList("centred");
             var names = Box(window, "tabs");
             for (int i = 0; i < config.donkeyNames.Length; i++)

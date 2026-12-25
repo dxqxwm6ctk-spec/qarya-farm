@@ -183,6 +183,25 @@ namespace Qarya
                 : One("أنا باستراحة. والاستراحة حق!", "الحشيش اليوم طعمه غير، شكلك سقيته منيح.", "جيبلي زيتون، وبوريك السرعة.", "أنا أسرع من جدّك. اسأله، بس لا تحكيله مين حكالك.", "هاهاها! جاي تلعب معي، ولا عندك شغل؟", "بتعرف شو ناقصني؟ جزرة. وكمان جزرة.");
         }
 
+        /// <summary>What grandpa and his donkey say to each other before they set off.</summary>
+        public static LineDef[] RideTalk(FarmLogic farm)
+        {
+            string name = farm.State.donkeyName == "" ? "صاحبي" : farm.State.donkeyName;
+            return dice.Next(4) switch
+            {
+                0 => new[] { L("jiddo", $"آخ يا ظهري... بس هيك أحسن. يلا يا {name}، لفّنا عالبلد."), L("donkey", "حاضر يا جدّي. بس لا تقول \"حا\"، أنا بفهم حكي!") },
+                1 => new[] { L("jiddo", $"امش على مهلك يا {name}، بدّي أسلّم عالجيران."), L("donkey", "على مهلي؟ يا جدّي، أنا ما عندي سرعة ثانية!") },
+                2 => new[] { L("jiddo", "كنت أروح عالمعصرة هيك، وأنا قدّك."), L("donkey", "وأنا من يومها بستنّى أجرة الطريق.") },
+                _ => new[] { L("jiddo", "السيارة بدها بنزين، وهاد بدّه حفنة شعير."), L("donkey", "حفنتين. اتفقنا على حفنتين.") }
+            };
+        }
+
+        /// <summary>Said from the saddle.</summary>
+        public static string RiderSaying() => One("من فوق، البلد بتبيّن أحلى.", "هاد الحمار حافظ الطريق أكثر مني.", "اللي مستعجل، يمشي. أنا راكب ومرتاح.", "شايف هالأرض؟ كل حجر فيها بعرفني.");
+
+        /// <summary>Said under the saddle.</summary>
+        public static string RiddenSaying() => One("جدّك أخف من حجر المعصرة، بس لا تحكيله.", "إذا وقفت فجأة لا تخافوا، شفت عشبة.", "ماسك منيح يا جدّي؟ جاي مطبّ!", "أنا مش حمار، أنا تكسي القرية.");
+
         public static string NameOf(FarmConfig config, string id) => id switch
         {
             "jiddo" => "جدّي", "teta" => "التيتا", "hani" => "هاني", "elder" => "أبو العز", "kid_a" => "يوسف", "kid_b" => "سلمى",

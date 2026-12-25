@@ -22,7 +22,7 @@ namespace Qarya
         bool linesShown;
 
         /// <summary>True while a special view plays or waits.</summary>
-        public bool InScene => playing != null || scenes.Count > 0 || later.Count > 0 || rig.InMoment || hud.Talking;
+        public bool InScene => rideShown || playing != null || scenes.Count > 0 || later.Count > 0 || rig.InMoment || hud.Talking;
 
         void StartVillage()
         {
@@ -59,7 +59,7 @@ namespace Qarya
 
         void RunScenes()
         {
-            bool busy = hud.PanelOpen || hud.Talking || drag != Drag.None || yard.Open || !awayShown || Time.time < quietUntil;
+            bool busy = rideShown || hud.PanelOpen || hud.Talking || drag != Drag.None || yard.Open || !awayShown || Time.time < quietUntil;
             if (playing == null)
             {
                 hud.ShowMoment(rig.MomentShare, null);
@@ -137,8 +137,36 @@ namespace Qarya
 
         void TapPerson(Spot spot)
         {
-            spot.GetComponent<Person>().Cheer();
+            var who = spot.GetComponent<Person>();
+            if (who.human) { Speaks(who); return; }
+            who.Cheer();
             hud.Talk(new[] { new LineDef(spot.who, FarmStory.Saying(spot.who, juice.day.NightAmount, juice.day.time < 0.2f, Farm)) });
+        }
+
+        /// <summary>Somebody with a real face stops, turns to the player and says something, seen from close by.</summary>
+        void Speaks(Person who)
+        {
+            var man = who.human;
+            bool rides = man.Seated;
+            if (ride.Together && !rides) return;
+            var press = Press;
+            man.attentive = true;
+            // From the side where the player looks from. In the saddle he can only turn his head.
+            float behind = press.beast.eulerAngles.y + 180, size = cam.aspect < 1 ? 1.15f : 0.8f;
+            var at = man.HeadPosition - Vector3.up * (size * 0.42f + size * 0.13f);
+            float yaw = CameraRig.Open(at, size, rides ? behind + Mathf.Clamp(Mathf.DeltaAngle(behind, rig.yaw), -58, 58) : rig.yaw, 6, behind, rides ? 62 : 180);
+            if (rides) press.hold = true;
+            else who.listen = yaw + 180 - 14;
+            rig.BeginMoment(at, size, yaw, 6);
+            string line = rides ? FarmStory.RiderSaying() : FarmStory.Saying("jiddo", juice.day.NightAmount, juice.day.time < 0.2f, Farm);
+            hud.Talk(new[] { new LineDef("jiddo", line) }, () =>
+            {
+                man.attentive = false;
+                man.talker.Hush();
+                who.listen = null;
+                if (rides) press.hold = false;
+                rig.EndMoment();
+            });
         }
 
         // ---------- repairs ----------

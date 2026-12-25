@@ -22,6 +22,43 @@ namespace Qarya
         int target = 1, direction = 1;
         float wait;
 
+        Vector3[] meet;
+        int meetAt;
+        float meetFacing;
+        /// <summary>Stands at the place where it was asked to come, and has turned round.</summary>
+        public bool Met => meet != null && meetAt == meet.Length && Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, meetFacing)) < 2;
+        protected override bool Meeting => meet != null;
+
+        /// <summary>Asks it to come along a way to its end and to look that way. before: it starts only so many metres before the end, for when nobody can see it.</summary>
+        public void Meet(Vector3[] way, float facing, float before = -1)
+        {
+            meet = way;
+            meetFacing = facing;
+            meetAt = 0;
+            for (int i = 1; i < way.Length; i++) if ((way[i] - transform.position).sqrMagnitude < (way[meetAt] - transform.position).sqrMagnitude) meetAt = i;
+            for (int i = way.Length - 1; before >= 0 && i > 0; i--)
+            {
+                float l = (way[i] - way[i - 1]).magnitude;
+                if (before <= l || i == 1)
+                {
+                    meetAt = i;
+                    transform.SetPositionAndRotation(Vector3.Lerp(way[i], way[i - 1], before / l), Quaternion.LookRotation(way[i] - way[i - 1]));
+                    break;
+                }
+                before -= l;
+            }
+        }
+
+        /// <summary>Goes back to its own day after a moment.</summary>
+        public void Part()
+        {
+            meet = null;
+            step = 0;
+            home = false;
+            wait = 2.5f;
+            current = Act.Pass;
+        }
+
         protected override void Awake()
         {
             base.Awake();
@@ -30,10 +67,11 @@ namespace Qarya
             wait = stopSeconds;
         }
 
-        protected override float Facing => step > 0 ? errand[step - 1].facing : route[Mathf.Clamp(target - direction, 0, route.Length - 1)].facing;
+        protected override float Facing => meet != null ? meetFacing : step > 0 ? errand[step - 1].facing : route[Mathf.Clamp(target - direction, 0, route.Length - 1)].facing;
 
         protected override Vector3? Destination(float dt)
         {
+            if (meet != null) return meetAt < meet.Length ? meet[meetAt] : null;
             if (step > 0 || called && home)
             {
                 if (step == End) return null;
@@ -46,6 +84,7 @@ namespace Qarya
 
         protected override void Arrived()
         {
+            if (meet != null) { meetAt++; current = Act.Pass; return; }
             if (step > 0 || called && home)
             {
                 step += step < End ? 1 : -1;

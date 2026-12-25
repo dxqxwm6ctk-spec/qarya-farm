@@ -22,6 +22,13 @@ namespace Qarya
         public bool Harnessed => harnessed;
         /// <summary>Keeps donkey and stone where they are, so that somebody can talk to it.</summary>
         [System.NonSerialized] public bool hold;
+        /// <summary>The mill has something to grind.</summary>
+        public bool Busy { get; private set; }
+        /// <summary>Somebody else leads the donkey at the moment.</summary>
+        public bool Lent { get; private set; }
+
+        public void Lend() { Lent = true; harnessed = false; pace = 0; }
+        public void TakeBack() { Lent = false; wander = pasture; wait = 0; }
 
         public override void Refresh(FarmLogic farm)
         {
@@ -32,12 +39,14 @@ namespace Qarya
         protected override void Animate(bool working, float progress, float dt)
         {
             idle = working ? 0 : idle + dt;
+            Busy = working;
             speed = Mathf.MoveTowards(speed, working && harnessed && !hold ? 34 : 0, dt * (hold ? 70 : 40));
             wheel.Rotate(0, speed * dt, 0, Space.Self);
             if (harnessed && idle > 6 && speed == 0) { harnessed = false; wander = pasture; }
 
-            rig.eat = 0;
-            if (harnessed) beast.SetPositionAndRotation(harness.position, harness.rotation);
+            if (!Lent) rig.eat = 0;
+            if (Lent) pace = 0;
+            else if (harnessed) beast.SetPositionAndRotation(harness.position, harness.rotation);
             else if (hold) pace = 0;
             else Roam(working, dt);
 

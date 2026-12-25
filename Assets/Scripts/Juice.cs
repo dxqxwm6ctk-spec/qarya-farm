@@ -7,7 +7,7 @@ namespace Qarya
     {
         public AudioSource effects, music, nightMusic, ambience, voice;
         public AudioClip plant, harvest, coins, deny, levelUp, goal, click, splash, talk, build, photo, moment, love, bray, meow, feast, stamp;
-        [Tooltip("The donkey's a, o and i.")] public AudioClip[] donkey;
+        [Tooltip("Their a, o and i.")] public AudioClip[] donkey, jiddo;
         public ParticleSystem dirt, grain, sparkle, olives, drops;
         public Person[] villagers;
         public DayCycle day;
@@ -41,11 +41,11 @@ namespace Qarya
         public void Moment() => Play(moment, 0.8f);
         public void Love() => Play(love, 0.6f);
         public void Bray() => Play(bray, 0.4f);
-        /// <summary>One syllable of the donkey, as high as its sentence goes.</summary>
-        public void Syllable(Speech.Sound s)
+        /// <summary>One syllable of somebody who speaks, as high as the sentence goes.</summary>
+        public void Syllable(AudioClip[] who, Speech.Sound s)
         {
             voice.pitch = s.pitch * Random.Range(0.97f, 1.03f);
-            voice.PlayOneShot(donkey["aoi".IndexOf(s.voice)], 0.55f * Options.Sound);
+            voice.PlayOneShot(who["aoi".IndexOf(s.voice)], 0.55f * Options.Sound);
         }
         public void Meow() => Play(meow, 0.5f);
         public void Feast() => Play(feast, 0.7f);

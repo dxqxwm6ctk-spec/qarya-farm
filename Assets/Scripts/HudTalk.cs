@@ -80,12 +80,15 @@ namespace Qarya
             talkFace.schedule.Execute(() => talkFace.RemoveFromClassList("talk-pop")).StartingIn(20);
         }
 
+        /// <summary>1 hides the picture, like an eye that closes.</summary>
+        [NonSerialized] public float curtain;
+
         /// <summary>Bars and title of a special view. share is 0 in the normal view.</summary>
         public void ShowMoment(float share, string title)
         {
-            if (share <= 0 && momentTitle.style.opacity == 0 && !root.ClassListContains("moment")) return;
-            barTop.style.height = barBottom.style.height = Length.Percent(9 * share);
-            root.EnableInClassList("moment", share > 0.15f);
+            if (share <= 0 && curtain <= 0 && momentTitle.style.opacity == 0 && !root.ClassListContains("moment")) return;
+            barTop.style.height = barBottom.style.height = Length.Percent(Mathf.Lerp(9 * share, 51, curtain));
+            root.EnableInClassList("moment", share > 0.15f || curtain > 0.1f);
             if (title != null) momentTitle.text = title;
             momentTitle.style.opacity = title == null ? Mathf.Min(share, momentTitle.style.opacity.value) : Mathf.InverseLerp(0.5f, 1, share);
         }

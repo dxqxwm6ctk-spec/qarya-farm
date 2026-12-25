@@ -37,6 +37,48 @@ namespace Qarya
         /// <summary>Glides to a place and stays there until EndMoment. size is about the height of what should fill the view; it looks along the yaw from, and down.</summary>
         public void BeginMoment(Vector3 at, float size, float? from = null, float down = 21) { momentAt = at; momentSize = size; momentYaw = from ?? yaw; momentPitch = down; holding = true; }
         public void EndMoment() => holding = false;
+        /// <summary>Is at the special view at once, for when the picture was just covered.</summary>
+        public void CutToMoment() => moment = 1;
+        /// <summary>Goes along with something.</summary>
+        public void ShiftMoment(Vector3 at, float from) { momentAt = at; momentYaw = from; }
+
+        /// <summary>
+        /// The yaw for a special view from which no tree, stall or house stands before the place: as near to from as possible,
+        /// and never further than reach from middle.
+        /// </summary>
+        public static float Open(Vector3 at, float size, float from, float down, float middle, float reach = 180)
+        {
+            var look = at + Vector3.up * (size * 0.42f);
+            float best = from, least = float.MaxValue;
+            var boxes = FindObjectsByType<Spot>(FindObjectsInactive.Exclude);
+            for (int i = 0; i < 31; i++)
+            {
+                float turn = (i + 1) / 2 * (i % 2 == 0 ? 12 : -12), yaw = from + turn;
+                if (i > 0 && Mathf.Abs(Mathf.DeltaAngle(middle, yaw)) > reach) continue;
+                var eye = Quaternion.Euler(down, yaw, 0);
+                float hidden = Mathf.Abs(turn) * 0.012f;
+                foreach (var spot in boxes)
+                    if (spot.kind is Spot.Kind.Tree or Spot.Kind.Stall or Spot.Kind.Well or Spot.Kind.Workshop or Spot.Kind.Place or Spot.Kind.Home or Spot.Kind.House or Spot.Kind.Market or Spot.Kind.Bus && spot.TryGetComponent<BoxCollider>(out var box))
+                        for (int side = -1; side <= 1; side++) hidden += Through(box, look + eye * new Vector3(side * size * 0.45f, 0, 0), look + eye * new Vector3(side * size * 0.12f, 0, size * -3.1f));
+                if (hidden < least) { least = hidden; best = yaw; }
+            }
+            return best;
+        }
+
+        /// <summary>How many metres of the way from a to b lie in the box.</summary>
+        static float Through(BoxCollider box, Vector3 a, Vector3 b)
+        {
+            Vector3 p = box.transform.InverseTransformPoint(a) - box.center, d = box.transform.InverseTransformPoint(b) - box.center - p, half = box.size * 0.5f;
+            float lo = 0, hi = 1;
+            for (int i = 0; i < 3; i++)
+            {
+                if (Mathf.Abs(d[i]) < 1e-5f) { if (Mathf.Abs(p[i]) > half[i]) return 0; continue; }
+                float u = (-half[i] - p[i]) / d[i], v = (half[i] - p[i]) / d[i];
+                lo = Mathf.Max(lo, Mathf.Min(u, v));
+                hi = Mathf.Min(hi, Mathf.Max(u, v));
+            }
+            return hi > lo ? (hi - lo) * Vector3.Distance(a, b) : 0;
+        }
 
         void Awake() => cam = GetComponent<Camera>();
 

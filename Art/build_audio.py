@@ -161,3 +161,8 @@ for name_, forms in (("donkey_a", ((800, 120, 1), (1280, 150, .75), (2650, 260, 
     a = t(.20); f0 = 158 * (1 + .10 * np.exp(-a * 26) - .12 * a / .20) * (1 + .014 * np.sin(2 * np.pi * 29 * a)); ph = 2 * np.pi * np.cumsum(f0) / SR
     x = sum(np.sin(k * ph + .3 * k * k) * k ** -.3 * (.05 + sum(g / (1 + ((k * 158 - f_) / w_) ** 2) for f_, w_, g in forms)) for k in range(1, 28)) * (1 + .38 * np.sin(ph / 2))
     save(name_, smooth(x + band(noise(.20), 900, 3800) * .07 * np.abs(x).max(), 2) * np.minimum(1, a / .012) * np.minimum(1, (.20 - a) / .08), .5)
+# ---------- grandpa speaks: the same three syllables from a chest, low, warm and a little worn ----------
+for name_, forms in (("jiddo_a", ((710, 90, 1), (1130, 110, .62), (2450, 200, .20), (3300, 300, .08))), ("jiddo_o", ((470, 80, 1), (850, 95, .55), (2380, 200, .09), (3200, 300, .04))), ("jiddo_i", ((310, 70, 1), (2080, 150, .42), (2720, 220, .28), (3350, 300, .12)))):
+    a = t(.24); shake = np.interp(a, np.arange(0, .26, .012), 1 + .012 * rng.standard_normal(22)); f0 = 112 * (1 + .06 * np.exp(-a * 22) - .10 * a / .24) * shake; ph = 2 * np.pi * np.cumsum(f0) / SR
+    x = sum(np.sin(k * ph + .25 * k * k) * k ** -.62 * (.02 + sum(g / (1 + ((k * 112 - f_) / w_) ** 2) for f_, w_, g in forms)) for k in range(1, 34)) * (1 + .13 * np.sin(ph / 2 + .6))
+    save(name_, smooth(x + band(noise(.24), 700, 3400) * .045 * np.abs(x).max(), 2) * np.minimum(1, a / .018) * np.minimum(1, (.24 - a) / .11), .5)

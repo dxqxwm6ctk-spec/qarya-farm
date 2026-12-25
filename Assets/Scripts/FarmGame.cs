@@ -180,6 +180,7 @@ namespace Qarya
             lastPos = pos;
             if (rig.InIntro) { if (began) rig.SkipIntro(); return; }
             if (playing != null) { if (began && playing.lines == null) EndScene(); return; }
+            if (rideShown) { rideSkipped |= began && !hud.Talking && hud.curtain == 0; return; }
             if (rig.InMoment || hud.Talking) { drag = Drag.None; return; }
             if (yard.Open) { ArrangePointer(pos, previous, began); return; }
             if (pinch > 0) { drag = Drag.None; return; }
