@@ -50,29 +50,66 @@ namespace Qarya.EditorTools
         /// <summary>Bushes of wild thyme on the hill.</summary>
         public static readonly Vector2[] Thyme = { V(-16.9f, 12.4f), V(-19.4f, 10.9f) };
 
+        /// <summary>From the camera into the picture.</summary>
+        static readonly Vector2 Away = new Vector2(0.707f, 0.707f);
+        /// <summary>Rise of one terrace on the side of the valley.</summary>
+        const float Rise = 1.2f;
+
         public static float Height(float x, float z)
         {
             float h = Natural(x, z);
             foreach (var r in Raised)
             {
-                float d = Vector2.Distance(V(x, z), V(r.x, r.y)) - r.z;
+                var way = V(x - r.x, z - r.y);
+                float d = way.magnitude - r.z;
                 if (d <= 0) return r.w;
-                if (d < 4.5f) h = Mathf.Lerp(r.w, h, Mathf.SmoothStep(0, 1, d / Mathf.Lerp(1, 4.5f, PathAmount(x, z))));
+                if (d > 11) continue;
+                float climb = Climb(r, way.normalized), path = PathAmount(x, z), wide = Mathf.Lerp(climb, Mathf.Max(climb, 4.5f), path);
+                if (d >= wide) continue;
+                float t = d / wide, slope = Mathf.Lerp(r.w, h, Mathf.SmoothStep(0, 1, t));
+                if (r.w > 0) h = slope;
+                else h = Mathf.Lerp(Mathf.Lerp(r.w + Steps(Climbed(x, z, r, t)) * Rise, h, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.85f, 1, t))), slope, path);
             }
             return h;
         }
 
+        /// <summary>How far the ground climbs out of the valley: short towards the farm, long and in terraces behind it. The hill drops at once.</summary>
+        static float Climb(Vector4 r, Vector2 way) => r.w > 0 ? 1 : Mathf.Lerp(1, 11, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-0.1f, 0.8f, Vector2.Dot(way, Away))));
+
+        /// <summary>How many terraces above the bottom of the valley an even climb would be here.</summary>
+        static float Climbed(float x, float z, Vector4 r, float t) => Mathf.Max(0, (Raw(x, z) - r.w) * t / Rise);
+
+        /// <summary>Nearly flat ground, then a wall.</summary>
+        static float Steps(float climbed)
+        {
+            float whole = Mathf.Floor(climbed), part = climbed - whole;
+            return whole + Mathf.Lerp(0.12f * Mathf.InverseLerp(0, 0.8f, part), 1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.8f, 1, part)));
+        }
+
+        /// <summary>The hills before anybody cut terraces into them.</summary>
+        static float Raw(float x, float z)
+        {
+            float away = Mathf.InverseLerp(0, 49.5f, Outside(x, z));
+            float back = Mathf.Clamp01((x + z) / 50f + 0.32f);
+            return away <= 0 ? 0 : away * (5f + 17f * back) * (0.55f + 0.75f * Mathf.PerlinNoise(x * 0.028f + 40, z * 0.028f + 17));
+        }
+
         static float Natural(float x, float z)
         {
-            float d = Vector2.Distance(V(x, z), Centre);
-            float away = Mathf.InverseLerp(0, 49.5f, Outside(x, z));
-            if (away <= 0) return 0;
-            float back = Mathf.Clamp01((x + z) / 50f + 0.32f);
-            float raw = away * (5f + 17f * back) * (0.55f + 0.75f * Mathf.PerlinNoise(x * 0.028f + 40, z * 0.028f + 17));
+            float d = Vector2.Distance(V(x, z), Centre), raw = Raw(x, z);
+            if (raw <= 0) return 0;
             float level = raw / Step, whole = Mathf.Floor(level), part = level - whole;
-            float terraced = (whole + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.8f, 1f, part))) * Step;
+            // Upright walls where the camera comes close, soft banks in the distance.
+            float wall = Mathf.Lerp(Mathf.Clamp(0.4f * Downhill(x, z).magnitude / Step, 0.02f, 0.2f), 0.2f, Mathf.InverseLerp(0, 6, Beyond(x, z)));
+            float terraced = (whole + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1 - wall, 1f, part))) * Step;
             return Mathf.Lerp(terraced, raw, Mathf.Clamp01(PathAmount(x, z) + Mathf.InverseLerp(46, 60, d)));
         }
+
+        /// <summary>How far this is outside the ground with real stone walls. The valley lies at the edge, so it reaches further there.</summary>
+        static float Beyond(float x, float z) => Mathf.Min(Vector2.Distance(V(x, z), Centre) - 36, Vector2.Distance(V(x, z), V(Raised[1].x, Raised[1].y)) - 18);
+
+        /// <summary>The way water would run, as long as the hill is steep.</summary>
+        static Vector2 Downhill(float x, float z) => V(Raw(x - 0.25f, z) - Raw(x + 0.25f, z), Raw(x, z - 0.25f) - Raw(x, z + 0.25f)) * 2;
 
         static float PathAmount(float x, float z)
         {
@@ -117,6 +154,7 @@ namespace Qarya.EditorTools
         static bool Blocked(float x, float z, float pad)
         {
             if (InFarm(x, z, 0) || InGrove(x, z) || InLand(x, z) || PathAmount(x, z) > 0.1f) return true;
+            if (Stream.Any(s => Vector2.Distance(s, V(x, z)) < 0.42f)) return true;
             (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (Dairy, 2.4f), (Pen, 2.7f), (V(7.9f, 0.2f), 1.6f), (V(-5.6f, -1.2f), 0.9f), (CoopYard, 2.3f), (Kitchen, 2.4f), (Pantry, 2.5f), (V(-7.4f, 9.6f), 2.3f), (V(Vine.x, Vine.z), 1.6f), (BusRoad[0], 2.4f), (V(9.5f, -10.9f), 1.3f), (Loom, 2.6f), (Market, 2.5f), (Cannon, 1.1f), (Pond, 2.9f), (Goats, 2.7f), (Thyme[0], 0.9f), (Thyme[1], 0.9f), (Dog, 0.9f) };
             if (Village.Any(v => Vector2.Distance(v, V(x, z)) < 2.5f + pad) || HomeSpots.Any(h => Vector2.Distance(V(h.x, h.y), V(x, z)) < 2.4f + pad)) return true;
             return solid.Any(s => Vector2.Distance(s.at, V(x, z)) < s.r + pad);
@@ -126,6 +164,7 @@ namespace Qarya.EditorTools
         {
             var root = new GameObject("World").transform;
             Terrain(root, world);
+            Terraces(root, world);
             var random = new System.Random(12);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
 
@@ -241,23 +280,20 @@ namespace Qarya.EditorTools
 
         static void Terrain(Transform root, Material world)
         {
-            const int n = 260;
-            // Dense near the farm, coarse in the distance.
-            float Axis(int i) { float u = i / (float)n * 2 - 1; return u * 30 + u * u * u * 75; }
-            var vertices = new Vector3[(n + 1) * (n + 1)];
+            float[] xs = Lines(-27, 41), zs = Lines(-17, 25);
+            var vertices = new Vector3[xs.Length * zs.Length];
             var colors = new Color[vertices.Length];
-            for (int j = 0, k = 0; j <= n; j++)
-                for (int i = 0; i <= n; i++, k++)
+            for (int j = 0, k = 0; j < zs.Length; j++)
+                for (int i = 0; i < xs.Length; i++, k++)
                 {
-                    float x = Axis(i) + 3, z = Axis(j) + 3;
-                    vertices[k] = new Vector3(x, Height(x, z), z);
-                    colors[k] = GroundColor(x, z);
+                    vertices[k] = new Vector3(xs[i], Height(xs[i], zs[j]), zs[j]);
+                    colors[k] = GroundColor(xs[i], zs[j]);
                 }
-            var triangles = new int[n * n * 6];
-            for (int j = 0, t = 0; j < n; j++)
-                for (int i = 0; i < n; i++)
+            var triangles = new int[(xs.Length - 1) * (zs.Length - 1) * 6];
+            for (int j = 0, t = 0; j < zs.Length - 1; j++)
+                for (int i = 0; i < xs.Length - 1; i++)
                 {
-                    int a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1;
+                    int a = j * xs.Length + i, b = a + 1, c = a + xs.Length, d = c + 1;
                     foreach (int v in new[] { a, c, b, b, c, d }) triangles[t++] = v;
                 }
             var mesh = new Mesh { name = "Terrain", indexFormat = IndexFormat.UInt32, vertices = vertices, colors = colors, uv = new Vector2[vertices.Length], triangles = triangles };
@@ -265,6 +301,181 @@ namespace Qarya.EditorTools
             mesh.RecalculateBounds();
             MeshObject("Terrain", mesh, root, world);
         }
+
+        /// <summary>Grid lines of the ground: close together where the player looks, wider with the distance.</summary>
+        static float[] Lines(float from, float to)
+        {
+            const float gap = 0.32f, far = 100;
+            var list = new List<float>();
+            for (float v = from; v > -far; v -= gap + (from - v) * 0.036f) list.Add(v);
+            list.Reverse();
+            for (float v = from + gap; v < to; v += gap) list.Add(v);
+            for (float v = to; v < far; v += gap + (v - to) * 0.036f) list.Add(v);
+            return list.ToArray();
+        }
+
+        /// <summary>Where a wall stands on the side of the hill or the valley, in this direction. Null where there is none.</summary>
+        static Vector2? WallAt(Vector4 r, int row, float angle)
+        {
+            var way = V(Mathf.Cos(angle), Mathf.Sin(angle));
+            float climb = Climb(r, way);
+            for (float d = 0.05f; d < climb * 0.88f; d += 0.04f)
+            {
+                var p = V(r.x, r.y) + way * (r.z + d);
+                if (r.w > 0 ? Height(p.x, p.y) < r.w * (row + 0.5f) / 2 : Climbed(p.x, p.y, r, d / climb) > row + 0.9f)
+                    return PathAmount(p.x, p.y) > 0.1f ? null : p;
+            }
+            return null;
+        }
+
+        /// <summary>Foot of a wall between two of its points, and the way its stones face.</summary>
+        static (Vector3 at, Vector3 face) Foot(Vector4 r, int row, Vector2 a, Vector2 b)
+        {
+            var along = (b - a).normalized;
+            var face = V(along.y, -along.x);
+            if (Vector2.Dot(face, (a - V(r.x, r.y)) * r.w) < 0) face = -face;
+            var at = (a + b) / 2 + face * 0.06f;
+            return (new Vector3(at.x, r.w > 0 ? r.w * row / 2 : r.w + (row + 0.1f) * Rise, at.y), new Vector3(face.x, 0, face.y));
+        }
+
+        /// <summary>Dry-stone walls round the hill and along the terraces of the valley, wherever the camera sees their faces.</summary>
+        static void Terraces(Transform root, Material world)
+        {
+            var random = new System.Random(5);
+            var stones = new[] { "terrace_a", "terrace_b", "terrace_a", "terrace_c" }.Select(n => SceneBuilder.Model(n).GetComponentInChildren<MeshFilter>()).ToArray();
+            var parts = new List<CombineInstance>();
+            foreach (var r in Raised)
+                for (int row = 0; row < (r.w > 0 ? 2 : 7); row++)
+                {
+                    Vector2? last = null;
+                    for (float a = 0; a < Mathf.PI * 2; a += 0.005f)
+                    {
+                        bool seen = Vector2.Dot(V(Mathf.Cos(a), Mathf.Sin(a)), Away) * -r.w > -0.2f * Mathf.Abs(r.w);
+                        if ((seen ? WallAt(r, row, a) : null) is not { } p) { last = null; continue; }
+                        if (last is not { } from) { last = p; continue; }
+                        float length = Vector2.Distance(from, p);
+                        if (length < 0.94f) continue;
+                        last = p;
+                        if (length > 1.5f) continue;
+                        var (at, face) = Foot(r, row, from, p);
+                        var stone = stones[random.Next(stones.Length)];
+                        parts.Add(new CombineInstance
+                        {
+                            mesh = stone.sharedMesh,
+                            transform = Matrix4x4.TRS(at, Quaternion.LookRotation(face), new Vector3(length * 1.03f, r.w > 0 ? r.w / 2 : 0.9f * Rise, 1)) * stone.transform.localToWorldMatrix
+                        });
+                    }
+                }
+            int close = parts.Count;
+            Hills(parts, random);
+            Debug.Log($"QARYA walls: {close} close, {parts.Count - close} on the hills");
+            var mesh = new Mesh { name = "Terraces", indexFormat = IndexFormat.UInt32 };
+            mesh.CombineMeshes(parts.ToArray());
+            MeshObject("Terraces", mesh, root, world);
+        }
+
+        /// <summary>The same walls along the terraces of all the hills around, simpler ones where nobody comes close.</summary>
+        static void Hills(List<CombineInstance> parts, System.Random random)
+        {
+            MeshFilter Find(string n) => SceneBuilder.Model(n).GetComponentInChildren<MeshFilter>();
+            var close = new[] { "terrace_a", "terrace_b", "terrace_a", "terrace_c" }.Select(Find).ToArray();
+            var far = new[] { "terrace_far0", "terrace_far1", "terrace_far2" }.Select(Find).ToArray();
+            var places = new[] { V(13, 14), V(1.2f, 1.6f), V(24, -8.8f), V(-18.5f, 12.5f) };
+            for (int k = 0; k < 14; k++)
+                foreach (var line in Contours((k + 1) * Step))
+                {
+                    var from = line[0];
+                    foreach (var p in line)
+                    {
+                        float length = Vector2.Distance(from, p);
+                        if (length < 0.94f) continue;
+                        var mid = (from + p) / 2; var along = (p - from) / length;
+                        from = p;
+                        var face = V(along.y, -along.x);
+                        if (Vector2.Dot(face, Downhill(mid.x, mid.y)) < 0) face = -face;
+                        if (length > 1.6f || Vector2.Dot(face, Away) > 0.2f || Beyond(mid.x, mid.y) > 0 || PathAmount(mid.x, mid.y) > 0.1f || Blocked(mid.x, mid.y, 0.4f) || Shaped(mid.x, mid.y)) continue;
+                        var set = places.Any(c => Vector2.Distance(c, mid) < 15) ? close : far;
+                        var stone = set[random.Next(set.Length)];
+                        parts.Add(new CombineInstance
+                        {
+                            mesh = stone.sharedMesh,
+                            transform = Matrix4x4.TRS(new Vector3(mid.x + face.x * 0.24f, k * Step, mid.y + face.y * 0.24f), Quaternion.LookRotation(new Vector3(face.x, 0, face.y)), new Vector3(length * 1.03f, Step, 1)) * stone.transform.localToWorldMatrix
+                        });
+                    }
+                }
+        }
+
+        /// <summary>Lines at which the hills reach this height, as chains of points less than a metre apart (marching squares).</summary>
+        static List<List<Vector2>> Contours(float height)
+        {
+            const float cell = 0.5f, x0 = -36, z0 = -36;
+            const int n = 172;
+            var h = new float[n + 1, n + 1];
+            for (int i = 0; i <= n; i++) for (int j = 0; j <= n; j++) h[i, j] = Raw(x0 + i * cell, z0 + j * cell) - height;
+            var at = new Dictionary<int, Vector2>();
+            var next = new Dictionary<int, List<int>>();
+            // Sides of the grid: two per point, one along x and one along z.
+            int Side(int i, int j, bool up)
+            {
+                int id = (j * (n + 1) + i) * 2 + (up ? 1 : 0);
+                float a = h[i, j], b = up ? h[i, j + 1] : h[i + 1, j];
+                if (a > 0 == b > 0) return -1;
+                float t = a / (a - b);
+                at[id] = V(x0 + (i + (up ? 0 : t)) * cell, z0 + (j + (up ? t : 0)) * cell);
+                return id;
+            }
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                {
+                    var cut = new[] { Side(i, j, false), Side(i + 1, j, true), Side(i, j + 1, false), Side(i, j, true) }.Where(s => s >= 0).ToArray();
+                    for (int c = 0; c + 1 < cut.Length; c += 2)
+                        foreach (var (a, b) in new[] { (cut[c], cut[c + 1]), (cut[c + 1], cut[c]) })
+                        {
+                            if (!next.TryGetValue(a, out var list)) next[a] = list = new List<int>();
+                            list.Add(b);
+                        }
+                }
+            var lines = new List<List<Vector2>>();
+            var done = new HashSet<int>();
+            foreach (int start in next.Keys.OrderBy(s => next[s].Count).ToArray())
+            {
+                if (!done.Add(start)) continue;
+                var line = new List<Vector2> { at[start] };
+                for (int here = start; ;)
+                {
+                    int to = next[here].FindIndex(s => !done.Contains(s));
+                    if (to < 0) break;
+                    here = next[here][to];
+                    done.Add(here);
+                    line.Add(at[here]);
+                }
+                lines.Add(line);
+            }
+            return lines;
+        }
+
+        /// <summary>The spring of the valley comes down here: the upper fall, then the lower one.</summary>
+        public static (Vector3 at, Vector3 face)[] Falls() => new[] { 1, 0 }.Select(row =>
+        {
+            const float angle = 0.35f;
+            return Foot(Raised[1], row, WallAt(Raised[1], row, angle - 0.04f).Value, WallAt(Raised[1], row, angle + 0.04f).Value);
+        }).ToArray();
+
+        /// <summary>Points along the water between the falls and the pond. No grass there.</summary>
+        static Vector2[] Stream => stream ??= Enumerable.Range(0, 30).Select(i =>
+        {
+            var falls = Falls();
+            Vector2 a = V(falls[0].at.x, falls[0].at.z), b = V(falls[1].at.x, falls[1].at.z);
+            return i < 8 ? Vector2.Lerp(a, b, i / 8f) : Vector2.Lerp(b, Pond, (i - 8) / 21f);
+        }).ToArray();
+        static Vector2[] stream;
+
+        /// <summary>On the hill or in the valley, with their sides. They have walls of their own.</summary>
+        static bool Shaped(float x, float z) => Raised.Any(r =>
+        {
+            var way = V(x - r.x, z - r.y);
+            return way.magnitude - r.z < Climb(r, way.normalized) + 0.6f;
+        });
 
         static Color GroundColor(float x, float z)
         {
@@ -282,6 +493,8 @@ namespace Qarya.EditorTools
             float field = InFarm(x, z, 0) ? 1 - Mathf.Clamp01(small * 0.5f) : 0;
             var c = Color.Lerp(grass, dirt, Mathf.Max(PathAmount(x, z), yard * 0.85f, field * 0.75f, grove * 0.92f));
             float wall = Mathf.InverseLerp(0.4f, 0.7f, Slope(x, z)) * Mathf.InverseLerp(58, 46, Vector2.Distance(V(x, z), Centre)) * (1 - PathAmount(x, z));
+            // Real stones stand there, or it is a bank that nobody sees from the front.
+            if (wall > 0 && (Shaped(x, z) || Beyond(x, z) < 0 && Vector2.Dot(Downhill(x, z).normalized, Away) > 0.15f)) wall = 0;
             c = Color.Lerp(c, stone, wall * 0.5f);
             // Fake contact shade where buildings meet the ground.
             float house = Mathf.Max(Mathf.Abs(x - 0.5f) - 1.85f, Mathf.Abs(z - 5.2f) - 1.55f);

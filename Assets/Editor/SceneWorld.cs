@@ -113,7 +113,28 @@ namespace Qarya.EditorTools
             view.finished = yard.Goods(slots, new[] { "fish" }, i => new Vector3(-0.75f - i * 0.48f, -2.85f + i * i * 0.07f, 0), 0.9f);
             view.tiers = yard.Tiers(new Vector2(2.7f, 0.2f), new Vector2(0, 2.8f));
             view.sound = Sound("water", yard.go.transform.position, 0.3f);
+            // The spring comes down two walls of the valley and runs through the grass into the pond.
+            var falls = WorldBuilder.Falls();
+            for (int i = 0; i < 2; i++) Place(i == 0 ? "fall_top" : "fall", falls[i].at, Quaternion.LookRotation(falls[i].face).eulerAngles.y, 1.06f, yard.built.transform);
+            Brook(falls[0].at + falls[0].face * 0.95f, falls[1].at - falls[1].face * 0.3f, 2, yard.built.transform);
+            var middle = yard.built.transform.position;
+            Brook(falls[1].at + falls[1].face * 1.05f, middle + (falls[1].at - middle).normalized * 2.3f, 3, yard.built.transform);
             return view;
+        }
+
+        /// <summary>Running water from one place to another, on the ground.</summary>
+        static void Brook(Vector3 from, Vector3 to, int pieces, Transform parent)
+        {
+            for (int i = 0; i < pieces; i++)
+            {
+                Vector3 On(float t) { var p = Vector3.Lerp(from, to, t); return Ground(new Vector2(p.x, p.z)); }
+                Vector3 a = On(i / (float)pieces), b = On((i + 1f) / pieces);
+                var piece = new GameObject("Brook").transform;
+                Place("brook", Vector3.zero, 0, 1, piece);
+                piece.SetPositionAndRotation((a + b) / 2 + Vector3.up * 0.05f, Quaternion.LookRotation(b - a));
+                piece.localScale = new Vector3(1, 1, Vector3.Distance(a, b) / 2 * 1.04f);
+                piece.SetParent(parent, true);
+            }
         }
 
         static SheepView Goats(FarmConfig config)

@@ -81,11 +81,11 @@ Shader "Qarya/World"
                 float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
                 return lerp(lerp(Rand(i), Rand(i + float2(1, 0)), f.x), lerp(Rand(i + float2(0, 1)), Rand(i + 1), f.x), f.y);
             }
-            struct Surface { float3 tint; float height; float gloss, power, sheen, soft, mirror; };
+            struct Surface { float3 tint; float height; float gloss, power, sheen, soft, mirror, foam; };
             // What the surface of a material looks like up close. Patterns fade out before they get finer than a pixel.
             Surface Made(int kind, float2 g, float seed, float3 own, float3 ws)
             {
-                Surface s; s.tint = 1; s.height = 0; s.gloss = 0.10; s.power = 28; s.sheen = 0; s.soft = 0; s.mirror = 0;
+                Surface s; s.tint = 1; s.height = 0; s.gloss = 0.10; s.power = 28; s.sheen = 0; s.soft = 0; s.mirror = 0; s.foam = 0;
                 float px = max(length(fwidth(own)), 1e-4);
                 #define FINE(size) saturate(1.6 - 2.2 * px / (size))
                 if (kind == 1) // wood: long fibres, darker rings, a knot here and there
@@ -131,6 +131,12 @@ Shader "Qarya/World"
                     float2 w = ws.xz * 3.2;
                     float wave = Noise2(w + _Time.y * float2(0.5, 0.35)) + 0.5 * Noise2(w * 2.3 - _Time.y * float2(0.6, 0.45));
                     s.tint = 0.80 + 0.30 * wave; s.height = wave * 0.05; s.gloss = 1.4; s.power = 120; s.mirror = 0.55;
+                    // Where it falls it breaks into white threads.
+                    float3 up = cross(ddy(ws), ddx(ws));
+                    float falls = smoothstep(0.35, 0.75, 1 - abs(up.y) / max(length(up), 1e-9));
+                    float2 f = float2((ws.x - ws.z) * 11, ws.y * 1.7 + _Time.y * 2.7);
+                    float thread = 0.6 * Noise2(f) + 0.4 * Noise2(f * float2(2.3, 1.7) + 7);
+                    s.foam = falls * (0.15 + 0.8 * smoothstep(0.42, 0.72, thread)); s.mirror *= 1 - falls;
                 }
                 else if (kind == 10) // masonry: courses of hand cut limestone
                 {
@@ -191,6 +197,7 @@ Shader "Qarya/World"
                 // Seasons change what is green; snow lies on what faces up.
                 float green = saturate((albedo.g - max(albedo.r, albedo.b)) * 7) * _Season * (cloth ? 0 : 1);
                 albedo = lerp(albedo, dot(albedo, float3(0.3, 0.6, 0.1)) * _QaryaTint.rgb, green * _QaryaTint.w);
+                albedo = lerp(albedo, float3(0.86, 0.95, 0.98), s.foam);
                 albedo *= 1 - 0.16 * _QaryaWet * saturate(n.y);
                 float snow = _QaryaSnow * _Season * smoothstep(0.35, 0.8, n.y) * (1 - saturate(i.uvFog.y));
                 snow *= smoothstep(0.72 - 0.75 * _QaryaSnow, 1.0 - 0.6 * _QaryaSnow, Noise3(i.ws * float3(0.8, 0.8, 0.8)) * 0.7 + Noise3(i.ws * 3.1) * 0.3);

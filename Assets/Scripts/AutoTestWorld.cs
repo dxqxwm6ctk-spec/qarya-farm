@@ -35,6 +35,8 @@ namespace Qarya
             yield return Shot("look_2_village");
             foreach (var (name, at, from) in new[]
             {
+                ("valley", View("pond").transform.position + new Vector3(1.5f, 1.2f, 1.5f), new Vector3(-7.5f, 3.6f, -9.5f)), ("spring", View("pond").transform.position + new Vector3(4, 0.8f, 1.6f), new Vector3(-4.6f, 2.0f, -4.6f)),
+                ("hill", View("goats").transform.position + new Vector3(0.6f, 0, -1), new Vector3(-5.5f, 2.6f, -10)), ("square", new Vector3(12.8f, 1.6f, 13), new Vector3(-6.5f, 2.8f, -8.5f)),
                 ("house", new Vector3(0.5f, 1.5f, 5.2f), new Vector3(-4.6f, 3.0f, -7.2f)), ("field", new Vector3(0.5f, 0.5f, -0.5f), new Vector3(-4, 2.6f, -5.6f)),
                 ("press", View("press").transform.position + Vector3.up, new Vector3(-4, 3.2f, -6)), ("coop", View("coop").transform.position + Vector3.up * 0.5f, new Vector3(-2.6f, 2.4f, -4.2f)),
                 ("jiddo", game.juice.villagers[0].transform.position + Vector3.up * 0.9f, Quaternion.Euler(0, 25, 0) * game.juice.villagers[0].transform.forward * 3 + Vector3.up * 0.8f),

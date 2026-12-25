@@ -1670,3 +1670,54 @@ pic("autumn")
 for k in range(3): cyl("cloudy", (0, 0, 0), .045, 1.1, 7, (0, k * math.pi / 3, 0)); [cyl("bluerain", (s_ * .36 * math.sin(k * math.pi / 3), -.02, s_ * .36 * math.cos(k * math.pi / 3)), .03, .3, 6, (0, k * math.pi / 3 + q, 0)) for s_ in (-1, 1) for q in (.9, -.9)]
 ball("bluerain", (0, -.03, 0), .09, 1, 2); pic("winter")
 [ball("moon", (.36 * math.cos(.75 + i / 22 * 4.8), 0, .36 * math.sin(.75 + i / 22 * 4.8)), .04 + .1 * math.sin(i / 22 * math.pi), 1, 2) for i in range(23)]; fanous(.2, -.05, -.12, "red"); pic("feast")
+
+# ---------- valley and hill: dry-stone terraces, and the spring that comes down them ----------
+def front_only():
+    """The backs of stones that lean on the earth are never seen."""
+    for o in parts:
+        N = o.rotation_euler.to_matrix(); bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (N @ f.normal).y > .5 or (N @ f.normal).z < -.5], context="FACES"); bm.to_mesh(o.data); bm.free()
+
+def terrace(name, seed, clumps=0, bloom=None, courses=5, w0=.19, w1=.42, bevel=.04):
+    """A metre of wall without mortar, with a row of flat stones on top. The earth is behind it (+y)."""
+    R.seed(seed); rows = [U(.85, 1.25) for _ in range(courses)]; k = 1.0 / sum(rows); z = -.12
+    for h in rows:
+        h *= k; x = -.52 - U(0, .14)
+        while x < .42:
+            w = U(w0, w1); w = .56 - x if .56 - x - w < .16 else w
+            box(R.choice(("stone", "stone2", "stone2", "stone3", "rock")), (x + w / 2, (z + .12) * .12 + U(-.03, .03), z + h / 2), (w * .975, .48, h * .955), (U(-.07, .07), U(-.05, .05), U(-.08, .08)), bevel); x += w
+        z += h
+    x = -.55
+    while x < .44: w = U(.28, .46); w = .55 - x if .55 - x - w < .2 else w; box(R.choice(("stone", "stone", "stone2")), (x + w / 2, .1, z + .035), (w * .97, .56, .1), (U(-.05, .05), U(-.04, .04), U(-.06, .06)), bevel * .9); x += w
+    front_only()
+    spots = [((U(-.46, .46), -.22 + q * .12, q), U(.045, .085)) for q in [R.choice((.1, .3, .5, .7, .88, .93)) for _ in range(clumps)]]
+    if clumps: foliage(["green2", "olive3", "vineleaf"], spots, clumps * 26, .028, .075)
+    if bloom: foliage(bloom, spots, clumps * 5, .028, .035)
+    export(name, reach=.7)
+terrace("terrace_a", 211, 3, None); terrace("terrace_b", 212, 5, ["white", "yellow"]); terrace("terrace_c", 213, 4, ["pink", "white"])
+for k_, s_ in enumerate((221, 222, 223)): terrace("terrace_far" + str(k_), s_, courses=4, w0=.26, w1=.5, bevel=0)   # for the hills all round
+
+def strip(color, way):
+    """A band of water or earth along (x, y, z, half width) points, seen from above and from the front."""
+    n = 9; vs = [(x + (k / 4 - 1) * half, y, z + .006 * math.sin(k * 2.1 + i)) for i, (x, y, z, half) in enumerate(way) for k in range(n)]
+    me = bpy.data.meshes.new("strip"); me.from_pydata(vs, [], [(i * n + k, (i + 1) * n + k, (i + 1) * n + k + 1, i * n + k + 1) for i in range(len(way) - 1) for k in range(n - 1)])
+    o = bpy.data.objects.new("strip", me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active = o; add(color, smooth=True)
+def basin():
+    cyl("mud", (0, -.66, .02), .52, .05, 24); cyl("water", (0, -.66, .05), .47, .03, 24)
+    for i in range(15): a = math.pi * .93 + i / 14 * math.pi * 1.14; ball(R.choice(("rock", "stone3", "stone2")), (.5 * math.cos(a), -.66 + .46 * math.sin(a), .06), U(.07, .12), .7, 1, .15, False) if not (4.45 < a < 4.98) else None
+    for i in range(10): ball("white", (U(-.24, .24), -.47 + U(-.07, .05), .06), U(.03, .07), .5, 2)
+R.seed(214)
+strip("water", [(0, y, z, w) for y, z, w in ((.3, 1.0, .2), (0, 1.02, .2), (-.22, 1.02, .2), (-.33, .98, .205), (-.4, .86, .21), (-.44, .64, .22), (-.46, .34, .235), (-.47, .05, .25))])
+for s_ in (-1, 1): box("stone", (s_ * .3, -.06, 1.03), (.2, .5, .17), (0, 0, s_ * .06), .04); box("stone2", (s_ * .33, -.3, .1), (.2, .16, .2), (.1, 0, s_ * .2), .04)
+basin(); foliage(["green2", "vineleaf", "olive3"], [((-.42, -.2, 1.06), .1), ((.43, -.22, .98), .09), ((.46, -.3, .3), .08)], 120, .03, .08); export("fall", reach=.6)
+box("dark", (0, -.24, .52), (.44, .06, .5), bevel=0); box("stone", (0, -.3, .86), (.86, .3, .2), bevel=.045)
+for s_ in (-1, 1): box("stone2", (s_ * .31, -.3, .57), (.2, .28, .38), (0, 0, s_ * .04), .04); box("stone3", (s_ * .32, -.31, .2), (.23, .3, .36), (0, 0, -s_ * .05), .04)
+box("stone2", (0, -.3, .24), (.46, .3, .1), bevel=.02)
+strip("water", [(0, y, z, w) for y, z, w in ((-.2, .32, .15), (-.4, .32, .15), (-.47, .29, .155), (-.52, .2, .165), (-.55, .05, .19))])
+basin(); foliage(["green2", "vineleaf", "olive3"], [((-.36, -.3, 1.0), .12), ((0, -.32, .99), .08), ((.38, -.33, .97), .11), ((-.44, -.42, .5), .07)], 190, .03, .085); export("fall_top", reach=.6)
+curve = lambda y: .09 * math.sin(y * 2.6)
+strip("mud", [(curve(y), y, .02, .36) for y in [1 - i / 8 for i in range(17)]]); strip("water", [(curve(y), y, .05, .21 + .03 * math.sin(y * 5)) for y in [1.03 - i * .1288 for i in range(17)]])
+for i in range(44): y = 1 - i / 43 * 2; s_ = 1 if i % 2 else -1; ball(R.choice(("rock", "stone3", "stone2", "rock")), (curve(y) + s_ * U(.25, .36), y + U(-.03, .03), .045), U(.045, .1), .65, 1, .15, False)
+for x, y in ((-.42, .7), (.44, .3), (-.4, -.15), (.4, -.65), (-.45, -.8)): blade_tuft("reed", x + curve(y), y, .02, U(.28, .5), 9, .3)
+for x, y, c in ((.42, .62, "white"), (-.42, .3, "yellow"), (.43, -.3, "poppy"), (-.4, -.5, "white")): blade_tuft("green2", x + curve(y), y, .02, .16, 5, .4); ball(c, (x + curve(y), y, .2), .035, .7, 1)
+export("brook", wind=lambda c: max(0, c.z - .08) * .4, reach=.6, ao=.5)
