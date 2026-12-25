@@ -9,6 +9,8 @@ namespace Qarya
     public partial class Hud
     {
         public event Action LineShown;
+        /// <summary>What is being said.</summary>
+        public LineDef Line { get; private set; }
 
         VisualElement talk, talkFace, talkPhoto;
         Label talkName, talkText, talkSkip, momentTitle;
@@ -67,10 +69,10 @@ namespace Qarya
                 done?.Invoke();
                 return;
             }
-            var line = talkLines.Dequeue();
+            var line = Line = talkLines.Dequeue();
             talkFace.style.backgroundImage = Face(line.who);
             talkFace.style.display = Face(line.who) ? DisplayStyle.Flex : DisplayStyle.None;
-            talkName.text = FarmStory.NameOf(config, line.who);
+            talkName.text = line.who == "donkey" ? farm.DonkeyName : FarmStory.NameOf(config, line.who);
             talkText.text = line.text;
             LineShown?.Invoke();
             if (Options.Calm) return;

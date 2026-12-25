@@ -33,7 +33,9 @@ def shot(name, build, eye=(0, -8.2, 2.1), look=(0, 0, 1.05), lens=52):
     b = 14; edge = np.ones((H, W), bool); edge[b:-b, b:-b] = False; p[edge, :3] = np.array([.95, .90, .79]) + R.normal(0, .012, (edge.sum(), 1))
     im.pixels = p.ravel().tolist(); im.filepath_raw = path; im.file_format = "PNG"; im.save(); print("PHOTO", name, flush=True)
 def donkey():
-    put("donkey_body", .5, .3, -62, 1.25, .0); [put("donkey_leg", .5 + (lx * .13 * .47 + ly * .3 * .88) * 1.25, .3 + (-lx * .13 * .88 + ly * .3 * .47) * 1.25, -62, 1.25, .6 * 1.25) for lx in (-1, 1) for ly in (-1, 1)]
+    put("donkey_body", .5, .3, -62, 1.25); m = bpy.data.materials.new("coat"); m.use_nodes = True; t = m.node_tree; i = t.nodes.new("ShaderNodeTexImage")
+    i.image = bpy.data.images.load(os.path.join(os.path.dirname(MODELS), "Textures", "donkey_color.jpg")); b = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Roughness"].default_value = .8; t.links.new(i.outputs[0], b.inputs["Base Color"])
+    bpy.context.selected_objects[0].data.materials[0] = m
     person("kid_a", -.75, -.2, 12, .8); put("low_wall", -1, 2.4); put("low_wall", 1, 2.4); put("jars", 2.2, 1.2)
 def well(): put("well", .5, .6, 20); person("kid_a", -.8, -.1, 25, .78); person("kid_b", 1.9, -.2, -25, .72); put("jars", -2.1, .9)
 def wedding(): person("groom", -.38, 0, 8, 1.08); person("bride", .38, 0, -8, 1.02); put("tier_flags", 0, 1.3, 0, 1.4); [person(n, x, 1.2, 0, 1) for n, x in (("fatima", -1.5), ("elder", 1.5), ("umkhaled", -2.4), ("abusaleem", 2.4))]

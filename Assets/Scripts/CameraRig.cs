@@ -27,15 +27,15 @@ namespace Qarya
         Camera cam;
         float clock, zoom = 1, zoomTarget = 1, kick;
         Vector3 pan, panTarget, momentAt;
-        float moment, momentSize;
+        float moment, momentSize, momentYaw, momentPitch;
         bool holding;
 
         /// <summary>0 in the play view, 1 fully at a special view.</summary>
         public float MomentShare => Mathf.SmoothStep(0, 1, moment);
         public bool InMoment => holding || moment > 0;
 
-        /// <summary>Glides to a place and stays there until EndMoment. size is about the height of what should fill the view.</summary>
-        public void BeginMoment(Vector3 at, float size) { momentAt = at; momentSize = size; holding = true; }
+        /// <summary>Glides to a place and stays there until EndMoment. size is about the height of what should fill the view; it looks along the yaw from, and down.</summary>
+        public void BeginMoment(Vector3 at, float size, float? from = null, float down = 21) { momentAt = at; momentSize = size; momentYaw = from ?? yaw; momentPitch = down; holding = true; }
         public void EndMoment() => holding = false;
 
         void Awake() => cam = GetComponent<Camera>();
@@ -105,7 +105,7 @@ namespace Qarya
             {
                 float turn = Options.Calm ? 0 : Mathf.Sin(Time.time * 0.35f) * 7;
                 var look = momentAt + Vector3.up * (momentSize * 0.42f);
-                var close = new Shot { position = look - Quaternion.Euler(21, yaw + turn, 0) * Vector3.forward * (momentSize * 3.1f), lookAt = look, fov = 32 };
+                var close = new Shot { position = look - Quaternion.Euler(momentPitch, momentYaw + turn, 0) * Vector3.forward * (momentSize * 3.1f), lookAt = look, fov = 32 };
                 float k = MomentShare;
                 play = new Shot { position = Vector3.Lerp(play.position, close.position, k), lookAt = Vector3.Lerp(play.lookAt, close.lookAt, k), fov = Mathf.Lerp(play.fov, close.fov, k) };
             }

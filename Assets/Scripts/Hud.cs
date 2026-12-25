@@ -70,7 +70,7 @@ namespace Qarya
         void OnDisable() => Options.Changed -= ApplyOptions;
 
         /// <summary>Portrait of a customer name or a character id.</summary>
-        public Texture2D Face(string who) => Array.Find(faces, f => f.name == "face_" + (config.Customer(who)?.id ?? who));
+        public Texture2D Face(string who) => who == "donkey" ? donkeyIcon : Array.Find(faces, f => f.name == "face_" + (config.Customer(who)?.id ?? who));
 
         public void Bind(FarmConfig config, FarmLogic farm)
         {

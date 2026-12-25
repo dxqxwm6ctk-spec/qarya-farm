@@ -490,7 +490,10 @@ namespace Qarya
             Check("the idle donkey goes to graze", !press.Harnessed && Vector3.Distance(press.beast.position, press.pasture) < 1.3f);
             yield return Tap(Over(press.beast, 0.9f));
             yield return new WaitForSeconds(0.4f);
-            Check("a tap opens the donkey's window", game.hud.PanelOpen);
+            Check("a tap makes the donkey speak", game.hud.Talking && game.hud.Line.who == "donkey" && press.rig.Speaking && press.rig.Gape > 0);
+            yield return Tap(new Vector2(Screen.width * 0.5f, Screen.height * 0.6f));
+            yield return new WaitForSeconds(0.4f);
+            Check("then its window opens", game.hud.PanelOpen && !press.rig.Speaking);
             yield return Click("name-1");
             for (int i = 0; i < 3; i++) yield return Click("dress");
             Check("it has a name and nice things", State.donkeyName == "مشمش" && State.donkey == 3 && press.dress.All(d => d.activeInHierarchy));

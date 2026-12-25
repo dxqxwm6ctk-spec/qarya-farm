@@ -156,3 +156,8 @@ save("dabke", wet, .7)
 x = np.zeros(int(1.2 * SR)); put(x, reed(B["D"] * 2, .2) * .3, 0); put(x, pluck(N["a"] * 4, .6, .7), .0); put(x, pluck(N["d"] * 4, .8, .7), .14); save("feast", x, .5)
 # A wooden stamp on paper
 a = t(.22); save("stamp", np.sin(2 * np.pi * (70 + 90 * np.exp(-a * 60)) * a) * np.exp(-a * 26) + .55 * band(noise(.22), 300, 2400) * np.exp(-a * 70), .6)
+# ---------- the donkey speaks: one syllable each of a, o and i, hoarse and through the nose ----------
+for name_, forms in (("donkey_a", ((800, 120, 1), (1280, 150, .75), (2650, 260, .35))), ("donkey_o", ((470, 90, 1), (860, 110, .7), (2450, 240, .16))), ("donkey_i", ((330, 80, .9), (2050, 190, .7), (2850, 260, .5)))):
+    a = t(.20); f0 = 158 * (1 + .10 * np.exp(-a * 26) - .12 * a / .20) * (1 + .014 * np.sin(2 * np.pi * 29 * a)); ph = 2 * np.pi * np.cumsum(f0) / SR
+    x = sum(np.sin(k * ph + .3 * k * k) * k ** -.3 * (.05 + sum(g / (1 + ((k * 158 - f_) / w_) ** 2) for f_, w_, g in forms)) for k in range(1, 28)) * (1 + .38 * np.sin(ph / 2))
+    save(name_, smooth(x + band(noise(.20), 900, 3800) * .07 * np.abs(x).max(), 2) * np.minimum(1, a / .012) * np.minimum(1, (.20 - a) / .08), .5)

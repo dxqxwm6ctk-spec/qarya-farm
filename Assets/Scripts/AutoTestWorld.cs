@@ -91,19 +91,90 @@ namespace Qarya
             for (float t = 0; t < 25 && (press.Harnessed || Vector3.Distance(beast.position, press.pasture) > 0.9f); t += Time.deltaTime) yield return null;
             yield return new WaitForSeconds(2.5f);
             yield return From("graze", new Vector3(-3.0f, 0.7f, 1.6f), new Vector3(0, 0.6f, 0.2f));
-            yield return Film("donkey_graze", beast, new Vector3(-2.9f, 0.5f, 1.2f), 0.6f, 24, 0.12f);
+            State.donkeyName = "أبو صابر";
+            yield return DonkeyTalks("donkey_talk_free", 80);
             Give("olive", 8);
             Shop("press").Start(Shop("press").Def.recipes[0]);
             for (float t = 0; t < 20 && !press.Harnessed; t += Time.deltaTime) yield return null;
             yield return new WaitForSeconds(2);
+            yield return DonkeyTalks("donkey_talk_mill", 80);
             yield return From("side", new Vector3(-3.5f, 0.2f, 0.1f), new Vector3(0, 0.8f, 0.12f));
             yield return From("quarter", new Vector3(-2.3f, 0.7f, 2.5f), new Vector3(0, 0.8f, 0.1f));
             yield return From("front", new Vector3(-0.7f, 0.3f, 3.4f), new Vector3(0, 0.8f, 0.2f));
             yield return From("back", new Vector3(-2.2f, 0.9f, -2.7f), new Vector3(0, 0.75f, 0));
             yield return From("head", new Vector3(-1.35f, 0.15f, 1.05f), new Vector3(0, 1.2f, 0.62f));
-            yield return Film("donkey_walk", beast, new Vector3(-3.6f, 0.25f, 0.2f), 0.75f, 30, 0.04f);
+            // One whole round of the mill.
+            yield return Film("donkey_mill", press.transform, Quaternion.Inverse(press.transform.rotation) * new Vector3(-3.6f, 1.9f, -5.6f), 0.7f, 132, 0.08f);
             State.donkey = 3; press.Refresh(game.Farm);
             yield return From("dressed", new Vector3(-2.3f, 0.7f, 2.5f), new Vector3(0, 0.8f, 0.1f));
+
+            // The same in the open, with the sun over the shoulder of the camera. The mill goes on with nobody at the beam.
+            State.donkey = 0; press.Refresh(game.Farm);
+            var rig = press.rig;
+            var nobody = new GameObject("Nobody");
+            nobody.SetActive(false);
+            press.beast = nobody.transform; press.rig = nobody.AddComponent<DonkeyRig>();
+            rig.eat = 0;
+            var things = FindObjectsByType<Renderer>().Where(r => r.enabled && r.bounds.size.x < 12 && r.bounds.size.z < 12 && !r.transform.IsChildOf(beast)).Select(r => r.bounds).ToArray();
+            float Room(Vector3 p) => things.Min(b => Vector3.Distance(p, b.ClosestPoint(p)));
+            var spots = from x in Enumerable.Range(-12, 36) from z in Enumerable.Range(-13, 26) select new Vector3(x, 0.5f, z);
+            var open = spots.OrderByDescending(Room).First();
+            var sun = -RenderSettings.sun.transform.forward;
+            float yaw = Mathf.Atan2(sun.x, sun.z) * Mathf.Rad2Deg + 43 - 30;
+            Debug.Log($"AUTOTEST info: open spot {open}, {Room(open):0.0} m to the next thing");
+            beast.SetPositionAndRotation(new Vector3(open.x, 0, open.z), Quaternion.Euler(0, yaw, 0));
+            yield return new WaitForSeconds(1.5f);
+            yield return From("open_side", new Vector3(-4.0f, 0.15f, 0.12f), new Vector3(0, 0.76f, 0.12f));
+            yield return From("open_quarter", new Vector3(-2.5f, 0.6f, 2.8f), new Vector3(0, 0.78f, 0.1f));
+            yield return From("open_front", new Vector3(-0.5f, 0.3f, 3.9f), new Vector3(0, 0.8f, 0.2f));
+            yield return From("open_back", new Vector3(-2.4f, 0.8f, -3.0f), new Vector3(0, 0.72f, 0));
+            yield return From("open_head", new Vector3(-1.45f, 0.1f, 1.15f), new Vector3(0, 1.2f, 0.62f));
+            Vector3 start = beast.position - beast.forward * 1.6f;
+            beast.position = start;
+            float walked = 0;
+            IEnumerator Go() { while (true) { walked += Time.deltaTime * 1.1f; beast.position = start + beast.forward * walked; yield return null; } }
+            var going = StartCoroutine(Go());
+            yield return new WaitForSeconds(0.8f);
+            yield return Film("donkey_open_walk", beast, new Vector3(-4.0f, 0.15f, 0.12f), 0.76f, 44, 0.04f);
+            StopCoroutine(going);
+            rig.eat = 1;
+            yield return new WaitForSeconds(3);
+            yield return From("open_graze", new Vector3(-3.4f, 0.3f, 1.4f), new Vector3(0, 0.55f, 0.25f));
+            yield return Film("donkey_open_graze", beast, new Vector3(-3.2f, 0.4f, 2.0f), 0.55f, 40, 0.08f);
+        }
+
+        /// <summary>A tap on the donkey: it stops, looks at the player and speaks, and its mouth follows the letters.</summary>
+        IEnumerator DonkeyTalks(string name, int count)
+        {
+            var press = (PressView)View("press");
+            var ui = game.hud.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement;
+            ui.style.opacity = 1;
+            yield return LookAt(press.beast.position);
+            yield return Tap(Over(press.beast, 0.9f));
+            Check($"{name}: a tap makes the donkey speak", game.hud.Talking && game.hud.Line.who == "donkey" && press.rig.Speaking);
+            var stood = press.beast.position;
+            float open = 0, shut = 99;
+            Time.captureDeltaTime = 0.05f;
+            for (int i = 0; i < count; i++)
+            {
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, $"{name}_{i:00}.png"));
+                yield return null;
+                if (i == 16) stood = press.beast.position;   // the stone takes a moment to come to rest
+                if (i > 10 && press.rig.Speaking) { open = Mathf.Max(open, press.rig.Gape); shut = Mathf.Min(shut, press.rig.Gape); }
+            }
+            Time.captureDeltaTime = 0;
+            Check($"{name}: its mouth opens and shuts ({shut:0.0} to {open:0.0} degrees)", open > 3.5f && shut < 1.5f);
+            Check($"{name}: it stands still while it speaks", Vector3.Distance(stood, press.beast.position) < 0.03f);
+            for (float t = 0; t < 8 && press.rig.Speaking; t += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(0.4f);
+            Check($"{name}: then the mouth is shut", press.rig.Gape < 0.3f);
+            yield return Tap(new Vector2(Screen.width * 0.5f, Screen.height * 0.6f));
+            yield return new WaitForSeconds(0.4f);
+            Check($"{name}: and its window opens", game.hud.PanelOpen && !game.hud.Talking);
+            yield return Click("close");
+            ui.style.opacity = 0;
+            for (float t = 0; t < 3 && game.rig.InMoment; t += Time.deltaTime) yield return null;
         }
 
         /// <summary>Every frame of a short while as pictures, looking at something that moves.</summary>

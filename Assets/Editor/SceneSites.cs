@@ -91,28 +91,66 @@ namespace Qarya.EditorTools
             var pivot = new GameObject("Turning").transform;
             pivot.SetPositionAndRotation(at, Quaternion.identity);
             Place("press_stone", at, 0, 1, pivot);
-            Place("press_beam", at, 0, 1, pivot);
-            var place = at + new Vector3(-1.85f, 0.1f, 0);
+            // The beam climbs a little, so that its crossbar lies on the leather pad of the donkey.
+            Place("press_beam", at, 0, 1, pivot).transform.RotateAround(at + new Vector3(-0.55f, 1.12f, 0), Vector3.forward, -5.9f);
+            var place = at + new Vector3(-1.85f, 0.1f, 0.12f);
+            var facing = Quaternion.Euler(0, 3.7f, 0);
             var animal = new GameObject("Donkey").transform;
             animal.position = place;
             press.beast = animal;
             press.harness = new GameObject("Harness").transform;
-            press.harness.position = place;
+            press.harness.SetPositionAndRotation(place, facing);
             press.harness.SetParent(pivot, true);
             press.pasture = new Vector3(12.7f, 0, -2.6f);
             var touch = animal.gameObject.AddComponent<BoxCollider>();
             touch.center = new Vector3(0, 0.95f, 0.15f);
             touch.size = new Vector3(0.6f, 0.9f, 1.5f);
             MakeSpot(animal.gameObject, Spot.Kind.Donkey, 0, 1.8f);
-            press.donkey = Place("donkey_body", place, 0, 1, animal).transform;
-            press.dress = new[] { "donkey_bells", "donkey_blanket", "donkey_crown" }.Select(m => Place(m, place, 0, 1, press.donkey)).ToArray();
-            press.legs = new[] { (-1, 1), (1, 1), (-1, -1), (1, -1) }
-                .Select(l => Place("donkey_leg", place + new Vector3(l.Item1 * 0.13f, 0.6f, l.Item2 * 0.3f), 0, 1, animal).transform).ToArray();
+            press.rig = Donkey(place, animal, new Vector4(at.x, at.z, 2.62f, 0.1f), out press.dress);
+            press.donkey = press.rig.transform;
+            animal.rotation = facing;
             pivot.rotation = Quaternion.Euler(0, 330, 0);
             pivot.SetParent(yard.built.transform, true);
             animal.SetParent(yard.built.transform, true);
             press.wheel = pivot;
             return press;
+        }
+
+        /// <summary>The donkey and the things it can be given, all hanging on the same bones (Art/build_real_donkey.py).</summary>
+        static DonkeyRig Donkey(Vector3 at, Transform parent, Vector4 floor, out GameObject[] dress)
+        {
+            var root = new GameObject("donkey_body").transform;
+            root.position = at;
+            root.SetParent(parent, true);
+            var plan = ModelImport.DonkeyBones();
+            var bones = plan.Select(b => new GameObject(b.name).transform).ToArray();
+            for (int i = 0; i < bones.Length; i++)
+            {
+                bones[i].SetParent(plan[i].parent < 0 ? root : bones[plan[i].parent], false);
+                bones[i].position = at + plan[i].at;
+            }
+            var mat = RealMat("donkey");
+            mat.SetFloat("_Cull", 0);   // hair and leaves are seen from both sides
+            mat.SetFloat("_Fuzz", 0.5f);
+            GameObject Skin(string name)
+            {
+                var skin = new GameObject(name).AddComponent<SkinnedMeshRenderer>();
+                skin.transform.SetParent(root, false);
+                skin.sharedMesh = AssetDatabase.LoadAllAssetsAtPath($"Assets/Models/{name}.fbx").OfType<Mesh>().First();
+                if (skin.sharedMesh.bindposes.Length != bones.Length) throw new System.InvalidOperationException($"{name} has no bone shares. Run Art/build_real_donkey.py.");
+                skin.sharedMaterial = mat;
+                skin.bones = bones;
+                skin.rootBone = bones[0];
+                skin.quality = SkinQuality.Bone4;
+                skin.localBounds = new Bounds(new Vector3(0, -0.1f, 0.1f), new Vector3(1.2f, 2.2f, 2.6f));
+                return skin.gameObject;
+            }
+            Skin("donkey_body");
+            dress = new[] { Skin("donkey_bells"), Skin("donkey_blanket"), Skin("donkey_crown") };
+            var rig = root.gameObject.AddComponent<DonkeyRig>();
+            rig.bones = bones;
+            rig.floor = floor;
+            return rig;
         }
 
         static CoopView Coop(FarmConfig config)

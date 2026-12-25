@@ -31,7 +31,6 @@ namespace Qarya
             hud.RestoreClicked += Restore;
             hud.GrowHouseClicked += GrowHouse;
             hud.PaintClicked += c => { Farm.PaintDoors(c); juice.Plant(house.transform.position); Save(); };
-            hud.LineShown += juice.Talk;
             hud.DecorToggled += ToggleDecor;
             hud.DecorTaken += def => yard.Take(def, rig.Centre, p =>
             {

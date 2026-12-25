@@ -127,6 +127,8 @@ namespace Qarya.EditorTools
             cam.farClipPlane = 260;
             var camData = cam.GetUniversalAdditionalCameraData();
             camData.renderPostProcessing = true;
+            // Thin things such as grass, fringes and hair flicker with multisampling alone.
+            camData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
             var rig = cam.gameObject.AddComponent<CameraRig>();
             rig.focus = new Vector3(1.1f, 0.4f, 1.3f);
             rig.areas = new[] { new Vector3(1.1f, 1.3f, 7), new Vector3(-8, 2, 6), new Vector3(-13, 4, 5), new Vector3(-11, -5, 5), new Vector3(10, 0, 6), new Vector3(1.5f, -5, 5), new Vector3(12.5f, -5.5f, 5.5f), new Vector3(8, 7.5f, 4), new Vector3(13, 14, 5.5f) };
@@ -144,6 +146,8 @@ namespace Qarya.EditorTools
 
             var juice = new GameObject("Juice").AddComponent<Juice>();
             juice.effects = Audio(juice, null);
+            juice.voice = Audio(juice, null);
+            juice.donkey = new[] { Clip("donkey_a"), Clip("donkey_o"), Clip("donkey_i") };
             juice.villagers = villagers;
             juice.day = day;
             juice.nightMusic = Audio(juice, "music_night");
@@ -211,7 +215,6 @@ namespace Qarya.EditorTools
         static string Real(string name) => name switch
         {
             "press_base" => "press_base",
-            "donkey_body" or "donkey_leg" => "donkey",
             "press_plate" or "press_stone" or "press_beam" or "press_olives" => "press_parts",
             _ => null
         };

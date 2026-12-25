@@ -166,6 +166,23 @@ namespace Qarya
             };
         }
 
+        /// <summary>What the donkey has to say about its life: its work, the weather, what it wears, and grandpa.</summary>
+        public static string DonkeySaying(FarmLogic farm, bool working, bool night, bool rain)
+        {
+            if (farm.State.donkeyName == "") return One("يا صاحبي! كلهم إلهم أسماء، إلا أنا. سمّيني!", "عندي طلب صغير: بدّي اسم. اسم فخم!");
+            if (rain && dice.Next(3) > 0) return One("مطر؟ خلص، إجازة رسمية!", "وبري تبلّل! وين الشمسية تبعتي؟", "المطر للزرع حلو، وللحمير نص نص.");
+            if (night && dice.Next(3) > 0) return One("ششش... الكل نايم، حتى الديك.", "النجوم حلوة، بس مش طعمة. جرّبت.", "لسا صاحي؟ أنا بنام وأنا واقف، عادي.");
+            if (farm.State.donkey > 0 && dice.Next(4) == 0) return farm.State.donkey switch
+            {
+                1 => "سامع الأجراس؟ هاي موسيقتي، مش إزعاج.",
+                2 => "شفت بردعتي الجديدة؟ حتى الخروف غار مني.",
+                _ => "مع هالإكليل، نادوني: الأستاذ."
+            };
+            return working
+                ? One("لفّة، ولفّة، وكمان لفّة... دخت!", "حدا يحكيلي وين رايحين؟ صرلي ساعة بمشي بنفس المحل!", "الزيت إلكم، والتعب عليّ؟ طيب، عالأقل جزرة!", "الحجر ما بلفّ لحاله، شايف العضلات؟", "أنا مش حمار عادي، أنا موظف رسمي بالمعصرة.")
+                : One("أنا باستراحة. والاستراحة حق!", "الحشيش اليوم طعمه غير، شكلك سقيته منيح.", "جيبلي زيتون، وبوريك السرعة.", "أنا أسرع من جدّك. اسأله، بس لا تحكيله مين حكالك.", "هاهاها! جاي تلعب معي، ولا عندك شغل؟", "بتعرف شو ناقصني؟ جزرة. وكمان جزرة.");
+        }
+
         public static string NameOf(FarmConfig config, string id) => id switch
         {
             "jiddo" => "جدّي", "teta" => "التيتا", "hani" => "هاني", "elder" => "أبو العز", "kid_a" => "يوسف", "kid_b" => "سلمى",

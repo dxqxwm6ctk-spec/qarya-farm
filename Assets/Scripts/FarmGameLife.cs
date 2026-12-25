@@ -18,12 +18,15 @@ namespace Qarya
             hud.PurchaseClicked += id => { if (Farm.Purchase(id)) { juice.Sold(stall.transform.position); Save(); } else juice.Deny(); };
             hud.CrateClicked += FillCrate;
             hud.BusSkipped += () => { if (Farm.SkipBus()) { hud.ClosePanel(); Save(); } };
+            hud.LineShown += () => { if (hud.Line.who == "donkey") Press.rig.Say(hud.Line.text); else juice.Talk(); };
+            Press.rig.viewer = rig.transform;
+            Press.rig.talker.Voiced += juice.Syllable;
         }
 
         void UpdateLife()
         {
             bus.Refresh(Farm);
-            if (Farm.State.donkeyName == "" && Farm.WorkshopOf("press").Data.owned && Farm.Once("donkey-name")) later.Enqueue(() => { juice.Bray(); hud.OpenDonkey(); });
+            if (Farm.State.donkeyName == "" && Farm.WorkshopOf("press").Data.owned && Farm.Once("donkey-name")) later.Enqueue(() => { juice.Bray(); DonkeySpeaks(hud.OpenDonkey); });
         }
 
         void LifeBadges(ref int n)
@@ -59,8 +62,28 @@ namespace Qarya
         void TapDonkey()
         {
             if (Farm.Pet("press", 0)) { Love(Press.beast); Save(); }
-            juice.Bray();
-            hud.OpenDonkey();
+            DonkeySpeaks(hud.OpenDonkey);
+        }
+
+        /// <summary>The donkey stops, turns to the player and says what is on its mind.</summary>
+        void DonkeySpeaks(System.Action then)
+        {
+            var press = Press;
+            press.hold = press.rig.attentive = true;
+            // At the mill it is seen from outside its ring, in the open from where the player stands anyway, but never from behind.
+            var ahead = press.beast.forward;
+            var from = press.Harnessed ? (press.beast.position - press.wheel.position).normalized + ahead * 0.9f : -(Quaternion.Euler(0, rig.yaw, 0) * Vector3.forward);
+            float aside = Mathf.Clamp(Vector3.SignedAngle(ahead, new Vector3(from.x, 0, from.z), Vector3.up), -62, 62);
+            float size = rig.GetComponent<Camera>().aspect < 1 ? 1.2f : 0.85f;
+            rig.BeginMoment(press.beast.TransformPoint(0, 1.13f, 0.62f) - Vector3.up * (size * 0.42f + size * 0.16f), size, press.beast.eulerAngles.y + aside + 180, 7);
+            var line = new LineDef("donkey", FarmStory.DonkeySaying(Farm, press.Harnessed, juice.day.NightAmount > 0.6f, SkyView.Raining));
+            hud.Talk(new[] { line }, () =>
+            {
+                press.hold = press.rig.attentive = false;
+                press.rig.Hush();
+                rig.EndMoment();
+                then();
+            });
         }
 
         void TapBus()

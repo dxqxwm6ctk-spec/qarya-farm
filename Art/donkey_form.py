@@ -14,6 +14,11 @@ def on_head(x, t, h): q = POLL + (FD * t + FN * h) * BIG; return P(x * BIG, *q)
 def H(t, h): return tuple(POLL + (FD * t + FN * h) * BIG)
 EYE, EYE_R = (.0675, .160, -.047), .0204
 SLIT, OPEN, LID = P(.80, .60), P(-.60, .80), (.0142, .0088, .0226)   # the eye lies level when the head is carried, not along the face
+MOUTH = np.array(((0, .476, -.076), (.016, .472, -.077), (.030, .458, -.081), (.039, .435, -.087), (.0425, .405, -.092), (.0415, .378, -.095), (.039, .366, -.099)))   # between the lips, from the middle to the corner
+CORNER, HINGE = MOUTH[-1], (.085, -.085)
+def gape(t):
+    """Height of the line between upper and lower jaw, from the hinge to the lips."""
+    return np.interp(t, np.r_[HINGE[0], MOUTH[::-1, 1]], np.r_[HINGE[1], MOUTH[::-1, 2]])
 
 def body(fine=1.):
     C = Clay(np.r_[run(0, .10, .002 * fine), run(.10, .27, .004 * fine)], np.r_[run(-.97, -.56, .002 * fine), run(-.56, .66, .004 * fine)], np.r_[run(-.012, .90, .004 * fine), run(.90, 1.44, .002 * fine)])
@@ -59,7 +64,7 @@ def body(fine=1.):
     C.push(on_head(.040, .417, -.030), .021, .0045)   # nostril: a comma, open to the front and side
     n1, n2 = unit(P(0, .82, -.57)), unit(P(.86, .25, .44)); n2 = unit(n2 - n1 * (n1 @ n2)); C.ball(on_head(.0445, .4165, -.0255), (.0165, .0078, .013), np.array((n1, np.cross(n1, n2), n2)) @ HEAD, .005, True, .03)
     C.ball(on_head(.0375, .4065, -.0135), (.0085, .0050, .009), np.array((unit(P(-.4, .9, .1)), unit(P(.7, .3, -.6)), unit(P(.6, .2, .78)))) @ HEAD, .006, True, .03)
-    C.line([on_head(0, .476, -.076), on_head(.016, .472, -.077), on_head(.030, .458, -.081), on_head(.039, .435, -.087), on_head(.0425, .405, -.092), on_head(.0415, .378, -.095), on_head(.039, .366, -.099)], .0040, -.0075)
+    C.line([on_head(*q) for q in MOUTH], .0040, -.0075)
     C.line([on_head(.020, .468, -.064), on_head(.038, .440, -.072), on_head(.045, .400, -.078)], .010, .0022); C.line([on_head(.018, .446, -.098), on_head(.034, .425, -.103), on_head(.038, .392, -.108)], .009, .0020)
     # ---------- tail and mane ----------
     C.loft(Spine([(.420, .925, .026, .026, .034, 0, 2, 2), (.462, .902, .026, .026, .033, 0, 2, 2), (.496, .866, .023, .023, .028, 0, 2, 2), (.516, .815, .0195, .0195, .024, 0, 2, 2), (.526, .740, .0165, .0165, .019, 0, 2, 2), (.531, .650, .0145, .0145, .016, 0, 2, 2), (.532, .580, .0135, .0135, .0145, 0, 2, 2)]), .030, (.02, .012))
@@ -81,10 +86,13 @@ def ear(side, n=26, m=9):
 
 # ---------- bones ----------
 # name, parent, joint (x, y, z). Left is +x here. Limbs: joint at the trunk, knee or stifle, hock, fetlock.
-BONES = [("body", None, (0, .02, .80)), ("neck1", 0, (0, -.330, .855)), ("neck2", 1, (0, -.398, .962)), ("neck3", 2, (0, -.467, 1.066)), ("neck4", 3, (0, -.533, 1.156)), ("head", 4, (0, -.592, 1.225)), ("jaw", 5, tuple(on_head(0, .115, -.120))),
+BONES = [("body", None, (0, .02, .80)), ("neck1", 0, (0, -.330, .855)), ("neck2", 1, (0, -.398, .962)), ("neck3", 2, (0, -.467, 1.066)), ("neck4", 3, (0, -.533, 1.156)), ("head", 4, (0, -.592, 1.225)), ("jaw", 5, tuple(on_head(0, *HINGE))),
          ("earL", 5, tuple(on_head(.045, .030, -.012))), ("earR", 5, tuple(on_head(-.045, .030, -.012))), ("tail1", 0, (0, .478, .895)), ("tail2", 9, (0, .526, .770)), ("tail3", 10, (0, .531, .630))]
 for _n, _s in (("L", 1), ("R", -1)): BONES += [("arm" + _n, 0, (_s * .106, -.300, .700)), ("knee" + _n, len(BONES), (_s * .103, -.328, .306)), ("foot" + _n, len(BONES) + 1, (_s * .100, -.324, .122))]
 for _n, _s in (("L", 1), ("R", -1)): BONES += [("thigh" + _n, 0, (_s * .095, .300, .830)), ("shin" + _n, len(BONES), (_s * .107, .222, .585)), ("hock" + _n, len(BONES) + 1, (_s * .100, .428, .382)), ("toe" + _n, len(BONES) + 2, (_s * .100, .424, .126))]
+# what it speaks and blinks with
+BONES += [("lipUp", 5, tuple(on_head(0, .440, -.066))), ("lipLow", 6, tuple(on_head(0, .428, -.104))), ("lipL", 5, tuple(on_head(*CORNER))), ("lipR", 5, tuple(on_head(-CORNER[0], *CORNER[1:]))),
+          ("tongue1", 6, tuple(on_head(0, .362, -.108))), ("tongue2", len(BONES) + 4, tuple(on_head(0, .402, -.101))), ("lidL", 5, tuple(on_head(*EYE))), ("lidR", 5, tuple(on_head(-EYE[0], *EYE[1:])))]
 NUM = {b[0]: i for i, b in enumerate(BONES)}
 _ss = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 
@@ -92,7 +100,18 @@ def chain(at, joints, soft):
     """Shares of a row of bones along a limb: at = place along it, joints = where each next bone takes over."""
     k = [np.ones_like(at)] + [_ss(at, j - s, j + s) for j, s in zip(joints, soft)] + [np.zeros_like(at)]; return [k[i] - k[i + 1] for i in range(len(joints) + 1)]
 
-def carry(P):
+def open_at(t): """0 at the corner of the mouth, 1 where the lips are free of each other."""; return _ss(t, CORNER[1] + .001, CORNER[1] + .034)
+def jaw_share(t, h, side=0):
+    """How much of the head goes with the lower jaw. side tells the lips apart where they touch: 1 above, -1 below."""
+    v = h - gape(t); half = .5 * (1 - open_at(t)); band = np.interp(t, (.10, .30, CORNER[1], .42), (.048, .036, .024, .012)); up = np.where(side != 0, side > 0, v > 0)
+    return np.where(up, half * (1 - _ss(v, 0, band)), 1 - half * (1 - _ss(-v, 0, band))) * _ss(t, .090, .260)
+def lips(P, W, side=0, deep=0.):
+    """Lips and corners of the mouth take over what moves with them. deep: 0 on the rim .. 1 far behind it."""
+    y, z = P[:, 1] - POLL[0], P[:, 2] - POLL[1]; t, h = (y * FD[0] + z * FD[1]) / BIG, (y * FN[0] + z * FN[1]) / BIG; v = h - gape(t); up = np.where(side != 0, side > 0, v > 0); out = (1 - _ss(deep, 0, .32)) * (h < -.02) * (h > -.17) * (t > .30)
+    near = .85 * np.exp(-((t - CORNER[1] - .003) ** 2 + v ** 2) / .022 ** 2) * _ss(np.abs(P[:, 0]) / BIG, .010, .030) * out
+    for k, name in ((near * (P[:, 0] > 0), "lipL"), (near * (P[:, 0] <= 0), "lipR"), (up * _ss(t, .384, .448) * (1 - _ss(v, .004, .064)) * out, "lipUp"), (~up * _ss(t, .376, .436) * (1 - .4 * _ss(-v, .010, .040)) * out, "lipLow")): W *= (1 - k)[:, None]; W[:, NUM[name]] += k
+    return W
+def carry(P, side=0):
     """How much of every bone each point follows. (points, bones)"""
     P = np.asarray(P, float); x, y, z = P.T; X = np.abs(x); W = np.zeros((len(P), len(BONES)))
     J = np.array([(b[2][1], b[2][2]) for b in BONES[1:6]]); A = np.vstack(((-.195, .710), J, (-.70, 1.36))); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]; best = np.full(len(P), 9.); at = np.zeros(len(P))
@@ -100,7 +119,7 @@ def carry(P):
         e = A[i + 1] - A[i]; n = np.linalg.norm(e); f = ((y - A[i, 0]) * e[0] + (z - A[i, 1]) * e[1]) / n ** 2; f = np.clip(f, -9 if i == 0 else 0, 9 if i == len(A) - 2 else 1); d = np.hypot(y - A[i, 0] - e[0] * f, z - A[i, 1] - e[1] * f); hit = d < best; best = np.where(hit, d, best); at = np.where(hit, u[i] + f * n, at)
     front = _ss(-y, .16, .30) * _ss(z, .66, .80); q = chain(at, u[1:6] + np.array((.070, .046, .024, .008, 0)), (.080, .072, .060, .052, .045)); q[1:] = [v * front for v in q[1:]]; ry, rz = y - POLL[0], z - POLL[1]; t, h = (ry * FD[0] + rz * FD[1]) / BIG, (ry * FN[0] + rz * FN[1]) / BIG
     on = _ss(t, .02, .09) * _ss(h, -.250, -.205); q = [v * (1 - on) for v in q]; q[5] = q[5] + on; q[0] = 1 - sum(q[1:]); W[:, 0:6] = np.stack(q, 1)
-    jaw = W[:, 5] * _ss(-h, .092, .112) * _ss(t, .17, .34); W[:, 6] = jaw; W[:, 5] -= jaw
+    jaw = W[:, 5] * jaw_share(t, h, side); W[:, 6] = jaw; W[:, 5] -= jaw
     for name, rows, ztop, zlow, js, soft in (("arm", FORE, .840, .600, (.306, .122), (.034, .020)), ("thigh", HIND, .930, .660, None, None)):
         for s, c in ((1, "L"), (-1, "R")):
             S, V, _ = rows.read(y, z); g = lambda a: np.interp(S, np.arange(rows.M), a); rho = np.hypot((s * x - g(rows.x)) / g(rows.w), V / np.where(V > 0, g(rows.up), g(rows.down))); k = _ss(-rho, -1.9, -1.15) * _ss(-z, -ztop, -zlow) * (s * x > 0); k = np.where(z < .44, (s * x > 0) & (np.abs(y - (-.33 if name == "arm" else .38)) < .2), k)

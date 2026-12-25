@@ -8,15 +8,18 @@ Shader "Qarya/Real"
         [NoScaleOffset][Normal] _Normal("Surface", 2D) = "bump" {}
         [NoScaleOffset] _Mask("Occlusion, roughness, metal", 2D) = "white" {}
         _Bump("Surface strength", Range(0, 2)) = 1.25
+        _Fuzz("Light caught in short hair", Range(0, 1)) = 0
+        [Enum(Both, 0, Front, 2)] _Cull("Sides", Float) = 2
     }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        Cull [_Cull]
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float _Bump;
+            float _Bump, _Fuzz, _Cull;
         CBUFFER_END
         float3 _LightDirection;
         ENDHLSL
@@ -88,6 +91,7 @@ Shader "Qarya/Real"
                 float3 closed = lerp(open, 1, albedo * 0.45) * open;
                 float3 around = SampleSH(n) + sun.color * float3(0.34, 0.26, 0.15) * 0.42 * saturate(0.45 - n.y * 0.55) * (1 - _QaryaNight);
                 c += body * around * closed;
+                c += body * (rays * (0.35 + 0.65 * saturate(dot(-view, sun.direction))) * 0.9 + around * open * 0.5) * _Fuzz * pow(1 - nv, 3) * (1 - snow);
                 float3 r = reflect(-view, n);
                 float3 sky = lerp(_QaryaSkyHorizon.rgb, _QaryaSkyTop.rgb, saturate(r.y * 1.3)); sky = lerp(SampleSH(float3(0, -1, 0)), sky, smoothstep(-0.25 - rough, 0.15 + rough, r.y));
                 float3 fresnel = f0 + (max(1 - rough, f0) - f0) * pow(1 - nv, 5);
