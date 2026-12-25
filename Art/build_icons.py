@@ -124,8 +124,9 @@ def model(name, loc, scale, rot):
     bpy.ops.object.select_all(action="DESELECT"); bpy.ops.import_scene.fbx(filepath=os.path.join(MODELS, name + ".fbx")); o = bpy.context.selected_objects[0]
     o.data.materials.clear(); o.data.materials.append(vm)
     o.matrix_world = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(scale, 4) @ o.matrix_world; return o
+# Grandpa and grandma: jiddo_portrait.py
 BACK = mat("back", (.96, .74, .40), 0, .8); RING = mat("ring", (.42, .2, .07), 0, .5)
-for who in ("jiddo", "teta", "umkhaled", "abusaleem", "fatima", "mukhtar", "sameer", "layla", "hani"):
+for who in ("umkhaled", "abusaleem", "fatima", "mukhtar", "sameer", "layla", "hani"):
     cyl(RING, 1.2, .2, (0, 0, -2.4)); cyl(BACK, 1.08, .24, (0, 0, -2.4))
     up = (-math.pi / 2 + .05, .32, 0); model(who + "_head", (0, -.42, 0), 2.35, up); model(who + "_body", (0, -.42 - 1.13 * 2.35, -.12), 2.35, up)
     # The body ends behind the lower half of the ring.

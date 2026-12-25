@@ -1,8 +1,9 @@
 """An old man, 1.70 m: his joints and his body as clay (Art/sculpt.py), on which his clothes are cut and hung. He looks towards -Y, his left hand is at +x,
 arms a hand's breadth from the body, back a little bent. The same joints move him in the game (Assets/Scripts/HumanRig.cs)."""
-import numpy as np
+import numpy as np, os
 from sculpt import Clay, Spine, unit, curve
 
+WHO = os.environ.get("WHO", "jiddo"); HER = WHO == "teta"     # his wife stands on the same bones, stouter and softer; build_real_teta.py makes her smaller at the end
 def V(*q): return np.array(q, float)
 run = lambda a, b, s: np.arange(a, b - s * .5, s)
 
@@ -22,6 +23,9 @@ J = {n: q for n, _, q in joints()}
 # height, front, back, half width of the trunk under the clothes
 TRUNK = [(.780, -.070, .085, .130), (.830, -.092, .115, .160), (.880, -.108, .130, .174), (.930, -.118, .130, .177), (1.000, -.132, .114, .170), (1.060, -.142, .100, .164), (1.120, -.142, .096, .160), (1.190, -.133, .102, .160), (1.260, -.122, .114, .165),
          (1.320, -.110, .124, .170), (1.370, -.094, .127, .170), (1.410, -.074, .120, .150), (1.445, -.052, .106, .108), (1.475, -.044, .088, .070), (1.505, -.046, .074, .060), (1.550, -.052, .068, .058)]
+if HER:
+    TRUNK = [(.780, -.088, .108, .152), (.830, -.108, .138, .180), (.880, -.126, .152, .194), (.930, -.140, .150, .197), (1.000, -.153, .134, .190), (1.060, -.156, .120, .179), (1.120, -.148, .110, .168), (1.190, -.140, .110, .161), (1.260, -.134, .116, .160),
+             (1.320, -.114, .122, .160), (1.370, -.088, .120, .156), (1.410, -.066, .112, .138), (1.445, -.048, .098, .100), (1.475, -.042, .084, .068), (1.505, -.044, .072, .058), (1.550, -.050, .066, .056)]
 ARM = [(V(.120, .022, 1.392), .060), (V(.168, .021, 1.380), .061), (V(.225, .026, 1.290), .053), (J["foreL"], .044), (V(.340, .025, 1.085), .044), (V(.395, .010, .985), .032), (V(.440, .000, .900), .030)]
 NECK = [(V(.020, .030, 1.500), .050), (V(.080, .034, 1.440), .040), (V(.150, .026, 1.400), .042)]   # from the neck down to the shoulder
 LEG = [(V(.085, .005, .880), .092), (V(.095, .000, .760), .084), (V(.099, -.004, .620), .068), (J["shinL"], .057), (V(.105, .012, .370), .057), (V(.107, .022, .220), .043), (J["footL"], .040)]
@@ -40,7 +44,7 @@ def body(fine=.006, arms=True, legs=True, head=True):
     C.loft(Spine.between([(f, z, b, z, w, 0, 2.15, 2.25) for z, f, b, w in TRUNK]), .02, (.05, .02))
     C.ball((.085, .062, .900), (.085, .070, .095), k=.05)                      # seat
     C.ball((.095, .070, 1.330), (.070, .045, .110), k=.05)                     # shoulder blade
-    C.ball((.085, -.066, 1.330), (.070, .035, .060), k=.05)                    # breast
+    C.ball(*((.074, -.112, 1.232), (.070, .058, .072)) if HER else ((.085, -.066, 1.330), (.070, .035, .060)), k=.05)                    # breast
     limb(C, NECK, .06)
     if arms: limb(C, ARM, .05)
     if legs: limb(C, LEG, .03)

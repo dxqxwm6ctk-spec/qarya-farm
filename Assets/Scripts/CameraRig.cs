@@ -124,6 +124,9 @@ namespace Qarya
             return ray.GetPoint(-ray.origin.y / Mathf.Min(ray.direction.y, -0.05f));
         }
 
+        [Tooltip("Shade where things touch. On a face seen from close by it looks like dirt, so it goes for a talk.")] public UnityEngine.Rendering.Universal.ScriptableRendererFeature contact;
+        void OnDestroy() { if (contact) contact.SetActive(true); }
+
         void LateUpdate()
         {
             float dt = Time.deltaTime;
@@ -145,6 +148,7 @@ namespace Qarya
             if (!Options.Calm) play.position += new Vector3(Mathf.Sin(Time.time * 0.23f), Mathf.Sin(Time.time * 0.31f) * 0.6f, 0) * 0.12f;
             play.fov -= Mathf.Sin(kick * Mathf.PI) * 0.35f;
             moment = Mathf.MoveTowards(moment, holding ? 1 : 0, dt / 0.8f);
+            if (contact) contact.SetActive(moment < 0.5f || momentSize > 1.6f);
             if (moment > 0)
             {
                 float turn = Options.Calm ? 0 : Mathf.Sin(Time.time * 0.35f) * 7;

@@ -2,13 +2,13 @@
 It is made in its own space: X towards the thumb (moved by OFF, so that it stays positive), Y out of the palm, Z from the wrist to the fingertips."""
 import numpy as np
 from sculpt import Clay, curve, unit
-from human_form import J
+from human_form import J, HER
 from jiddo_head import rod, run, V
 OFF = .062; WRIST = J["handL"]
 _f = unit(J["middleL1"] - WRIST); _n = unit(np.cross(J["middleL1"] - WRIST, J["indexL1"] - J["middleL1"])); _b = np.cross(_n, _f); _b = _b if _b @ (J["indexL1"] - J["middleL1"]) > 0 else -_b
 AXES = np.array((_b, _n, _f))                                            # rows: thumb side, palm, fingers
 def local(P): return (np.asarray(P, float) - WRIST) @ AXES.T + (OFF, 0, 0)
-def world(L): return (np.asarray(L, float) - (OFF, 0, 0)) @ AXES + WRIST
+def world(L): return (np.asarray(L, float) - (OFF, 0, 0)) * ((.90, .88, .97) if HER else (1, 1, 1)) @ AXES + WRIST
 def spin(L): return np.asarray(L, float) @ AXES                          # directions
 at = {n: local(J[n]) for n in ("indexL1", "indexL2", "middleL1", "middleL2", "thumbL1", "thumbL2")}
 def _chain(a, d0, lengths, bends, side=0.):

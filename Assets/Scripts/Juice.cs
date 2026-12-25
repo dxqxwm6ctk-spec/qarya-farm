@@ -7,7 +7,7 @@ namespace Qarya
     {
         public AudioSource effects, music, nightMusic, ambience, voice;
         public AudioClip plant, harvest, coins, deny, levelUp, goal, click, splash, talk, build, photo, moment, love, bray, meow, feast, stamp;
-        [Tooltip("Their a, o and i.")] public AudioClip[] donkey, jiddo;
+        [Tooltip("Their a, o and i.")] public AudioClip[] donkey, jiddo, teta;
         public ParticleSystem dirt, grain, sparkle, olives, drops;
         public Person[] villagers;
         public DayCycle day;

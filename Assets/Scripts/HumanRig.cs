@@ -77,7 +77,7 @@ namespace Qarya
         }
 
         /// <summary>What a hand is busy with.</summary>
-        enum Hold { Hang, Stick, Wave, Shade, Heart, Beard, Back, Umbrella, Tell, Rein, Lap, Raise, Knead }
+        enum Hold { Hang, Stick, Wave, Shade, Heart, Beard, Back, Umbrella, Tell, Rein, Lap, Raise, Knead, Fold, Clap }
 
         class Arm
         {
@@ -107,6 +107,8 @@ namespace Qarya
         Vector3 tip, tipFrom;
         float tipHigh;
         bool stickUp;
+        /// <summary>Walks without a stick: both hands are free.</summary>
+        bool Free => !stick;
 
         public float Speed => speed;
         public Vector3 HeadPosition => head.position;
@@ -219,7 +221,7 @@ namespace Qarya
             actFor += dt;
             if ((idleFor -= dt) < 0)
             {
-                idle = idle != Hold.Hang ? Hold.Hang : Random.value < 0.3f ? Hold.Beard : Random.value < 0.55f ? Hold.Stick : Hold.Back;
+                idle = idle != Hold.Hang ? Hold.Hang : Free ? Hold.Fold : Random.value < 0.3f ? Hold.Beard : Random.value < 0.55f ? Hold.Stick : Hold.Back;
                 idleFor = idle == Hold.Beard ? Random.Range(2.4f, 4f) : Random.Range(4f, 9f);
             }
             if ((shiftFor -= dt) < 0) { shiftFor = Random.Range(4f, 9f); shiftTo = Random.Range(-1f, 1f); }
@@ -230,6 +232,12 @@ namespace Qarya
                 : act == Person.Act.Wave && actFor % 7 < 3.4f ? Hold.Wave : act == Person.Act.Look && actFor % 8 < 4 ? Hold.Shade : act == Person.Act.Work ? Hold.Stick : act == Person.Act.Dance ? Hold.Back : attentive ? Hold.Hang : idle;
             var right = Riding > 0 ? Hold.Lap : act == Person.Act.Dance && standing ? Hold.Raise : Hold.Stick;
             if (Riding > 0 && act == Person.Act.Wave) right = Hold.Wave;
+            if (Free && Riding <= 0)
+            {
+                bool work = standing && act == Person.Act.Work, dance = standing && act == Person.Act.Dance;
+                if (joy <= 0 && !wet && !talker.Speaking && standing) left = work ? Hold.Knead : dance ? Hold.Clap : attentive ? Hold.Fold : left;
+                right = !standing ? Hold.Hang : work && !talker.Speaking ? Hold.Knead : joy > 0 || dance ? wet ? Hold.Hang : joy > 0 ? Hold.Heart : Hold.Clap : left == Hold.Fold ? Hold.Fold : Hold.Hang;
+            }
             for (int i = 0; i < 2; i++)
             {
                 var wanted = i == 0 ? left : right;
@@ -418,6 +426,12 @@ namespace Qarya
                     fingers = c * new Vector3(side * (0.10f + 0.32f * w), 1, 0.08f); palm = c * new Vector3(-side * 0.1f, 0, 1);
                     pole = c * new Vector3(side * 0.9f, -1, 0.1f);
                     grip = 0.05f;
+                    if (Free)
+                    {
+                        // The cloth lies on her shoulders: the elbow stays low.
+                        wrist = chest.position + c * new Vector3(side * (0.27f + 0.04f * w), 0.17f, 0.25f);
+                        pole = c * new Vector3(side * 0.45f, -1, -0.15f);
+                    }
                     if (!Donkey || side < 0) break;
                     wrist = chest.position + c * new Vector3(0.33f + 0.03f * w, 0.24f + 0.03f * Mathf.Abs(w), 0.24f);
                     fingers = c * new Vector3(-0.75f, 0.45f, 0.6f); palm = c * new Vector3(-0.6f, -0.25f, -0.75f);
@@ -467,11 +481,33 @@ namespace Qarya
                     pole = c * new Vector3(side, -0.6f, -0.1f);
                     grip = 0.85f;
                     break;
+                case Hold.Knead:
+                    // One hand goes round while the other holds against it.
+                    float round = t * 3.1f + (side > 0 ? 0 : 2.2f), wide = side > 0 ? 0.055f : 0.022f;
+                    wrist = chest.position + c * new Vector3(side * 0.12f + wide * Mathf.Cos(round), -0.27f + 0.012f * Mathf.Sin(round * 2), 0.30f + wide * Mathf.Sin(round));
+                    fingers = turn * new Vector3(-side * 0.35f, -0.45f, 1); palm = turn * new Vector3(-side * 0.35f, -1, -0.3f);
+                    pole = c * new Vector3(side * 0.9f, -0.7f, -0.6f);
+                    grip = 0.42f + 0.16f * Mathf.Sin(round);
+                    break;
+                case Hold.Fold:
+                    // The hands lie on each other before the belt.
+                    wrist = hips.position + hips.rotation * new Vector3(side * 0.075f, 0.125f + (side > 0 ? 0.012f : 0), side > 0 ? 0.235f : 0.205f);
+                    fingers = hips.rotation * new Vector3(-side, -0.22f, side > 0 ? -0.02f : 0.08f); palm = hips.rotation * new Vector3(0, 0.1f, -1);
+                    pole = c * new Vector3(side, -0.55f, -0.45f);
+                    grip = 0.22f;
+                    break;
+                case Hold.Clap:
+                    float apart = Mathf.Abs(Mathf.Sin(t / 0.46f * Mathf.PI * 0.5f));
+                    wrist = chest.position + c * new Vector3(side * (0.035f + 0.10f * apart), -0.02f, 0.27f);
+                    fingers = c * new Vector3(-side * 0.12f, 0.75f, 0.65f); palm = c * new Vector3(-side, 0, 0.1f);
+                    pole = c * new Vector3(side, -0.8f, -0.2f);
+                    grip = 0.06f;
+                    break;
                 case Hold.Rein: case Hold.Lap: Ridden(what, arm, out wrist, out pole, out fingers, out palm, out grip); break;
                 default:
                     // Hanging: at the side, swinging against the leg of its side.
                     float swing = -Mathf.Cos(phase * Mathf.PI * 2) * side * 15 * walk;
-                    wrist = arm.limb.root.position + Quaternion.Slerp(turn, c, 0.6f) * (Quaternion.Euler(-swing - 5, 0, -side * 14) * arm.rest * 0.985f);
+                    wrist = arm.limb.root.position + Quaternion.Slerp(turn, c, 0.6f) * (Quaternion.Euler(-swing - 5, 0, -side * (Free ? 11 : 14)) * arm.rest * 0.985f);
                     break;
             }
         }

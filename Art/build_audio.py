@@ -166,3 +166,8 @@ for name_, forms in (("jiddo_a", ((710, 90, 1), (1130, 110, .62), (2450, 200, .2
     a = t(.24); shake = np.interp(a, np.arange(0, .26, .012), 1 + .012 * rng.standard_normal(22)); f0 = 112 * (1 + .06 * np.exp(-a * 22) - .10 * a / .24) * shake; ph = 2 * np.pi * np.cumsum(f0) / SR
     x = sum(np.sin(k * ph + .25 * k * k) * k ** -.62 * (.02 + sum(g / (1 + ((k * 112 - f_) / w_) ** 2) for f_, w_, g in forms)) for k in range(1, 34)) * (1 + .13 * np.sin(ph / 2 + .6))
     save(name_, smooth(x + band(noise(.24), 700, 3400) * .045 * np.abs(x).max(), 2) * np.minimum(1, a / .018) * np.minimum(1, (.24 - a) / .11), .5)
+# ---------- grandma speaks: higher and softer ----------
+for name_, forms in (("teta_a", ((840, 90, 1), (1330, 110, .62), (2820, 200, .20), (3300, 300, .08))), ("teta_o", ((540, 80, 1), (980, 95, .55), (2700, 200, .09), (3200, 300, .04))), ("teta_i", ((370, 70, 1), (2500, 150, .42), (3100, 220, .28), (3350, 300, .12)))):
+    a = t(.24); shake = np.interp(a, np.arange(0, .26, .012), 1 + .016 * rng.standard_normal(22)); f0 = 196 * (1 + .06 * np.exp(-a * 22) - .10 * a / .24) * shake; ph = 2 * np.pi * np.cumsum(f0) / SR
+    x = sum(np.sin(k * ph + .25 * k * k) * k ** -.80 * (.02 + sum(g / (1 + ((k * 196 - f_) / w_) ** 2) for f_, w_, g in forms)) for k in range(1, 24)) * (1 + 0.08 * np.sin(ph / 2 + .6))
+    save(name_, smooth(x + band(noise(.24), 700, 3400) * .045 * np.abs(x).max(), 2) * np.minimum(1, a / .018) * np.minimum(1, (.24 - a) / .11), .5)

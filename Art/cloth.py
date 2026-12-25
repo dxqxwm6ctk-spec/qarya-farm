@@ -53,6 +53,53 @@ def shemagh(folder, size=2048):
         mid = (i + .5) * c / 26; w = np.sin(yy / c * rng.uniform(4, 9) + rng.uniform(0, 6)) * rng.uniform(1, 5) * (yy / c); d = np.abs(xx - mid - w); r = 5.6 * (1 - .3 * yy / c); v = np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1)) * (yy < c * rng.uniform(.82, .99)); hit = v > g; g = np.where(hit, v, g); red = np.where(hit, i % 4 == 0, red)
     tw = .5 + .5 * np.sin((xx * .9 + yy * .45)); part = (np.where(red[..., None] > 0, crim, white) * (.62 + .36 * g + .10 * tw)[..., None]); col[:c, size - c:] = part; h[:c, size - c:] = g * 2.2 + tw * .3; pictures("shemagh", col, h, folder, .9, .88, .74)
     a = np.ones((size, size)); a[:c, size - c:] = g > .12; img = Image.open(os.path.join(folder, "cloth_shemagh_color.jpg")).convert("RGB"); print("fringe in the corner", c)
+def veil(folder, size=2048):
+    """Grandma's white cloth: thin cotton with a woven border along both hems; the fringe lies where it does in the red one."""
+    n = size; metres = 1.24; y, x = np.mgrid[0:n, 0:n].astype(np.float32); y = (n - 1 - y) / n * metres * 1000; x = x / n * metres * 1000; near, far = np.minimum(x, y), np.where(x < y, y, x); rng = np.random.default_rng(14)
+    m = (far / 15) % 1; e = (near - 21) / 6; dia = np.abs(m - .5) * 2 + np.abs(e) < 1; line = sum(np.exp(-((near - q) / w) ** 2) for q, w in ((9, .9), (12, .7), (30, .7), (33, .9))); R = np.clip(line + dia * (np.abs(np.abs(m - .5) * 2 + np.abs(e) - .5) > .16) * .8, 0, 1)
+    thread = rng.random((n, n)) - .5; up = (np.roll(thread, 1, 0) + thread + np.roll(thread, 2, 0)) * .5; side = (np.roll(thread, 1, 1) + thread + np.roll(thread, 2, 1)) * .5; wear = cloud(n, 7, 33, 5); col = rgb("F1EDE4") * (1 + (up + side) * .035 + (wear - .5) * .07)[..., None]; col = col * (1 - .22 * R[..., None]) + rgb("BFB49C") * .22 * R[..., None]; h = (up + side) * .30 + R * .9
+    c = n // 4; g = np.zeros((c, c)); xx, yy = np.meshgrid(np.arange(c), np.arange(c))
+    for i in range(26):
+        mid = (i + .5) * c / 26; w = np.sin(yy / c * rng.uniform(4, 9) + rng.uniform(0, 6)) * rng.uniform(1, 5) * (yy / c); d = np.abs(xx - mid - w); g = np.maximum(g, np.sqrt(np.clip(1 - (d / (5.6 * (1 - .3 * yy / c))) ** 2, 0, 1)) * (yy < c * rng.uniform(.82, .99)))
+    tw = .5 + .5 * np.sin(xx * .9 + yy * .45); col[:c, n - c:] = rgb("F1EDE4") * (.62 + .36 * g + .10 * tw)[..., None]; h[:c, n - c:] = g * 2.2 + tw * .3; pictures("veil", col, h, folder, .9, .88, .80)
+# ---------- cross-stitch ----------
+def symmetric(q):
+    """A quarter of a pattern becomes the whole of it."""
+    return np.vstack((np.hstack((q, q[:, -2::-1])), np.hstack((q, q[:, -2::-1]))[-2::-1]))
+def star(r, a=1, b=2, c=3):
+    """An eight-pointed star with a flower in it, 2 r + 1 stitches wide."""
+    y, x = np.mgrid[-r:r + 1, -r:r + 1]; ax, ay = np.abs(x), np.abs(y); hi, lo = np.maximum(ax, ay), np.minimum(ax, ay); S = np.zeros((2 * r + 1,) * 2, int); body = (hi + lo <= r) | ((hi <= r * .72) & (lo <= r * .72) & (hi - lo <= r * .72) & (np.abs(hi - lo) < r * .36 + .5)) ; S[body] = a; S[(hi + lo <= r * .62)] = c; S[(hi + lo <= r * .40)] = b; S[(lo == 0) & (hi <= r * .62)] = a; S[(hi == lo) & (hi <= r * .55) & (hi > r * .2)] = 4; S[hi == 0] = 5; return S
+def cypress(h, a=1, b=4):
+    """A tree of small branches."""
+    w = h // 3; S = np.zeros((h, 2 * w + 1), int); y, x = np.mgrid[0:h, -w:w + 1]; reach = np.minimum((y * .55).astype(int) % 5 + y * .22, w); S[(np.abs(x) <= reach) & (y < h - 4)] = a; S[(np.abs(x) <= reach - 2) & (y < h - 4) & ((y + np.abs(x)) % 4 < 2)] = b; S[(np.abs(x) <= 1) & (y >= h - 4)] = 6; S[(x == 0) & (y < h - 4)] = 2; return S
+def put_(M, S, y, x):
+    for i, j in zip(*np.nonzero(S)): 
+        if 0 <= y + i < M.shape[0]: M[y + i, (x + j) % M.shape[1]] = S[i, j]
+def border(h, n, a=1, b=2):
+    """A narrow band: lines on both sides, a zigzag with a flower in every bay."""
+    M = np.zeros((h, n), int); y, x = np.mgrid[0:h, 0:n]; M[[0, h - 1]] = a; M[[1, h - 2]] = np.where(x[0] % 4 < 2, b, a); p = 16; z = np.abs((x % p) - p // 2); k = (h - 7) / (p // 2); on = np.abs(y - 3 - z * k) < 1.1; M[(y > 2) & (y < h - 3) & on] = a
+    for c, up in ((0, 0), (p // 2, 1)):
+        d = np.abs(((x - c + p // 2) % p) - p // 2) + np.abs(y - (h - 6 if not up else 5) + 0 * x); M[(d <= 2) & (M == 0) & (y > 2) & (y < h - 3)] = 3 if up else 4; M[d == 0] = 5
+    return M
+def tatreez(folder, size=2048):
+    """Cross-stitch on black cloth, 256 stitches each way (2.6 mm each). From above: rows 0-127 the breast panel (112 wide) and the cuff (144 wide, meets itself);
+    128-199 the hem, 200-231 the bands down the skirt, 232-255 the belt: these three go on without end."""
+    N = 256; k = size // N; M = np.zeros((N, N), int); C = np.zeros((128, 112), int)
+    C[:] = 0; inner = np.zeros((128 - 20, 92), int)
+    for r in range(4):
+        for c in range(3): s = star(12, *((1, 2, 3) if (r + c) % 2 == 0 else (6, 3, 1))); put_(inner, s, 2 + r * 26, 3 + c * 30)
+        for c in range(2):
+            d = np.abs(np.arange(-4, 5)[:, None]) + np.abs(np.arange(-4, 5)[None]); q = np.where(d <= 4, np.where(d == 4, 1, np.where(d >= 2, 4, 5)), 0)
+            for dy in (0, 13): put_(inner, q if dy == 0 else (d <= 2) * 3 + (d == 0) * 2, 10 + r * 26 + dy, 26 + c * 30)
+    C[10:118, 10:102] = inner; b = border(9, 128)[:, :]; C[:9] = np.tile(b, (1, 1))[:, :112]; C[-9:] = b[::-1, :112]; side_ = border(9, 128).T; C[:, :9] = side_[:128]; C[:, -9:] = side_[:128, ::-1]; C[9, 9:103] = C[118, 9:103] = 6; C[9:119, 9] = C[9:119, 102] = 6; M[:128, :112] = C
+    U = np.zeros((128, 144), int); U[4:13] = border(9, 144); U[-13:-4] = border(9, 144)[::-1]; [put_(U, star(14, *((1, 2, 3) if i % 2 else (6, 3, 1))), 50, i * 36 + 4) for i in range(4)]; [put_(U, cypress(28), 18, i * 18) for i in range(8)]; [put_(U, cypress(28)[::-1], 82, i * 18) for i in range(8)]; U[15] = U[112] = 6; U[47] = U[80] = 1; M[:128, 112:] = U
+    B = np.zeros((72, N), int); B[1:10] = border(9, N); B[-10:-1] = border(9, N)[::-1]; [put_(B, star(13, *((1, 2, 3) if i % 2 else (6, 3, 1))), 36, i * 32 + 3) for i in range(8)]; [put_(B, cypress(23), 12, i * 16) for i in range(16)]; B[11] = 6; B[60] = 6; M[128:200] = B
+    S = np.zeros((32, N), int); S[0:5] = border(9, N)[:5]; S[-5:] = border(9, N)[:5][::-1]; [put_(S, star(10, *((1, 2, 3) if i % 2 else (6, 3, 1))), 6, i * 32 + 6) for i in range(8)]; [put_(S, np.array([[0, 1, 0], [1, 4, 1], [0, 1, 0]]), 14, i * 32 + 31) for i in range(8)]; M[200:232] = S
+    L = np.zeros((24, N), int); L[:] = 1; L[[2, 3, 20, 21]] = 3; L[[5, 18]] = 6; y, x = np.mgrid[0:24, 0:N]; d = np.abs((x % 16) - 8) + np.abs(y - 11.5); L[(d < 6.6)] = 0; L[d < 5] = 2; L[d < 2.6] = 4; M[232:] = L
+    tones = np.array([rgb(q) for q in ("201E25", "A3131F", "C8761F", "D9A441", "2F6B45", "E9DFC8", "6E1230")]); y, x = np.mgrid[0:size, 0:size]; i, j = y // k, x // k; u, v = (x % k + .5) / k - .5, (y % k + .5) / k - .5; on = M[i, j] > 0; rng = np.random.default_rng(6)
+    lane = lambda t, l: np.sqrt(np.clip(1 - (t / .27) ** 2, 0, 1)) * (np.abs(l) < .70); a, b_ = lane((u - v) * .7071, (u + v) * .7071), lane((u + v) * .7071, (u - v) * .7071); top = np.maximum(a, 0) * 1.0 + (a > 0) * .35; low = b_; hgt = np.maximum(top, low); ply = np.where(a > 0, np.sin((u + v) * 22 + (u - v) * 9), np.sin((u - v) * 22 + (u + v) * 9)); each = 1 + rng.normal(0, .07, (N, N))[i, j]
+    gx, gy = np.sin(x * np.pi / 2), np.sin(y * np.pi / 2); fine = rng.random((size, size)) - .5; ground = tones[0] * (1 + .30 * ((x // 2 + y // 2) % 2) - .15 + fine * .4)[..., None]; col = tones[M[i, j]] * (each * (.58 + .42 * np.clip(hgt, 0, 1)) * (1 + .09 * ply) + fine * .08)[..., None]; cover = on & (hgt > .05); col = np.where(cover[..., None], col, ground); h = np.where(cover, .8 + hgt * 1.5 + ply * .10, ((x // 2 + y // 2) % 2) * .25) + fine * .1
+    pictures("tatreez", col, h, folder, .8, .74, .55)
 def tweed(folder, size=1024):
     """Brown wool in a fishbone twill, flecked. 6 cm of cloth."""
     m = 96; i, j = np.mgrid[0:m, 0:m]; band = 12; zig = np.where((j // band) % 2 == 0, j % band, band - 1 - j % band); over = (i + zig) % 4 < 2; rng = np.random.default_rng(8)

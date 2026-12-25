@@ -138,13 +138,13 @@ namespace Qarya
         void TapPerson(Spot spot)
         {
             var who = spot.GetComponent<Person>();
-            if (who.human) { Speaks(who); return; }
+            if (who.human) { Speaks(who, spot.who); return; }
             who.Cheer();
             hud.Talk(new[] { new LineDef(spot.who, FarmStory.Saying(spot.who, juice.day.NightAmount, juice.day.time < 0.2f, Farm)) });
         }
 
         /// <summary>Somebody with a real face stops, turns to the player and says something, seen from close by.</summary>
-        void Speaks(Person who)
+        void Speaks(Person who, string name)
         {
             var man = who.human;
             bool rides = man.Seated;
@@ -158,8 +158,8 @@ namespace Qarya
             if (rides) press.hold = true;
             else who.listen = yaw + 180 - 14;
             rig.BeginMoment(at, size, yaw, 6);
-            string line = rides ? FarmStory.RiderSaying() : FarmStory.Saying("jiddo", juice.day.NightAmount, juice.day.time < 0.2f, Farm);
-            hud.Talk(new[] { new LineDef("jiddo", line) }, () =>
+            string line = rides ? FarmStory.RiderSaying() : FarmStory.Saying(name, juice.day.NightAmount, juice.day.time < 0.2f, Farm);
+            hud.Talk(new[] { new LineDef(name, line) }, () =>
             {
                 man.attentive = false;
                 man.talker.Hush();

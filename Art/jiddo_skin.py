@@ -8,6 +8,7 @@ import jiddo_head as H, jiddo_hands as HANDS, paint, real
 from paint import noise, fbm, step, mix, rgb
 from sculpt import curve, unit
 from donkey_mouth import edges, split, tube
+from human_form import WHO, HER
 DO = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; T0 = time.time(); SIZE = next((int(a) for a in DO if a.isdigit()), 1024); TAU = 2 * math.pi
 def say(*a): print(f"[{time.time() - T0:5.1f}]", *a, flush=True)
 V = H.V; UP = V(0, 0, 1); soft = lambda v, a, b: (lambda q: q * q * (3 - 2 * q))(np.clip((np.asarray(v, float) - a) / (b - a), 0, 1))
@@ -191,25 +192,32 @@ def occluded(P, N, C):
     for h, w in ((.0015, .16), (.004, .20), (.010, .20), (.022, .16), (.040, .12)): a -= np.clip(h - C.at(P + N * h), 0, h) / h * w
     return np.clip(a, .06, 1)
 def beard_at(P):
+    if HER: return np.zeros(len(P))
     """0 bare skin .. 1 full beard. Cheek, moustache, chin, and down to the throat."""
     x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; phi = np.degrees(np.arctan2(x, -(y - H.AXIS))); top = np.interp(phi, (0, 16, 22, 30, 40, 52, 66, 80), (1.5500, 1.5495, 1.5480, 1.5440, 1.5450, 1.5530, 1.5720, 1.5950)); low = np.interp(y, (-.100, -.070, -.045, 0), (1.470, 1.470, 1.474, 1.486)); g = z - H.mouth(np.minimum(x, .0268)); rag = .0030 * (fbm(P.astype(np.float32), 330, 2, 5) - .5) * 2
     m = soft(top - z + rag, -.0012, .0042) * soft(z - low + rag, -.0010, .0060); lips = np.where(g > 0, np.hypot(x / .0305, g / .0058), np.hypot(x / .0290, g / .0100)); m = np.where(y < -.072, m * soft(lips + rag * 60, .86, 1.22), m); bare = np.exp(-((x - .0150) / .0065) ** 2 - ((z - 1.5180) / .0045) ** 2); return m * (1 - .85 * bare)
 def lay(P, N):
     """Which way the beard lies."""
     s, x, y, z = np.sign(P[:, 0]), np.abs(P[:, 0]), P[:, 1], P[:, 2]; g = z - H.mouth(np.minimum(x, .0268)); m = soft(g, -.001, .003) * (1 - soft(x, .026, .038)) * soft(-y, .070, .085); d = np.stack((s * (.05 - .35 * soft(-z, -1.505, -1.480)), np.full(len(P), -.28), np.full(len(P), -1.)), 1); mo = np.stack((s * (.45 + .55 * soft(x, 0, .012)), np.full(len(P), -.10), -.62 - .5 * soft(x, .012, .028)), 1); d = d * (1 - m[:, None]) + mo * m[:, None]; d = d - N * (d * N).sum(1, keepdims=True); return unit(d)
+def her_skin(c, P, x, y, z, far, red, b0, b1, b2):
+    """Paler and warmer than his, with rosy cheeks."""
+    c = np.clip(c, 0, 1) ** .84 * V(1.30, 1.22, 1.18); cheek = np.exp(-((x - .044) / .015) ** 2 - ((z - 1.572) / .014) ** 2) * step(-y, .05, .07); c = mix(c, rgb("C77C68"), .34 * cheek * (.7 + .3 * b1))
+    return c
 def coat(P, N, NF, kind, loc):
     """Colour, roughness and fine relief of every texel. N is the surface of the clay, NF that of the net."""
     p = P.astype(np.float32); s, x, y, z = np.sign(P[:, 0]), np.abs(P[:, 0]), P[:, 1], P[:, 2]; b0, b1, b2, b3 = fbm(p, 14, 3, 1), fbm(p, 60, 3, 4), fbm(p, 260, 2, 7), noise(p, 900, 9); dent = np.clip(.5 - C.at(P + N * .0016) / .0032, 0, 1); hill = np.clip(.5 + C.at(P - N * .0016) / .0032, 0, 1); g = z - H.mouth(np.minimum(x, .0268)); far = to_eye(P)
     blob = lambda c, r: np.exp(-(((np.c_[x, y, z] - c) / r) ** 2).sum(1))
     c = mix(rgb("B2825F"), rgb("9C6C4C"), step(b0, .32, .68)); c = mix(c, rgb("8F6043"), .35 * step(z, 1.612, 1.650)); red = np.maximum(.75 * blob((.040, -.080, 1.574), (.020, .02, .013)), .85 * blob((0, -.118, 1.563), (.017, .02, .014))); c = mix(c, rgb("AE6A50"), red * (.6 + .4 * b1)); c = mix(c, rgb("8E5A43"), .5 * step(b1, .52, .74) * (1 - red))
-    c = mix(c, rgb("7F5140"), .62 * np.exp(-((far - .0160) / .0075) ** 2)); c = mix(c, rgb("84584A"), .45 * blob((.030, -.086, 1.5870), (.015, .02, .0055))); c = mix(c, rgb("A56F59"), .55 * (1 - step(far, .0128, .0146)))                                           # sockets, bags, rims of the lids
-    spots = step(fbm(p, 120, 2, 21), .66, .72) * step(noise(p, 40, 22), .45, .60) * step(z, 1.555, 1.570); c = mix(c, rgb("74492F"), .55 * spots); vein = step(np.abs(noise(p, 210, 31) - .5), .035, .008) * red; c = mix(c, rgb("8E3B33"), .40 * vein)
+    c = mix(c, rgb("7F5140"), (.30 if HER else .62) * np.exp(-((far - .0160) / .0075) ** 2)); c = mix(c, rgb("84584A"), (.18 if HER else .45) * blob((.030, -.086, 1.5870), (.015, .02, .0055))); c = mix(c, rgb("A56F59"), .55 * (1 - step(far, .0128, .0146)))                                           # sockets, bags, rims of the lids
+    spots = step(fbm(p, 120, 2, 21), .66, .72) * step(noise(p, 40, 22), .45, .60) * step(z, 1.555, 1.570); c = mix(c, rgb("74492F"), (.22 if HER else .55) * spots); vein = step(np.abs(noise(p, 210, 31) - .5), .035, .008) * red; c = mix(c, rgb("8E3B33"), .40 * vein)
     lips = (1 - step(np.abs(g + .0006), .0052, .0074)) * step(x, .0290, .0250) * step(-y, .080, .090); c = mix(c, mix(rgb("9A5B50"), rgb("80463F"), b1), .80 * lips); c = mix(c, rgb("3A1C18"), .75 * np.exp(-(g / .0009) ** 2) * (x < .0285) * step(-y, .078, .084)); throat = step(1.492 - z, 0, .012); c = mix(c, rgb("A06B52"), .5 * throat * step(b2, .35, .65))
-    c = c * (1 + .10 * (b1 - .5) + .16 * (b2 - .5) + .10 * (b3 - .5))[:, None]; c = mix(c, c * V(.50, .38, .34), .85 * step(dent, .52, .74)); c = mix(c, np.minimum(c * 1.10 + .012, 1), .5 * step(hill, .52, .66)); hole = blob((.0078, -.1060, 1.5510), (.0036, .0060, .0050)); c = mix(c, rgb("1D0E0B"), .92 * step(hole, .45, .8))
+    c = c * (1 + .10 * (b1 - .5) + .16 * (b2 - .5) + .10 * (b3 - .5))[:, None]; c = mix(c, c * V(.50, .38, .34), (.40 if HER else .85) * step(dent, .52, .74)); c = mix(c, np.minimum(c * 1.10 + .012, 1), .5 * step(hill, .52, .66)); hole = blob((.0078, -.1060, 1.5510), (.0036, .0060, .0050)); c = mix(c, rgb("1D0E0B"), .92 * step(hole, .45, .8))
     # relief: pores, a net of fine lines, and lines where the skin folds a lot
     net_ = np.maximum(1 - np.abs(noise(p * V(1, 1, 1.6).astype(np.float32), 620, 41) - .5) * 5, 0) + np.maximum(1 - np.abs(noise(p * V(1.7, 1, 1).astype(np.float32), 560, 42) - .5) * 5, 0); pore = step(noise(p, 1150, 43), .70, .84) * (.35 + .65 * np.maximum(red, blob((.028, -.090, 1.570), (.014, .02, .016)))); eyes = np.exp(-((far - .0185) / .0070) ** 2); lines = np.maximum(1 - np.abs(noise(p * V(.35, .6, 1.7).astype(np.float32), 520, 44) - .5) * 4.5, 0)
     high = -.000045 * net_ * (1 - .6 * lips) - .00007 * pore - .00010 * lines * (.35 + eyes) + .00012 * (b2 - .5); high -= .00016 * lips * np.maximum(1 - np.abs(noise(p * V(2.2, 1, .25).astype(np.float32), 640, 45) - .5) * 4, 0); c = c * (1 - .16 * pore - .05 * net_)[:, None]; rough = .56 - .10 * blob((0, -.115, 1.570), (.016, .02, .030)) - .06 * step(z, 1.615, 1.640) + .10 * (b1 - .5) - .16 * lips - .18 * (1 - step(far, .0122, .0136)); shade = np.ones(len(P))
+    if HER: c = her_skin(c, P, x, y, z, far, red, b0, b1, b2)
     c = np.minimum(c * 1.14, .97)
+    if HER: shade = np.full(len(P), 1.12)      # the cloth already keeps the sun away
     # roots of the beard
     m = beard_at(P); d = lay(P, N).astype(np.float32); st = paint.streaks(p, d, .0060, .00036, 12, 3); st2 = paint.streaks(p, d, .0085, .0011, 10, 5); hair = mix(rgb("A39D95"), rgb("DAD6CF"), step(st + .6 * st2, -.9, .9)); hair = mix(hair, rgb("7A746D"), .5 * step(-st - .4 * st2, .55, 1.2)); cover = step(m + .30 * st * (m < .97), .25, .72); c = mix(c, hair, .93 * cover); rough = np.where(cover > .5, .70, rough); high = high * (1 - cover) + cover * (.00022 * st + .00030 * st2); shade = shade * (1 - .30 * m)
     # moist and hard things
@@ -237,7 +245,7 @@ def scatter(share, apart, tries):
     return q[keep], unit(C.slope(q[keep], .004))
 def grow():
     U = lambda a, b: rng.uniform(a, b)
-    q, n = scatter(beard_at, lambda q: np.where(np.abs(q[:, 2] - 1.5405) < .010, np.where(np.abs(q[:, 0]) < .03, .0040, .0052), .0054), 5200); d = lay(q, n); m = len(q)
+    q, n = (np.zeros((0, 3)), np.zeros((0, 3))) if HER else scatter(beard_at, lambda q: np.where(np.abs(q[:, 2] - 1.5405) < .010, np.where(np.abs(q[:, 0]) < .03, .0040, .0052), .0054), 5200); d = q if HER else lay(q, n); m = len(q)
     order = np.argsort(q[:, 2])            # from below upwards, as the upper hair lies on the lower
     for i in order:
         x, y, z = abs(q[i, 0]), q[i, 1], q[i, 2]; g = z - float(H.mouth(min(x, .0268))); lip = g > .001 and x < .031 and y < -.078; edge = float(beard_at(q[i:i + 1] + V(0, 0, .0055))[0])
@@ -245,10 +253,14 @@ def grow():
         else:
             chin = float(np.exp(-(x / .030) ** 2) * soft(1.520 - z, 0, .020)); long = (.0125 + .0060 * float(soft(1.545 - z, 0, .04)) + .0110 * chin) * U(.85, 1.15) * (.55 + .45 * edge); tuft(q[i], d[i] * .78 + n[i] * (.50 + .12 * chin), d[i] * .16 - n[i] * .24 - UP * (.10 + .10 * chin) - V(np.sign(q[i, 0]) * .10 * chin, 0, 0), long, long * U(.42, .56) + .0014, "beard" if long > .0165 else "short", n[i], 3, U(-.35, .35))
     say("beard", m, "tufts")
+    if HER:      # grey hair, parted in the middle, looks out under the white cloth
+        where = lambda q: soft(q[:, 2] + 6 * q[:, 0] ** 2, 1.653, 1.657) * (1 - soft(q[:, 2], 1.6795, 1.6835)) * soft(-q[:, 1], -.004, .004); q, n = scatter(where, lambda q: np.full(len(q), .0046), 3000)
+        for i in np.argsort(q[:, 2]):
+            s, x = math.copysign(1, q[i, 0]), abs(q[i, 0]); d = V(s * 1., .15 + 5 * x, .04 - 4 * x); d = unit(d - n[i] * (d @ n[i])); long = U(.026, .038); tuft(q[i], d + n[i] * .20, -n[i] * .30 - UP * .02, long, long * .40, "beard", n[i], 3, U(-.12, .12))
     for s in (1, -1):
         way = np.array(((.0095, -.0985, 1.6185), (.018, -.0985, 1.6215), (.029, -.0935, 1.6240), (.040, -.0850, 1.6225), (.050, -.0700, 1.6165)))
-        for k in range(40):
-            t = (k + .5) / 40; c = curve(np.linspace(0, 1, 5), way, np.array([t]))[0]; h = U(-1, 1); c = c + UP * h * .0030 * (1 - .60 * t) * min(.45 + t * 4, 1); r, nn = C.onto(c[None], 0, 6); r, nn = r[0], nn[0]; along = V(.55 + .45 * min(t * 2.5, 1), .30 * t, .95 - 1.45 * min(t * 1.25, 1) - .25 * h * (t > .2)); along = unit(along - nn * (along @ nn)); sg = V(s, 1, 1); long = U(.0080, .0135) * (1 - .25 * t); tuft(r * sg, (along * .88 + nn * U(.18, .50)) * sg, (along * .10 - nn * .10 - UP * .08) * sg, long, long * U(.55, .75), "brow", nn * sg, 2, U(-.4, .4))
+        for k in range(30 if HER else 40):
+            t = (k + .5) / (30 if HER else 40); c = curve(np.linspace(0, 1, 5), way, np.array([t]))[0]; h = U(-1, 1); c = c + UP * h * (.0019 if HER else .0030) * (1 - .60 * t) * min(.45 + t * 4, 1); r, nn = C.onto(c[None], 0, 6); r, nn = r[0], nn[0]; along = V(.55 + .45 * min(t * 2.5, 1), .30 * t, .95 - 1.45 * min(t * 1.25, 1) - .25 * h * (t > .2)); along = unit(along - nn * (along @ nn)); sg = V(s, 1, 1); long = U(.0080, .0135) * (1 - .25 * t) * (.78 if HER else 1); tuft(r * sg, (along * .88 + nn * U(.18, .50)) * sg, (along * .10 - nn * .10 - UP * .08) * sg, long, long * U(.55, .75), "brow", nn * sg, 2, U(-.4, .4))
         t = np.linspace(.10, .97, 8)
         for a, b in zip(t[:-1], t[1:]):    # lashes of the upper lid
             x0, x1 = (H.INNER[0] + k * (H.OUTER[0] - H.INNER[0]) for k in (a, b)); e = [np.array((xx, 0, float(H.upper(np.array(xx))) + .0003)) for xx in (x0, x1)]
@@ -267,6 +279,7 @@ def coat_hand(L, N):
     high = -.000055 * net_ * (.4 + .6 * back) - .00016 * fold + .00010 * (b2 - .5); c = c * (1 - .06 * net_ - .10 * fold)[:, None]; rough = .58 + .08 * (b1 - .5) - .06 * (1 - back)
     for m, A, s in NAILS:
         q = (L - m) @ A.T; on = (np.abs(q[:, 2]) < .0032) * (1 - step(np.sqrt((q[:, 0] / s[0]) ** 2 + (q[:, 1] / s[1]) ** 2), .90, 1.02)); rim = (np.abs(q[:, 2]) < .0040) * step(np.sqrt((q[:, 0] / s[0]) ** 2 + (q[:, 1] / s[1]) ** 2), .84, .98) * (1 - step(np.sqrt((q[:, 0] / s[0]) ** 2 + (q[:, 1] / s[1]) ** 2), 1.02, 1.22)); n = mix(rgb("C2957F"), rgb("D2B49C"), step(q[:, 1], -.0035, -.0062)); n = mix(n, rgb("D9CBB2"), step(q[:, 1] + 30 * q[:, 0] ** 2 * -1, s[1] * .52, s[1] * .66)); n = n * (1 + .06 * np.sin(q[:, 0] * 5200) * .5)[:, None]; c = mix(c, n, .92 * on); c = mix(c, rgb("6A3F30"), .60 * rim * (1 - on)); rough = np.where(on > .5, .34, rough); high = high * (1 - on)
+    if HER: c = np.clip(c, 0, 1) ** .84 * V(1.30, 1.22, 1.18)
     return np.clip(c * 1.12, 0, 1), np.clip(rough, .05, 1), high, np.ones(len(L))
 
 def pictures(size):
@@ -281,7 +294,7 @@ def pictures(size):
             if on.any(): q[on] = clay_.onto(q[on], 0, 2)[0]; nn[on] = unit(clay_.slope(q[on], FINE * 1.3)); bad = on & ((nn * n0).sum(1) < .2); nn[bad] = n0[bad]; ao[on] = occluded(q[on], nn[on], clay_)
         if hand.any(): c[hand], r[hand], h[hand], sh[hand] = coat_hand(q[hand], nn[hand])
         if (~hand).any(): f = ~hand; c[f], r[f], h[f], sh[f] = coat(q[f], nn[f], n0[f], k[f], l[f])
-        col[idx[s]] = c; msk[idx[s], 0] = ao * sh; msk[idx[s], 1] = r; high[idx[s]] = h; tx = unit(paint.spread(tg, tt[s], w[s])); by = np.cross(n0, tx) * np.sign(sg[tt[s], 0])[:, None]; nt[s] = np.stack(((nn * tx).sum(1), (nn * by).sum(1), np.maximum((nn * n0).sum(1), .2)), 1)
+        col[idx[s]] = c; msk[idx[s], 0] = np.minimum((ao ** .6 if HER else ao) * sh, 1); msk[idx[s], 1] = r; high[idx[s]] = h; tx = unit(paint.spread(tg, tt[s], w[s])); by = np.cross(n0, tx) * np.sign(sg[tt[s], 0])[:, None]; nt[s] = np.stack(((nn * tx).sum(1), (nn * by).sum(1), np.maximum((nn * n0).sum(1), .2)), 1)
     high = high.reshape(size, size); F2 = full.reshape(size, size); m = metre[tt]; y, x = np.divmod(idx, size)
     def slope(dy, dx): a, b = (np.clip(y + dy, 0, size - 1), np.clip(x + dx, 0, size - 1)), (np.clip(y - dy, 0, size - 1), np.clip(x - dx, 0, size - 1)); ok = F2[a] & F2[b]; return np.where(ok, (high[a] - high[b]) / (2 * m), 0)
     nt[:, 0] = nt[:, 0] / nt[:, 2] - slope(0, 1); nt[:, 1] = nt[:, 1] / nt[:, 2] - slope(1, 0); nt[:, 2] = 1; nrm = np.tile(np.float32((.5, .5, 1)), (size * size, 1)); nrm[idx] = unit(nt) * .5 + .5; out = dict(color=col, normal=nrm, mask=msk); say("painted, in use", round(full.mean() * 100), "%")
@@ -289,15 +302,32 @@ def pictures(size):
 def save(pics, folder, name):
     for k, v in pics.items():
         size = len(v); img = bpy.data.images.new("save_" + k, size, size, is_data=k != "color"); img.pixels.foreach_set(np.dstack((v, np.ones((size, size), np.float32))).astype(np.float32).ravel()); img.filepath_raw = os.path.join(folder, f"{name}_{k}.jpg"); img.file_format = "JPEG"; img.save(quality=93); bpy.data.images.remove(img)
+def softer(P):
+    """Her proportions, given to the finished face: a shorter chin, a smaller mouth and nose, larger eyes, round cheeks and a narrow jaw."""
+    s = np.where(P[:, 0] < 0, -1., 1.); x, y, z = np.abs(P[:, 0]), P[:, 1].copy(), P[:, 2].copy(); g = lambda v, c, r: np.exp(-((v - c) / r) ** 2); front = soft(-y, .020, .060)
+    k = 1 + .13 * (1 - soft(to_eye(P), .0165, .034)); x, y, z = EYE[0] + (x - EYE[0]) * k, EYE[1] + (y - EYE[1]) * k, EYE[2] + (z - EYE[2]) * k
+    nose = g(x, 0, .017) * soft(-y, .080, .098) * g(z, 1.566, .022); x = x * (1 - .10 * nose); y = y + .0045 * nose * soft(-y, .090, .110); z = z + .0030 * nose * soft(1.590 - z, 0, .02)
+    mouth = g(z, 1.530, .017) * front; x = x * (1 - .13 * mouth * (1 - soft(x, .030, .052)))
+    x = x * (1 - .16 * g(z, 1.494, .017) * front * (1 - .3 * soft(x, .03, .05))); r = g(x, .045, .017) * g(z, 1.553, .020) * front; x = x + .0050 * r; y = y - .0060 * r
+    side = g(z, 1.553, .030) * soft(x, .035, .060) * (1 - soft(-y, .075, .10)); x = x + .0035 * side
+    y = y + .0045 * g(x, 0, .05) * front * g(z, 1.497, .017); y = y + .0035 * front * g(z, 1.622, .010) * g(x, .012, .030)
+    z = curve((1.40, 1.4465, 1.490, 1.530, 1.556, 1.60, 1.75), (1.40, 1.4465, 1.5010, 1.5360, 1.5585, 1.60, 1.75), z); return np.c_[s * x, y, z]
+def soften(P, N, S):
+    """Places, directions and shapes after that change."""
+    Q = softer(P); e = .0004; a = unit(np.cross(N, np.where(np.abs(N[:, :1]) < .7, V(1, 0, 0)[None], V(0, 1, 0)[None]))); b = np.cross(N, a); n = unit(np.cross(softer(P + a * e) - Q, softer(P + b * e) - Q)); return Q, n, {k: softer(P + v) - Q for k, v in S.items()}
 def keep():
     """Two nets for the game: skin with mouth, eyes and both hands, and hair."""
     def turned(P, T, uv, N): n = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); f = (n * N[T].mean(1)).sum(1) < 0; T, uv = T.copy(), uv.copy(); T[f], uv[f] = T[f][:, ::-1], uv[f][:, ::-1]; return T, uv
     rows = dict(P=[], N=[], T=[], uv=[], kind=[], loc=[], S={k: [] for k in NAMES}); n = 0
+    if HER:
+        for p in pieces:
+            if "hand" not in p: p["P"], p["N"], p["S"] = soften(p["P"], p["N"], p["S"])
+        hair["P"], hair["N"], hair["S"] = soften(hair["P"], hair["N"], hair["S"])
     for p in pieces:
         for s in (1, -1) if "hand" in p else (1,):
             P, N, loc = (HANDS.world(p["P"]) * (s, 1, 1), HANDS.spin(p["N"]) * (s, 1, 1), p["P"]) if "hand" in p else (p["P"], p["N"], p["loc"]); T, uv = turned(P, p["T"], p["uv"], N)
             rows["P"].append(P); rows["N"].append(N); rows["T"].append(T + n); rows["uv"].append(uv); rows["kind"].append(p["kind"]); rows["loc"].append(loc); n += len(P); [rows["S"][k].append(p["S"][k]) for k in NAMES]
-    out = {k: np.concatenate(v) for k, v in rows.items() if k != "S"}; out.update({"S_" + k: np.concatenate(v) for k, v in rows["S"].items()}); out.update({"hair_" + k: hair[k] for k in ("P", "N", "T", "uv")}); out.update({"hairS_" + k: hair["S"][k] for k in NAMES}); np.savez_compressed(os.path.join(ROOT, "Logs/jiddo/skin.npz"), **out); say("kept: skin", len(out["T"]), "triangles, hair", len(out["hair_T"]))
-keep()
+    out = {k: np.concatenate(v) for k, v in rows.items() if k != "S"}; out.update({"S_" + k: np.concatenate(v) for k, v in rows["S"].items()}); out.update({"hair_" + k: hair[k] for k in ("P", "N", "T", "uv")}); out.update({"hairS_" + k: hair["S"][k] for k in NAMES}); np.savez_compressed(os.path.join(ROOT, f"Logs/{WHO}/skin.npz"), **out); say("kept: skin", len(out["T"]), "triangles, hair", len(out["hair_T"]))
 if "mesh" not in DO:
-    OUT = os.path.join(ROOT, "Assets/Textures" if "export" in DO else "Logs/jiddo"); save(pictures(SIZE), OUT, "jiddo_skin"); say("pictures written")
+    OUT = os.path.join(ROOT, "Assets/Textures" if "export" in DO else f"Logs/{WHO}"); save(pictures(SIZE), OUT, WHO + "_skin"); say("pictures written")
+keep()

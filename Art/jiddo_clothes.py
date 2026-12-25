@@ -3,7 +3,7 @@ Run: blender -b --factory-startup -P Art/jiddo_clothes.py -- <robe jacket shemag
 import bpy, numpy as np, sys, os, math, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import human_form as H
 from sculpt import curve, unit
-OUT = os.path.join(HERE, "..", "Logs", "jiddo"); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(HERE, "..", "Logs", H.WHO); os.makedirs(OUT, exist_ok=True)
 TAU = 2 * math.pi
 
 # ---------- Blender as a tailor's dummy ----------
@@ -77,8 +77,9 @@ def robe():
 COAT = [(.690, -.186, .190, .240), (.780, -.182, .188, .234), (.880, -.176, .184, .226), (.960, -.172, .172, .214), (1.040, -.172, .152, .204), (1.120, -.168, .142, .198), (1.200, -.158, .142, .198), (1.280, -.144, .150, .202), (1.340, -.130, .154, .200), (1.390, -.108, .150, .176), (1.430, -.082, .136, .130), (1.470, -.066, .112, .090), (1.510, -.066, .096, .078)]
 GAP = [(.735, .080), (.775, .062), (.84, .051), (.95, .044), (1.10, .040), (1.25, .043), (1.38, .050), (1.44, .058), (1.52, .072)]   # half the opening in front
 HIP = .755   # height of its hem
+SLEEVE = .0165
 def coat_clay(fine=.0105):
-    C = H.Clay(H.run(0, .56, fine), H.run(-.26, .26, fine), H.run(.60, 1.62, fine)); C.loft(H.Spine.between([(f, z, b, z, w, 0, 2.2, 2.2) for z, f, b, w in COAT]), .02, (.05, .03)); H.limb(C, H.NECK, .05, .016); H.limb(C, H.ARM, .035, .0165); return C
+    C = H.Clay(H.run(0, .56, fine), H.run(-.26, .26, fine), H.run(.60, 1.62, fine)); C.loft(H.Spine.between([(f, z, b, z, w, 0, 2.2, 2.2) for z, f, b, w in COAT]), .02, (.05, .03)); H.limb(C, H.NECK, .05, .016); H.limb(C, H.ARM, .035, SLEEVE); return C
 def arm_way(P):
     """How far along the arm, how far from its middle, and the angle round it."""
     L = [H.V(.150, .021, 1.385), H.J["foreL"], H.J["handL"], H.V(.455, -.010, .87)]; X = np.c_[np.abs(P[:, 0]), P[:, 1:]]; best = np.full(len(P), 9.); T = np.zeros(len(P)); A = np.zeros(len(P)); run = 0
@@ -101,8 +102,10 @@ def jacket():
     side = lambda k: arcs[k, j0] * (1 - g) + arcs[k, j0 + 1] * g; uv = np.c_[np.sign(P[:, 0]) * (side(i0) * (1 - f) + side(i0 + 1) * f), P[:, 2]]; us = np.c_[np.sign(P[:, 0]) * (A * .062 + 1.2), -T]
     # Sleeves are cut longer than the arm, and the back a little longer than the man: that is where folds come from.
     rest = P.copy(); s = np.sign(P[:, 0]); L = np.clip(T - .10, 0, None) * sleeve; w = unit(H.J["foreL"] - H.J["armL"]); w2 = hand; t1 = np.minimum(L, .17); t2 = np.clip(L - .17, 0, None); more = .065 * t1[:, None] * w + .085 * t2[:, None] * w2; rest += np.c_[more[:, 0] * s, more[:, 1:]]; rest[:, 2] -= np.where(sleeve, 0, (1.40 - P[:, 2]) * .012)
-    B = H.body(.010); B.d -= .004; bp, bf = B.skin(); solid("body", bp, bf, .003, 12); r = load("robe"); n, m = r["shape"].astype(int); G = r["P"].reshape(n, m, 3)[::2, ::2]; solid("robe", G.reshape(-1, 3), grid(*G.shape[:2]), .004, 6)
+    B = H.body(.010); B.d -= .004; bp, bf = B.skin(); solid("body", bp, bf, .003, 12)
+    if not H.HER: r = load("robe"); n, m = r["shape"].astype(int); G = r["P"].reshape(n, m, 3)[::2, ::2]; solid("robe", G.reshape(-1, 3), grid(*G.shape[:2]), .004, 6)
     pins = np.where(~sleeve & (P[:, 2] > 1.405), 1., 0); pins = np.maximum(pins, np.where(cuff, .4, 0)); pins = np.maximum(pins, np.where(front, np.interp(P[:, 2], (1.05, 1.40), (0, .6)), 0))
+    if H.HER: pins = np.maximum(pins, hem * 1.)      # held by the belt
     print(len(P), "places"); Q = hang("jacket", P, F, pins, 60, stiff=40, bend=5, mass=.45, air=2.5, quality=6, gap=.004, selfish=False, rest=rest, still=.0005, shear=20)
     keep("jacket", Q, F, uv=uv, us=us, sleeve=sleeve, front=front, rim=rim, start=P)
 

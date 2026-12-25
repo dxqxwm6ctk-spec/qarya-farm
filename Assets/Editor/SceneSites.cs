@@ -354,7 +354,7 @@ namespace Qarya.EditorTools
 
         static Villager Person(string name, float scale, bool cane, params Villager.Stop[] route)
         {
-            var v = name == "jiddo" ? Jiddo(name) : Figure<Villager>(name, scale, cane);
+            var v = name is "jiddo" or "teta" ? Elder(name) : Figure<Villager>(name, scale, cane);
             v.route = route;
             AddBox(v.gameObject, new Vector3(0, 0.8f, 0), new Vector3(0.8f, 1.7f, 0.8f));
             MakeSpot(v.gameObject, Spot.Kind.Person, 0, 2).who = name;

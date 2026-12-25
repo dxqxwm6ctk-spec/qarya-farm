@@ -1,1 +1,1 @@
-{ "name": "Qarya.Game", "references": ["Unity.InputSystem"], "autoReferenced": true }
+{ "name": "Qarya.Game", "references": ["Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"], "autoReferenced": true }

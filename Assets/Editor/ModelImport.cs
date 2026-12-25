@@ -30,10 +30,10 @@ namespace Qarya.EditorTools
 
         static string Rig(string who) => $"Assets/Models/{who}_rig.txt";
 
-        /// <summary>Donkey and grandpa carry their bone shares in four extra sets of texture coordinates; here they become bone weights.</summary>
+        /// <summary>Donkey, grandpa and grandma carry their bone shares in four extra sets of texture coordinates; here they become bone weights.</summary>
         void OnPostprocessModel(GameObject model)
         {
-            var who = new[] { "donkey", "jiddo" }.FirstOrDefault(w => assetPath.StartsWith($"Assets/Models/{w}_"));
+            var who = new[] { "donkey", "jiddo", "teta" }.FirstOrDefault(w => assetPath.StartsWith($"Assets/Models/{w}_"));
             if (who == null || !File.Exists(Rig(who))) return;
             context.DependsOnSourceAsset(Rig(who));
             // A mesh with shapes of the face comes in a skinned renderer.

@@ -17,6 +17,8 @@ namespace Qarya
 
         PressView Press => (PressView)workshops.First(w => w is PressView);
 
+        HumanRig Teta => juice.villagers[1].human;
+
         void StartLife()
         {
             hud.NameClicked += name => { Farm.NameDonkey(name); juice.Bray(); Love(Press.beast); Save(); };
@@ -27,15 +29,22 @@ namespace Qarya
             hud.BusSkipped += () => { if (Farm.SkipBus()) { hud.ClosePanel(); Save(); } };
             hud.LineShown += () =>
             {
-                var man = jiddo.human;
+                HumanRig man = jiddo.human, her = Teta;
                 Press.rig.Hush();
                 if (man) man.talker.Hush();
+                if (her) her.talker.Hush();
                 if (hud.Line.who == "donkey") Press.rig.Say(hud.Line.text);
                 else if (hud.Line.who == "jiddo" && man) man.talker.Say(hud.Line.text, 1.12f);
+                else if (hud.Line.who == "teta" && her) her.talker.Say(hud.Line.text, 1.06f);
                 else juice.Talk();
             };
             Press.rig.viewer = rig.transform;
             Press.rig.talker.Voiced += s => juice.Syllable(juice.donkey, s);
+            if (Teta)
+            {
+                Teta.viewer = rig.transform;
+                Teta.talker.Voiced += s => juice.Syllable(juice.teta, s);
+            }
             if (!jiddo.human) return;
             jiddo.human.viewer = rig.transform;
             jiddo.human.talker.Voiced += s => juice.Syllable(juice.jiddo, s);

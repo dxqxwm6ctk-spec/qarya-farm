@@ -149,6 +149,7 @@ namespace Qarya.EditorTools
             juice.voice = Audio(juice, null);
             juice.donkey = new[] { Clip("donkey_a"), Clip("donkey_o"), Clip("donkey_i") };
             juice.jiddo = new[] { Clip("jiddo_a"), Clip("jiddo_o"), Clip("jiddo_i") };
+            juice.teta = new[] { Clip("teta_a"), Clip("teta_o"), Clip("teta_i") };
             juice.villagers = villagers;
             juice.day = day;
             juice.nightMusic = Audio(juice, "music_night");
@@ -190,7 +191,7 @@ namespace Qarya.EditorTools
             game.places = Ruins(config, day); game.house = FamilyHouse(); game.visit = Visit(game.house, villagers[0]); game.homes = Homes(config); game.yard = DecorGround(config);
             foreach (var p in new[] { new Vector2(14.2f, 2.3f), new Vector2(27.6f, -5.9f), new Vector2(-18.0f, 11.0f) }) Place("lantern", Ground(p), 30);
             game.sky = Sky(day, rig, soft); game.market = Market(); game.feast = Feasts(soft); game.dog = Dog(game.customers); game.party = Party(glow);
-            game.hud = hud; game.cam = cam; game.rig = rig; game.juice = juice;
+            game.hud = hud; game.cam = cam; game.rig = rig; rig.contact = AssetDatabase.FindAssets("t:UniversalRendererData", new[] { "Assets/Settings" }).Select(g => AssetDatabase.LoadAssetAtPath<UniversalRendererData>(AssetDatabase.GUIDToAssetPath(g))).SelectMany(d => d.rendererFeatures).FirstOrDefault(f => f && f.name == "Contact shade"); game.juice = juice;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

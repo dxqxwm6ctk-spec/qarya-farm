@@ -140,9 +140,9 @@ def turned(name, L, LN, G, uv, thick, deep, mat, on, Q, N, quv):
     put(name, R, RF, np.concatenate([uv[ids]] * 3 + [IU]), mat, None, np.repeat(V(1, .95, .85, .75), k)[:, None])
 def lighter(P, F, ratio):
     o = T.thing("fine", P, F); mod = o.modifiers.new("less", "DECIMATE"); mod.ratio = ratio; mod.use_collapse_triangulate = True; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); L = np.empty(len(e.data.vertices) * 3, np.float32); e.data.vertices.foreach_get("co", L); G = np.array([list(p.vertices) for p in e.data.polygons if len(p.vertices) == 3]); bpy.data.objects.remove(o); return L.reshape(-1, 3).astype(float), G
-def shemagh():
-    d = T.load("shemagh"); F = [list(dict.fromkeys(f.tolist())) for f in d["F"]]; Q = T.calm(d["P"], F, 4); F3 = tris(F); N = normals(Q, F3); A = d["flat"].astype(float); q = math.sqrt(.5); H_ = T.HALF; uv = np.c_[H_ - A[:, 0] - A[:, 1], H_ + A[:, 0] - A[:, 1]] * q / CLOTH; on = Near(Q)
-    L, G = lighter(Q, F, .42); LN, LU, LA = on.mix(L, N, uv, A, k=3, soft=.0004); LN = unit(LN); put("scarf", L, G, LU, "shemagh", LN); turned("scarf_rim", L, LN, G, LU, .0018, .006, "shemagh", on, Q, N, uv)
+def shemagh(turns=4, mat="shemagh"):
+    d = T.load("shemagh"); F = [list(dict.fromkeys(f.tolist())) for f in d["F"]]; Q = T.calm(d["P"], F, turns); F3 = tris(F); N = normals(Q, F3); A = d["flat"].astype(float); q = math.sqrt(.5); H_ = T.HALF; uv = np.c_[H_ - A[:, 0] - A[:, 1], H_ + A[:, 0] - A[:, 1]] * q / CLOTH; on = Near(Q)
+    L, G = lighter(Q, F, .42); LN, LU, LA = on.mix(L, N, uv, A, k=3, soft=.0004); LN = unit(LN); put("scarf", L, G, LU, mat, LN); turned("scarf_rim", L, LN, G, LU, .0018, .006, mat, on, Q, N, uv)
     # Fringe along both hems: every thread leaves the cloth in its direction and then hangs.
     flat = Near(np.c_[A, np.zeros(len(A))]); P, FF, U = [], [], []; rng = np.random.default_rng(3); length = H_ / q
     for side in (0, 1):
@@ -154,7 +154,7 @@ def shemagh():
                 p = p + w * long / 4
             for r in range(4):
                 for c in range(3): FF.append((base + r * 3 + c, base + r * 3 + (c + 1) % 3, base + r * 3 + 3 + (c + 1) % 3, base + r * 3 + 3 + c))
-    P = np.array(P); put("fringe", P, FF, U, "shemagh"); c = P.reshape(-1, 5, 3, 3).mean(2, keepdims=True); parts["fringe"]["N"] = unit(P.reshape(-1, 5, 3, 3) - c).reshape(-1, 3); join("shemagh", ["scarf", "scarf_rim", "fringe"]); say("shemagh", len(parts["shemagh"]["P"])); return Q
+    P = np.array(P); put("fringe", P, FF, U, mat); c = P.reshape(-1, 5, 3, 3).mean(2, keepdims=True); parts["fringe"]["N"] = unit(P.reshape(-1, 5, 3, 3) - c).reshape(-1, 3); join("shemagh", ["scarf", "scarf_rim", "fringe"]); say("shemagh", len(parts["shemagh"]["P"])); return Q
 def cord(Q):
     """Two turns of black cord which hold it."""
     line = T.ring_line(72); rings = []; r = .0082
@@ -197,7 +197,7 @@ def shoes():
 SHAPES = ("jaw", "lift", "drop", "wide", "pout", "tongue", "blink", "smile", "brows", "squint")
 def skin():
     """Comes ready from Art/jiddo_skin.py."""
-    z = np.load(os.path.join(ROOT, "Logs/jiddo/skin.npz")); put("skin", z["P"], z["T"], z["uv"].reshape(-1, 2), "skin", z["N"], None, True); q = parts["skin"]; q["kind"], q["loc"] = z["kind"], z["loc"]; q["S"] = {k: z["S_" + k] for k in SHAPES}; put("hair", z["hair_P"], z["hair_T"], z["hair_uv"], "hair", z["hair_N"]); parts["hair"]["S"] = {k: z["hairS_" + k] for k in SHAPES}
+    z = np.load(os.path.join(ROOT, f"Logs/{H.WHO}/skin.npz")); put("skin", z["P"], z["T"], z["uv"].reshape(-1, 2), "skin", z["N"], None, True); q = parts["skin"]; q["kind"], q["loc"] = z["kind"], z["loc"]; q["S"] = {k: z["S_" + k] for k in SHAPES}; put("hair", z["hair_P"], z["hair_T"], z["hair_uv"], "hair", z["hair_N"]); parts["hair"]["S"] = {k: z["hairS_" + k] for k in SHAPES}
 def hand_shares(L, s):
     """Fingers bend at two joints; ring and little finger go with the middle one. L: places in the space of the hand (Art/jiddo_hands.py)."""
     W = np.zeros((len(L), len(BONES))); near, way = [], []; chains = [("index", HANDS.FINGERS[0]), ("middle", HANDS.FINGERS[1]), ("middle", HANDS.FINGERS[2]), ("middle", HANDS.FINGERS[3]), ("thumb", HANDS.THUMB[1:])]
@@ -250,6 +250,7 @@ def leg_shares(P):
 def bind():
     for n, q in parts.items():
         P = q["P"]
+        if "W" in q: continue
         if n == "thobe": W = body_shares(P)
         elif n == "jacket": st = q["start"]; W = sleeve_shares(st, body_shares(P), q["sleeve"]); t, d, _ = T.arm_way(st); W = softer(W, tris(q["F"]), (t < .20) & (d < .16) & (st[:, 2] > 1.10), 14)
         elif n == "shemagh": W = scarf_shares(P, parts["jacket"]); W = softer(W, tris(q["F"]), np.ones(len(P)) > 0, 16)
@@ -263,9 +264,9 @@ def bind():
         P = parts["buttons"]["P"]; C = P.reshape(-1, 78, 3).mean(1); k = [min(((np.linalg.norm(parts[n]["P"] - c, axis=1).min(), n) for n in ("thobe", "jacket"))) for c in C]; parts["buttons"]["W"] = np.repeat(np.array([parts[n]["W"][np.argmin(np.linalg.norm(parts[n]["P"] - c, axis=1))] for (_, n), c in zip(k, C)]), 78, 0)
     for n, q in parts.items(): o = np.argsort(-q["W"], 1)[:, :4]; w = np.take_along_axis(q["W"], o, 1); q["loss"] = float((1 - w.sum(1)).max()); q["order"], q["share"] = o, w / w.sum(1, keepdims=True)
     say("shares, biggest loss:", {n: round(q["loss"], 3) for n, q in parts.items()})
-def tuck():
+def tuck(name="jacket"):
     """The jacket lies a little deeper where the scarf covers it, so that it never comes through when an arm moves."""
-    s, j = parts["shemagh"], parts["jacket"]; F = tris(s["F"]); N = normals(s["P"], F); e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, c = np.unique(e, axis=0, return_counts=True); rim = s["P"][np.unique(u[c == 1])]
+    s, j = parts["shemagh"], parts[name]; F = tris(s["F"]); N = normals(s["P"], F); e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, c = np.unique(e, axis=0, return_counts=True); rim = s["P"][np.unique(u[c == 1])]
     near = Near(s["P"]); at, n = near.mix(j["P"], s["P"], N, k=4, soft=.004); far = Near(rim).mix(j["P"], rim, k=1)[0]; gap = at - j["P"]; d = np.linalg.norm(gap, axis=1); n = unit(n); out = unit(j["P"] * (1, 1, 0) - (0, .02, 0)) + (0, 0, .6); n = n * np.sign((n * out).sum(1))[:, None]
     deep = .018 * step(np.abs(j["P"][:, 0]), .115, .155) * step(np.linalg.norm(far - j["P"], axis=1), .012, .055) * (1 - step(d, .035, .075)); j["P"] = j["P"] - n * deep[:, None]; say("jacket tucked under the scarf at", int((deep > .001).sum()), "places")
 def rig(path): open(path, "w", newline="\n").write("".join(f"{n} {up} {-at[0] + 0.:.4f} {at[2]:.4f} {-at[1] + 0.:.4f}\n" for n, up, at in BONES))
@@ -288,14 +289,14 @@ def shadows():
         for f in o.data.polygons: f.use_smooth = True
     for n, o in obs.items():
         if "hair" in obs: obs["hair"].hide_render = n == "skin"      # cards would count as boards
-        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type="AO", target="VERTEX_COLORS"); c = np.empty(len(o.data.vertices) * 4, np.float32); o.data.color_attributes["AO"].data.foreach_get("color", c); a = np.clip(c.reshape(-1, 4)[:, 0].astype(float), 0, 1); q = parts[n]; a = np.maximum(a, dict(trousers=.62, hair=.75, skin=.72).get(n, 0)); q["ao"] = a; q["shade"] = q["shade"] * (.40 + .60 * a[:, None] ** V(.95, 1.02, 1.10))
+        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type="AO", target="VERTEX_COLORS"); c = np.empty(len(o.data.vertices) * 4, np.float32); o.data.color_attributes["AO"].data.foreach_get("color", c); a = np.clip(c.reshape(-1, 4)[:, 0].astype(float), 0, 1); q = parts[n]; a = np.maximum(a, (dict(trousers=.62, hair=.86, skin=.90, shemagh=.84) if H.HER else dict(trousers=.62, hair=.75, skin=.72)).get(n, 0)); q["ao"] = a; q["shade"] = q["shade"] * (.40 + .60 * a[:, None] ** V(.95, 1.02, 1.10))
     T.fresh(); say("shadows")
 
 # ---------- into the game ----------
 GROUPS = {"jiddo_robe": ("thobe", "trousers"), "jiddo_jacket": ("jacket",), "jiddo_scarf": ("shemagh",), "jiddo_agal": ("agal",), "jiddo_parts": ("buttons", "shoes"), "jiddo_cane": ("cane",), "jiddo_umbrella": ("umbrella",), "jiddo_skin": ("skin",), "jiddo_hair": ("hair",)}
 def export():
     """One file for each cloth. The shares of the bones travel in four more sets of picture places (Assets/Editor/ModelImport.cs)."""
-    folder = os.path.join(ROOT, "Assets/Models"); rig(os.path.join(folder, "jiddo_rig.txt")); real_srgb = lambda c: np.where(c < .0031308, c * 12.92, 1.055 * np.clip(c, 1e-6, 1) ** (1 / 2.4) - .055)
+    folder = os.path.join(ROOT, "Assets/Models"); rig(os.path.join(folder, H.WHO + "_rig.txt")); real_srgb = lambda c: np.where(c < .0031308, c * 12.92, 1.055 * np.clip(c, 1e-6, 1) ** (1 / 2.4) - .055)
     for name, names in GROUPS.items():
         T.fresh(); F, n = [], 0
         for k in names: F += [[i + n for i in f] for f in parts[k]["F"]]; n += len(parts[k]["P"])
@@ -319,7 +320,7 @@ def stuff(kind):
         n = t.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(os.path.join(ROOT, "Logs/hair/hair_color.png")); g = t.nodes.new("ShaderNodeMath"); g.operation = "GREATER_THAN"; g.inputs[1].default_value = .4; t.links.new(n.outputs[1], g.inputs[0]); t.links.new(g.outputs[0], b.inputs["Alpha"]); t.links.new(n.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .5; return m
     if kind == "skin":
         im = {}
-        for k in ("color", "normal", "mask"): n = t.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(os.path.join(ROOT, f"Logs/jiddo/jiddo_skin_{k}.jpg")); n.image.colorspace_settings.name = "sRGB" if k == "color" else "Non-Color"; im[k] = n
+        for k in ("color", "normal", "mask"): n = t.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(os.path.join(ROOT, f"Logs/{H.WHO}/{H.WHO}_skin_{k}.jpg")); n.image.colorspace_settings.name = "sRGB" if k == "color" else "Non-Color"; im[k] = n
         sp = t.nodes.new("ShaderNodeSeparateColor"); t.links.new(im["mask"].outputs[0], sp.inputs[0]); mr = t.nodes.new("ShaderNodeMapRange"); mr.inputs[3].default_value = .45; t.links.new(sp.outputs[0], mr.inputs[0]); a = t.nodes.new("ShaderNodeVectorMath"); a.operation = "SCALE"; t.links.new(im["color"].outputs[0], a.inputs[0]); t.links.new(mr.outputs[0], a.inputs["Scale"]); a2 = t.nodes.new("ShaderNodeVectorMath"); a2.operation = "MULTIPLY"; t.links.new(a.outputs[0], a2.inputs[0]); t.links.new(col.outputs[0], a2.inputs[1]); t.links.new(a2.outputs[0], b.inputs["Base Color"]); t.links.new(sp.outputs[1], b.inputs["Roughness"])
         nm = t.nodes.new("ShaderNodeNormalMap"); nm.inputs[0].default_value = 1.25; t.links.new(im["normal"].outputs[0], nm.inputs["Color"]); t.links.new(nm.outputs[0], b.inputs["Normal"]); b.inputs["Subsurface Weight"].default_value = .12; b.inputs["Subsurface Radius"].default_value = (.010, .004, .002); b.inputs["Subsurface Scale"].default_value = .6; return m
     if kind == "plain": t.links.new(col.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .45; return m
@@ -353,15 +354,15 @@ def look(tag, views, pose=None, beast=False, man=True, sun=(46, 205), without=()
     if man and "skin" not in parts: dummy(pose)
     if beast: donkey()
     fl = T.thing("floor", [(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [(0, 1, 2, 3)]); g = bpy.data.materials.new("ground"); g.use_nodes = True; g.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.20, .17, .11, 1); fl.data.materials.append(g)
-    for i, (eye, to, lens, size) in enumerate(views): real.photo(os.path.join(ROOT, f"Logs/jiddo/{tag}_{i}.jpg"), eye, to, lens, size, 40, sun=sun, f=8, exposure=.35)
+    for i, (eye, to, lens, size) in enumerate(views): real.photo(os.path.join(ROOT, f"Logs/{H.WHO}/{tag}_{i}.jpg"), eye, to, lens, size, 40, sun=sun, f=8, exposure=.35)
     T.fresh()
 if __name__ == "__main__":
     if "rig" in DO: rig(os.path.join(ROOT, "Logs/walk/human.txt")); sys.exit()
-    thobe(); jacket(); cord(shemagh()); shoes(); skin() if os.path.exists(os.path.join(ROOT, "Logs/jiddo/skin.npz")) else None; bind(); tuck(); shadows(); cane(); umbrella(); say("triangles:", {n: sum(len(f) - 2 for f in q["F"]) for n, q in parts.items()}, "together", sum(sum(len(f) - 2 for f in q["F"]) for q in parts.values()))
+    thobe(); jacket(); cord(shemagh()); shoes(); skin() if os.path.exists(os.path.join(ROOT, f"Logs/{H.WHO}/skin.npz")) else None; bind(); tuck(); shadows(); cane(); umbrella(); say("triangles:", {n: sum(len(f) - 2 for f in q["F"]) for n, q in parts.items()}, "together", sum(sum(len(f) - 2 for f in q["F"]) for q in parts.values()))
     if "export" in DO: export()
     if "portrait" in DO:       # for the talk window: he smiles (Art/jiddo_portrait.py puts him into the ring)
         for n in ("skin", "hair"): q = parts[n]; q["P"] = q["P"] + .55 * q["S"]["smile"] + .45 * q["S"]["squint"] + .15 * q["S"]["brows"]
-        stand(None, ()); bpy.context.scene.render.film_transparent = True; real.photo(os.path.join(ROOT, "Logs/jiddo/portrait.png"), (-.42, -2.3, 1.60), (0, 0, 1.560), 185, (1024, 1024), 128, sun=(38, 322), f=16, exposure=1.0); T.fresh(); sys.exit()
+        stand(None, ()); bpy.context.scene.render.film_transparent = True; real.photo(os.path.join(ROOT, f"Logs/{H.WHO}/portrait.png"), (-.42, -2.3, 1.60), (0, 0, 1.560), 185, (1024, 1024), 128, sun=(38, 322), f=16, exposure=1.0); T.fresh(); sys.exit()
     if "face" in DO: look("dressed", [((-.55, -1.75, 1.66), (0, 0, 1.52), 105, (760, 1150)), ((-.05, -1.9, 1.62), (0, 0, 1.56), 135, (760, 1150)), ((.75, -1.6, 1.60), (0, 0, 1.52), 105, (760, 1150))], sun=(38, 322))
     if "look" in DO: look("dressed", [((-1.3, -4.2, 1.35), (0, 0, .88), 62, (760, 1150)), ((-.55, -1.75, 1.60), (0, 0, 1.38), 60, (900, 900)), ((3.4, 2.6, 1.5), (0, 0, .88), 62, (760, 1150))])
     if "rides" in DO: look("dressed", [((-3.6, -4.0, 1.9), (0, -.1, 1.15), 70, (900, 1150)), ((-4.8, .3, 1.7), (0, 0, 1.15), 70, (900, 1150)), ((1.2, -4.9, 1.9), (0, 0, 1.15), 70, (900, 1150))], recorded("mount", 255), True)
@@ -369,4 +370,4 @@ if __name__ == "__main__":
     shown = [w for w in DO if ":" in w]   # any recorded moments, each with the side from which it is seen: walk:200:front mount:120:side wave:90:back
     for i, w in enumerate(shown):
         mode, frame, side = (w + ":front").split(":")[:3]; pose = recorded(mode, int(frame)); mid = pose[1][NUM["hips"]] * (1, 1, 0) + (0, 0, 1.05 if mode in ("mount", "ride", "off") else .90); eye = dict(front=(-3.0, -3.2, .75), side=(-4.3, .2, .45), back=(2.6, 3.4, .75), left=(3.0, -3.2, .75), far=(4.3, -.6, .6))[side]
-        look("still", [(tuple(mid + eye), tuple(mid), 50 if mid[2] > 1 else 58, (760, 1150))], pose, mode in ("mount", "off")); os.replace(os.path.join(ROOT, "Logs/jiddo/still_0.jpg"), os.path.join(ROOT, f"Logs/jiddo/dressed_{i}.jpg"))
+        look("still", [(tuple(mid + eye), tuple(mid), 50 if mid[2] > 1 else 58, (760, 1150))], pose, mode in ("mount", "off")); os.replace(os.path.join(ROOT, f"Logs/{H.WHO}/still_0.jpg"), os.path.join(ROOT, f"Logs/{H.WHO}/dressed_{i}.jpg"))
