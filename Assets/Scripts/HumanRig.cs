@@ -225,8 +225,8 @@ namespace Qarya
             if ((shiftFor -= dt) < 0) { shiftFor = Random.Range(4f, 9f); shiftTo = Random.Range(-1f, 1f); }
             shift = Mathf.Lerp(shift, shiftTo * (1 - walk), Follow(1.4f, dt));
 
-            bool standing = walk < 0.3f && Riding <= 0;
-            var left = Riding > 0 ? Hold.Rein : wet ? Hold.Umbrella : joy > 0 ? Hold.Heart : talker.Speaking ? Hold.Tell : !standing ? Hold.Hang
+            bool standing = walk < 0.3f && Riding <= 0 && !seated && Sitting < 0.3f;
+            var left = Riding > 0 ? Hold.Rein : wet ? Hold.Umbrella : joy > 0 ? Hold.Heart : talker.Speaking ? Hold.Tell : Sitting > 0.4f ? Hold.Lap : !standing ? Hold.Hang
                 : act == Person.Act.Wave && actFor % 7 < 3.4f ? Hold.Wave : act == Person.Act.Look && actFor % 8 < 4 ? Hold.Shade : act == Person.Act.Work ? Hold.Stick : act == Person.Act.Dance ? Hold.Back : attentive ? Hold.Hang : idle;
             var right = Riding > 0 ? Hold.Lap : act == Person.Act.Dance && standing ? Hold.Raise : Hold.Stick;
             if (Riding > 0 && act == Person.Act.Wave) right = Hold.Wave;
@@ -275,6 +275,7 @@ namespace Qarya
             float go = Smooth(0.05f, 0.4f, speed), ahead = ((1 - foot.s) * (1 - Stands) + Stands * 0.5f) * stride * go;
             float turned = Mathf.Clamp(spin * ahead / Mathf.Max(speed, 0.3f), -45, 45);
             var goal = here + Quaternion.Euler(0, yaw + turned * 0.5f, 0) * Vector3.forward * ahead + Quaternion.Euler(0, yaw + turned, 0) * foot.stand;
+            goal.y = floor?.Invoke(goal) ?? goal.y;
             float e = Mathf.SmoothStep(0, 1, foot.s), size = foot.timed ? 0.5f : Mathf.Lerp(0.5f, 1, walk);
             foot.at = Vector3.Lerp(foot.from, goal, e);
             foot.yaw = Mathf.LerpAngle(foot.fromYaw, yaw + turned, e);
@@ -314,6 +315,7 @@ namespace Qarya
             var at = here + turn * (hipsRest + new Vector3(-0.022f * over + shift * 0.028f, -0.026f * walk - 0.008f + 0.010f * Mathf.Cos(beat * 2 - 3.9f) * walk - 0.05f * down - 0.03f * dance, -0.03f * down));
             var tilt = turn * Quaternion.Euler(1.5f * walk + 9 * down, 5 * step, -2.4f * over + shift * 1.6f);
             Sit(ref at, ref tilt);
+            OnChair(here, turn, dt, ref at, ref tilt);
             hips.SetPositionAndRotation(at, tilt);
             // No leg is longer than it is.
             float low = 0;
@@ -326,7 +328,7 @@ namespace Qarya
                 }
             if (low > 0) hips.position -= Vector3.up * (low * 1.15f);
 
-            float pitch = 3 * walk + 16 * down + breath * 0.5f + Bow, side = 2.6f * over - shift * 2.2f;
+            float pitch = 3 * walk + 16 * down + breath * 0.5f + Bow + Slump, side = 2.6f * over - shift * 2.2f;
             for (int i = 0; i < 3; i++) spine[i].localRotation = Quaternion.Euler(pitch / 3, (-8.5f * step + Twist) / 3, side / 3);
             for (int i = 0; i < 2; i++) bone[i == 0 ? "clavL" : "clavR"].localRotation = Quaternion.Euler(0, 0, (breath * 0.6f + 5 * arms[i].weight[(int)Hold.Wave]) * (i == 0 ? -1 : 1));
         }
@@ -364,7 +366,7 @@ namespace Qarya
         {
             if (!stickUp) return;
             var goal = here + Quaternion.Euler(0, yaw, 0) * (TipPlace + Vector3.forward * (ahead * 0.9f));
-            goal.y = here.y;
+            goal.y = floor?.Invoke(goal) ?? here.y;
             tip = Vector3.Lerp(tipFrom, goal, Mathf.SmoothStep(0, 1, s));
             tipHigh = 0.07f * size * Mathf.Sin(Mathf.PI * s);
             if (s >= 1) { stickUp = false; tipHigh = 0; }
@@ -377,6 +379,7 @@ namespace Qarya
         {
             var turn = Quaternion.Euler(0, yaw, 0);
             var easy = here + turn * new Vector3(0.265f - 0.06f * down, stickLength * 0.985f - 0.05f * down, 0.17f + 0.08f * down);
+            if (Sitting > 0) easy = Vector3.Lerp(easy, here + turn * new Vector3(0.27f, stickLength * 0.92f, -0.03f), Mathf.SmoothStep(0, 1, Sitting));
             var foot = tip + Vector3.up * tipHigh;
             var ground = foot + (easy - foot).normalized * stickLength;
             // Raised in a dance, or carried along on the donkey.

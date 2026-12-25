@@ -28,6 +28,8 @@ namespace Qarya
         /// <summary>Stands at the place where it was asked to come, and has turned round.</summary>
         public bool Met => meet != null && meetAt == meet.Length && Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, meetFacing)) < 2;
         protected override bool Meeting => meet != null;
+        /// <summary>Somebody asked it to come and has not let it go yet.</summary>
+        public bool Asked => meet != null;
 
         /// <summary>Asks it to come along a way to its end and to look that way. before: it starts only so many metres before the end, for when nobody can see it.</summary>
         public void Meet(Vector3[] way, float facing, float before = -1)

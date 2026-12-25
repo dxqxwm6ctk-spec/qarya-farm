@@ -23,7 +23,7 @@ namespace Qarya
         [NonSerialized] public bool wait;
         /// <summary>From the moment they set out to meet until he stands on the ground again.</summary>
         public bool Together => part is Part.Meet or Part.Up or Part.Ride or Part.Down;
-        public bool Possible => part == Part.None && Man && !rider.called && !rider.Cheering && !press.Busy && !press.hold && press.beast.gameObject.activeInHierarchy;
+        public bool Possible => part == Part.None && Man && !rider.called && !rider.Asked && !rider.Cheering && !press.Busy && !press.hold && press.beast.gameObject.activeInHierarchy;
         /// <summary>How much of the round is done, 0 to 1.</summary>
         public float Done => part == Part.Ride ? Mathf.Clamp01(at / length) : part > Part.Ride ? 1 : 0;
         public HumanRig Man => rider.human;

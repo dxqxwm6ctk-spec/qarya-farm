@@ -677,7 +677,7 @@ namespace Qarya
             yield return new WaitForSeconds(0.3f);
             yield return Shot("village_house_window");
             for (int i = 0; i < 3; i++) { game.hud.OpenHouse(); yield return Click("grow-house"); yield return SeeScenes(); }
-            Check("the house is complete in the chosen colour", State.house == 3 && game.house.parts.All(p => p.activeInHierarchy) && game.house.colours[3].activeInHierarchy);
+            Check("the house is complete in the chosen colour", State.house == 3 && game.house.parts.All(p => p.activeInHierarchy) && game.house.Door == 3);
             yield return CloseUp("village_house_4", game.house.transform.position + Vector3.up * 1.8f, new Vector3(-6.5f, 5, -8));
             day.time = 0.8f;
             yield return new WaitForSeconds(0.5f);

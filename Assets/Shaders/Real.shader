@@ -11,8 +11,11 @@ Shader "Qarya/Real"
         _Fuzz("Light caught in short hair", Range(0, 1)) = 0
         [Enum(Both, 0, Front, 2)] _Cull("Sides", Float) = 2
         [Toggle] _Flip("Cloth: the back faces the other way", Float) = 0
-        [KeywordEnum(Plain, Skin, Hair)] _Kind("What it is", Float) = 0
+        [KeywordEnum(Plain, Skin, Hair, Leaf)] _Kind("What it is", Float) = 0
         [Toggle] _Fine("Hair: edges by coverage", Float) = 0
+        _Tint("Colour of what is painted (grey in the picture)", Color) = (1, 1, 1, 0)
+        [Toggle(_SLICE)] _Sliced("Can be cut off above a height", Float) = 0
+        _Slice("That height", Float) = 1000
     }
     SubShader
     {
@@ -21,16 +24,25 @@ Shader "Qarya/Real"
         AlphaToMask [_Fine]
         HLSLINCLUDE
         // Skin lets light in and gives it back a little further on, redder. Hair is cut out of its cards and shines across the strands.
-        #pragma shader_feature_local _ _KIND_SKIN _KIND_HAIR
+        // A leaf lets the sun through.
+        #pragma shader_feature_local _ _KIND_SKIN _KIND_HAIR _KIND_LEAF
+        #pragma shader_feature_local _ _SLICE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float _Bump, _Fuzz, _Cull, _Fine, _Flip;
+            float _Bump, _Fuzz, _Cull, _Fine, _Flip, _Slice;
+            float4 _Tint;
         CBUFFER_END
         float3 _LightDirection;
         TEXTURE2D(_Color); SAMPLER(sampler_Color);
         // How much of the pixel the strands cover. Far away they get thinner than a pixel, but the beard must not.
         float Strands(float a) { return saturate((a - 0.38) / max(fwidth(a), 0.06) + 0.5); }
+        void Slice(float high)
+        {
+            #if _SLICE
+            clip(_Slice - high);
+            #endif
+        }
         ENDHLSL
 
         Pass
@@ -74,10 +86,14 @@ Shader "Qarya/Real"
             }
             half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
+                Slice(i.ws.y);
                 float3 view = GetWorldSpaceNormalizeViewDir(i.ws), flat = normalize(i.n) * (front || _Flip < 0.5 ? 1 : -1);
                 float4 paint = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uvFog.xy);
                 float3 albedo = paint.rgb * i.color;
-                #if _KIND_HAIR
+                // Old paint is grey in the picture and gets its colour here; the wood under it is brown and keeps its own.
+                float most = max(paint.r, max(paint.g, paint.b)), least = min(paint.r, min(paint.g, paint.b));
+                albedo *= lerp(1, _Tint.rgb * 1.25, _Tint.a * (1 - smoothstep(0.12, 0.38, (most - least) / max(most, 0.01))));
+                #if _KIND_HAIR || _KIND_LEAF
                 float cover = Strands(paint.a);
                 clip(cover - 0.05);
                 #else
@@ -110,6 +126,8 @@ Shader "Qarya/Real"
                 float3 strand = normalize(cross(n, t)), half_ = normalize(sun.direction + view);
                 float th = dot(strand, half_), across = sqrt(saturate(1 - th * th));
                 float3 c = (body * (saturate(nl * 0.65 + 0.35) + 0.35 * pow(saturate(dot(-view, sun.direction)), 4)) + (0.10 * pow(across, 60) + albedo * 0.22 * pow(across, 14)) * saturate(nl + 0.3)) * rays;
+                #elif _KIND_LEAF
+                float3 c = (body * (saturate(nl * 0.75 + 0.25) + 0.55 * pow(saturate(dot(-view, sun.direction)), 2)) + Shine(n, view, sun.direction, a2, k, f0) * 0.6) * rays;
                 #else
                 float3 c = (body * saturate(nl) + Shine(n, view, sun.direction, a2, k, f0) * 1.4) * rays;
                 #endif
@@ -148,11 +166,12 @@ Shader "Qarya/Real"
             #pragma vertex vert
             #pragma fragment frag
             struct A { float4 pos : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
-            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
-            V vert(A i) { V o; o.pos = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(i.pos.xyz), TransformObjectToWorldNormal(i.n), _LightDirection))); o.uv = i.uv; return o; }
+            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float high : TEXCOORD1; };
+            V vert(A i) { V o; o.high = TransformObjectToWorld(i.pos.xyz).y; o.pos = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(i.pos.xyz), TransformObjectToWorldNormal(i.n), _LightDirection))); o.uv = i.uv; return o; }
             half4 frag(V i) : SV_Target
             {
-                #if _KIND_HAIR
+                Slice(i.high);
+                #if _KIND_HAIR || _KIND_LEAF
                 clip(SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv).a - 0.42);
                 #endif
                 return 0;
@@ -167,11 +186,12 @@ Shader "Qarya/Real"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
-            V vert(float4 p : POSITION, float2 uv : TEXCOORD0) { V o; o.pos = TransformObjectToHClip(p.xyz); o.uv = uv; return o; }
+            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float high : TEXCOORD1; };
+            V vert(float4 p : POSITION, float2 uv : TEXCOORD0) { V o; o.high = TransformObjectToWorld(p.xyz).y; o.pos = TransformObjectToHClip(p.xyz); o.uv = uv; return o; }
             half4 frag(V i) : SV_Target
             {
-                #if _KIND_HAIR
+                Slice(i.high);
+                #if _KIND_HAIR || _KIND_LEAF
                 clip(Strands(SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv).a) - 0.05);
                 #endif
                 return i.pos.z;

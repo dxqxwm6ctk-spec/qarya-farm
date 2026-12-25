@@ -7,7 +7,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 OUT = sys.argv[sys.argv.index("--") + 1]
-REAL = {"press_base", "press_plate", "press_stone", "press_beam", "press_olives", "donkey_body", "donkey_bells", "donkey_blanket", "donkey_crown", "tuft"}   # made by Art/build_real_*.py now
+REAL = {"house_up2", "house_up3", "house_up4", "house_worn", "press_base", "press_plate", "press_stone", "press_beam", "press_olives", "donkey_body", "donkey_bells", "donkey_blanket", "donkey_crown", "tuft"}   # made by Art/build_real_*.py now
 ONLY = sys.argv[sys.argv.index("--") + 2:]   # optional name prefixes: export just these
 COLORS = dict(soil="8A5632", furrow="6B4226", green="7CC042", green2="5FA63A", stem="C9A840", gold="F7BE3A", gold2="E8A527",
               trunk="7B5B3E", trunk2="6A4C34", olive="75934C", olive2="93AE64", olive3="5E7E41", cypress="3F6B43", cypress2="4F7F4C",

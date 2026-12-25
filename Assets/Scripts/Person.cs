@@ -51,9 +51,12 @@ namespace Qarya
             if (human && human.Donkey) { Walking = false; Pose(); return; }
             var to = cheer > 0 || listen != null ? null : Destination(dt);
             Walking = to != null;
+            float high = transform.position.y;
             if (to is { } goal) Walk(goal, dt);
             else Turn(listen ?? (cheer > 0 && !human ? 225 : Facing), dt);
             if (wide) StepAside(dt);
+            // Up and down the steps of the house.
+            if (human && HumanRig.floor?.Invoke(transform.position) is { } ground) transform.position = new Vector3(transform.position.x, Mathf.MoveTowards(high, ground, dt * 0.3f), transform.position.z);
 
             walk = Mathf.MoveTowards(walk, Walking ? 1 : 0, dt * 4);
             act = Mathf.MoveTowards(act, !Walking && cheer <= 0 ? 1 : 0, dt * 3);

@@ -64,7 +64,7 @@ namespace Qarya
                 if (type == LogType.Exception && trace.Contains("AutoTest")) Application.Quit(1);
             };
             Find();
-            var suites = new Dictionary<string, Func<IEnumerator>> { ["start"] = FirstMinutes, ["shops"] = Shops, ["life"] = Life, ["menus"] = Menus, ["land"] = Lands, ["village"] = Village, ["decor"] = Decorating, ["life2"] = FarmLife, ["year"] = Year, ["far"] = Far, ["look"] = Look, ["real"] = Realistic, ["donkey"] = DonkeyShow, ["ride"] = Riding, ["store"] = Store };
+            var suites = new Dictionary<string, Func<IEnumerator>> { ["start"] = FirstMinutes, ["shops"] = Shops, ["life"] = Life, ["menus"] = Menus, ["land"] = Lands, ["village"] = Village, ["decor"] = Decorating, ["life2"] = FarmLife, ["year"] = Year, ["far"] = Far, ["look"] = Look, ["real"] = Realistic, ["donkey"] = DonkeyShow, ["ride"] = Riding, ["house"] = AtHome, ["store"] = Store };
             yield return suites[suite]();
             Debug.Log(failed ? $"AUTOTEST FAILED {suite}" : $"AUTOTEST PASSED {suite}");
             game.enabled = false;

@@ -152,7 +152,7 @@ namespace Qarya
         /// <summary>Where the hands are while getting on, then the rope in the left one and the stick in the right one.</summary>
         void Ridden(Hold what, Arm arm, out Vector3 wrist, out Vector3 pole, out Vector3 fingers, out Vector3 palm, out float grip)
         {
-            float u = Riding, sits = Smooth(0.66f, 0.95f, u), t = Time.time;
+            float u = Riding, sits = Donkey ? Smooth(0.66f, 0.95f, u) : 1, t = Time.time, side = arm.side;
             var body = Donkey ? Donkey.bones[0] : transform;
             var rest = Donkey ? Donkey.BodyRest : Vector3.zero;
             Vector3 On(float x, float y, float z) => body.TransformPoint(new Vector3(x, y, z) - rest);
@@ -170,12 +170,12 @@ namespace Qarya
             }
             // On the back behind the seat, then upon the thigh.
             var knee = arm.side < 0 ? feet[0].leg.mid.position : feet[1].leg.mid.position;
-            var lap = Vector3.Lerp(arm.side < 0 ? feet[0].leg.root.position : feet[1].leg.root.position, knee, 0.62f) + ground * new Vector3(0.015f, 0.135f, -0.03f);
+            var lap = Vector3.Lerp(arm.side < 0 ? feet[0].leg.root.position : feet[1].leg.root.position, knee, 0.62f) + ground * new Vector3(side * 0.015f, 0.135f, -0.03f);
             wrist = Vector3.Lerp(On(-0.12f, 1.12f, -0.27f), lap, sits);
-            fingers = Vector3.Slerp(ground * new Vector3(1, -0.2f, 0.1f), turn * new Vector3(-0.15f, -0.35f, 1), sits);
-            palm = Vector3.Slerp(ground * new Vector3(0, -1, 0), turn * new Vector3(-0.2f, -1, -0.2f), sits);
-            pole = Vector3.Slerp(turn * new Vector3(0.7f, 0.3f, -0.7f), turn * new Vector3(0.9f, -0.35f, -0.6f), sits);
-            grip = 0.72f;
+            fingers = Vector3.Slerp(ground * new Vector3(1, -0.2f, 0.1f), turn * new Vector3(side * -0.15f, -0.35f, 1), sits);
+            palm = Vector3.Slerp(ground * new Vector3(0, -1, 0), turn * new Vector3(side * -0.2f, -1, -0.2f), sits);
+            pole = Vector3.Slerp(turn * new Vector3(0.7f, 0.3f, -0.7f), turn * new Vector3(side * 0.9f, -0.35f, -0.6f), sits);
+            grip = Donkey ? 0.72f : 0.22f;
         }
 
         /// <summary>Inside the fist: 0 the left one, 1 the right one.</summary>

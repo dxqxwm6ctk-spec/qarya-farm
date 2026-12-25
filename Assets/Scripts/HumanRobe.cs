@@ -67,7 +67,7 @@ namespace Qarya
             if (Donkey) solid.Add(new Capsule { a = Donkey.transform.TransformPoint(0, 0.80f, -0.42f), b = Donkey.transform.TransformPoint(0, 0.79f, 0.30f), r = 0.245f });
 
             // Getting on, it lies over both legs like a tent: each strip goes with the leg of its side, and those in the middle with both.
-            float over = Donkey ? Smooth(0.04f, 0.2f, Riding) : 0;
+            float over = Donkey ? Smooth(0.04f, 0.2f, Riding) : Smooth(0.10f, 0.45f, Sitting);
             foreach (var s in strips)
             {
                 s.hangB = level * s.b; s.hangC = level * s.c;
@@ -139,7 +139,7 @@ namespace Qarya
         /// <summary>Moves a point of the cloth out of legs and donkey. On the ground it stays outside of both legs together, as a robe spans them.</summary>
         Vector3 Out(Vector3 p, Vector3 e)
         {
-            if (!Donkey)
+            if (!Lies)
             {
                 float need = float.NegativeInfinity;
                 for (int i = 0; i < 4; i++)

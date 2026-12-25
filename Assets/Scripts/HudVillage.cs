@@ -8,6 +8,9 @@ namespace Qarya
     /// <summary>Windows of the village: repairs, friends, the house and the album.</summary>
     public partial class Hud
     {
+        public event Action GoHomeClicked;
+        /// <summary>Why grandpa cannot go home now, or null.</summary>
+        [NonSerialized] public Func<string> visitRefused;
         public event Action<int> RestoreClicked, PaintClicked;
         public event Action GrowHouseClicked;
         public Texture2D heartIcon, hammerIcon, albumIcon, decorIcon;
@@ -110,12 +113,20 @@ namespace Qarya
 
         // ---------- house ----------
 
-        static readonly Color[] DoorColours = { new Color(0.11f, 0.44f, 0.5f), new Color(0.24f, 0.38f, 0.66f), new Color(0.37f, 0.55f, 0.29f), new Color(0.71f, 0.33f, 0.18f), new Color(0.56f, 0.36f, 0.71f) };
+        public static readonly Color[] DoorColours = { new Color(0.11f, 0.44f, 0.5f), new Color(0.24f, 0.38f, 0.66f), new Color(0.37f, 0.55f, 0.29f), new Color(0.71f, 0.33f, 0.18f), new Color(0.56f, 0.36f, 0.71f) };
 
         public void OpenHouse() => Open("بيت جدّك", BuildHouse);
 
         void BuildHouse()
         {
+            if (visitRefused != null)
+            {
+                const string Go = "خلّي جدّي يفوت عالبيت";
+                var visit = TextButton(Box(window, "buttons"), Go, "action", () => GoHomeClicked?.Invoke());
+                visit.name = "visit";
+                visit.AddToClassList("wide");
+                live += () => { var why = visitRefused(); visit.text = why ?? Go; visit.SetEnabled(why == null); };
+            }
             var row = Box(window, "slots");
             row.EnableInClassList("many", true);
             for (int i = 0; i < config.house.Length; i++)

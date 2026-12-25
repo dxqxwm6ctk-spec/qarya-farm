@@ -62,16 +62,47 @@ namespace Qarya.EditorTools
             var at = new Vector3(0.5f, 0, 5.2f);
             var go = new GameObject("Family house");
             go.transform.position = at;
-            AddBox(go, new Vector3(0, 1.3f, 0), new Vector3(3.5f, 2.6f, 2.9f));
+            AddBox(go, new Vector3(0, 1.45f, 0.1f), new Vector3(3.8f, 2.9f, 3.2f));
             MakeSpot(go, Spot.Kind.House, 0, 4);
             var view = go.AddComponent<HouseView>();
             GameObject On(string model) => Place(model, at, 180, 1, go.transform);
-            view.colours = new[] { "house", "house_1", "house_2", "house_3", "house_4" }.Select(On).ToArray();
-            for (int i = 1; i < view.colours.Length; i++) view.colours[i].SetActive(false);
-            view.worn = On("house_worn");
-            view.parts = new[] { "house_up2", "house_up3", "house_up4" }.Select(On).ToArray();
-            foreach (var p in view.parts) p.SetActive(false);
+            Renderer[] Of(params GameObject[] all) => all.SelectMany(g => g.GetComponentsInChildren<Renderer>(true)).ToArray();
+            // These get a material that can be cut off above a height.
+            GameObject Cut(string model)
+            {
+                var part = On(model);
+                foreach (var r in Of(part)) if (Real(model) is { } set) r.sharedMaterial = RealMat(set, "_cut");
+                return part;
+            }
+            On("house_base"); On("house_room");
+            var rest = On("house_paint2");
+            var leaf = Cut("house_leaf");
+            leaf.transform.position = at + new Vector3(-0.465f, 0.16f, -1.35f);
+            GameObject front = Cut("house_front"), roof = Cut("house_roof"), paint = Cut("house_paint"), green = Cut("house_green"), lamp = On("house_lamp");
+            GameObject Grown(params string[] models)
+            {
+                var all = new GameObject(models[0] + " all");
+                all.transform.SetParent(go.transform, false);
+                foreach (var m in models) Cut(m).transform.SetParent(all.transform, true);
+                all.SetActive(false);
+                return all;
+            }
+            view.leaf = leaf.transform;
+            view.worn = Cut("house_worn");
+            view.parts = new[] { Grown("house_up2", "house_green2"), Grown("house_up3", "house_paint3"), Grown("house_up4", "house_green4", "house_bulbs") };
+            view.hides = Of(front, roof, paint, green, lamp, leaf, view.worn).Concat(Of(view.parts)).ToArray();
+            view.painted = Of(rest, leaf, paint).Concat(Of(view.parts[1]).Where(r => r.sharedMaterial.name.Contains("paint"))).ToArray();
+            view.colours = Hud.DoorColours;
+            view.way = new[] { new Vector3(3.2f, 0, 1.85f), new Vector3(0.5f, 0, 2.2f), new Vector3(0.5f, 0, 3.9f), new Vector3(0.62f, 0, 4.36f), new Vector3(1.36f, 0, 4.46f), new Vector3(1.53f, 0, 4.95f), new Vector3(1.21f, 0, 5.40f) };
             return view;
+        }
+
+        static HouseVisit Visit(HouseView house, Villager man)
+        {
+            var visit = new GameObject("Visit").AddComponent<HouseVisit>();
+            visit.house = house; visit.man = man;
+            house.guest = man.transform;
+            return visit;
         }
 
         static DecorYard DecorGround(FarmConfig config)

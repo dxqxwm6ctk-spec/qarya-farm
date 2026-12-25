@@ -516,7 +516,7 @@ namespace Qarya.EditorTools
             if (wall > 0 && (Shaped(x, z) || Beyond(x, z) < 0 && Vector2.Dot(Downhill(x, z).normalized, Away) > 0.15f)) wall = 0;
             c = Color.Lerp(c, stone, wall * 0.5f);
             // Fake contact shade where buildings meet the ground.
-            float house = Mathf.Max(Mathf.Abs(x - 0.5f) - 1.85f, Mathf.Abs(z - 5.2f) - 1.55f);
+            float house = Mathf.Max(Mathf.Abs(x - 0.5f) - 1.85f, Mathf.Abs(z - 5.3f) - 1.55f);
             c *= Mathf.Lerp(0.72f, 1, Mathf.Clamp01(house / 0.6f));
             c.a = 1 - wall; // the shader draws dry stone here
             return c;

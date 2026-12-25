@@ -114,7 +114,7 @@ namespace Qarya.EditorTools
             day.lamps = new[]
             {
                 new Vector4(-1.75f, 1.9f, 3.3f, 3.6f), new Vector4(-3.9f, 1.9f, 1.75f, 3.6f), new Vector4(4.0f, 1.9f, -3.3f, 3.6f), new Vector4(7.6f, 1.9f, 2.6f, 3.6f),
-                new Vector4(-0.1f, 1.6f, 3.1f, 3.2f), new Vector4(4.4f, 1.5f, -1.2f, 2.8f), new Vector4(3.7f, 0.5f, 3.5f, 0), new Vector4(-1.9f, 1.3f, 5.2f, 2.4f),
+                new Vector4(1.2f, 1.95f, 3.3f, 3.2f), new Vector4(4.4f, 1.5f, -1.2f, 2.8f), new Vector4(3.7f, 0.5f, 3.5f, 0), new Vector4(0.6f, 1.75f, 5.2f, 3.0f),
                 new Vector4(16.6f, 1.6f, 10.4f, 0), new Vector4(15.6f, 1.8f, 15.0f, 0), new Vector4(11.2f, 0.7f, 17.0f, 0), new Vector4(12.45f, 1.9f, 12.45f, 0),
                 new Vector4(14.2f, 1.9f, 2.3f, 3.2f), new Vector4(27.6f, 0.6f, -5.9f, 4.8f), new Vector4(-18.0f, 4.2f, 11.0f, 4.4f), new Vector4(12.45f, 2.7f, 12.45f, 0)
             };
@@ -187,7 +187,7 @@ namespace Qarya.EditorTools
             game.ride = Ride((PressView)game.workshops[0], villagers[0]);
             game.bus = Bus(config);
             game.lands = lands; game.well = well; game.crates = Crates(config);
-            game.places = Ruins(config, day); game.house = FamilyHouse(); game.homes = Homes(config); game.yard = DecorGround(config);
+            game.places = Ruins(config, day); game.house = FamilyHouse(); game.visit = Visit(game.house, villagers[0]); game.homes = Homes(config); game.yard = DecorGround(config);
             foreach (var p in new[] { new Vector2(14.2f, 2.3f), new Vector2(27.6f, -5.9f), new Vector2(-18.0f, 11.0f) }) Place("lantern", Ground(p), 30);
             game.sky = Sky(day, rig, soft); game.market = Market(); game.feast = Feasts(soft); game.dog = Dog(game.customers); game.party = Party(glow);
             game.hud = hud; game.cam = cam; game.rig = rig; game.juice = juice;
@@ -218,6 +218,11 @@ namespace Qarya.EditorTools
         {
             "press_base" => "press_base",
             "press_plate" or "press_stone" or "press_beam" or "press_olives" => "press_parts",
+            "house_base" or "house_front" or "house_roof" => "house",
+            "house_room" => "house_room",
+            "house_paint" or "house_paint2" or "house_paint3" or "house_leaf" => "house_paint",
+            "house_up2" or "house_up3" or "house_up4" or "house_worn" => "house_more",
+            "house_green" or "house_green2" or "house_green4" => "leaves",
             _ => null
         };
 
@@ -250,9 +255,16 @@ namespace Qarya.EditorTools
             return mat;
         }
 
-        static Material RealMat(string set)
+        /// <summary>kind "_cut": the same, but it can be cut off above a height.</summary>
+        static Material RealMat(string set, string kind = "")
         {
-            var mat = Mat("Real_" + set, "Qarya/Real");
+            var mat = Mat("Real_" + set + kind, "Qarya/Real");
+            if (kind == "_cut") { mat.SetFloat("_Sliced", 1); mat.EnableKeyword("_SLICE"); }
+            if (set == "leaves")
+            {
+                mat.SetFloat("_Kind", 3); mat.EnableKeyword("_KIND_LEAF");
+                mat.SetFloat("_Cull", 0); mat.SetFloat("_Fine", 1);
+            }
             foreach (var (slot, picture) in new[] { ("_Color", "color"), ("_Normal", "normal"), ("_Mask", "mask") })
             {
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Textures/{set}_{picture}.jpg");

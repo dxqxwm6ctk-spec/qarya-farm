@@ -39,15 +39,17 @@ namespace Qarya
             if (!jiddo.human) return;
             jiddo.human.viewer = rig.transform;
             jiddo.human.talker.Voiced += s => juice.Syllable(juice.jiddo, s);
-            hud.rideRefused = () => ride.part != DonkeyRide.Part.None ? "جدّي طالع عليه هسا" : Press.Busy ? "مشغول بالمعصرة" : null;
+            hud.rideRefused = () => ride.part != DonkeyRide.Part.None ? "جدّي طالع عليه هسا" : jiddo.Asked ? "جدّي بالبيت هسا" : Press.Busy ? "مشغول بالمعصرة" : null;
             hud.RideClicked += () => { if (ride.Possible) StartCoroutine(ShowRide()); else juice.Deny(); };
             nextRide = Time.time + Random.Range(200f, 320f);
+            StartHome();
         }
 
         void UpdateLife()
         {
             bus.Refresh(Farm);
             UpdateRide();
+            UpdateHome();
             if (Farm.State.donkeyName == "" && Farm.WorkshopOf("press").Data.owned && Farm.Once("donkey-name")) later.Enqueue(() => { juice.Bray(); DonkeySpeaks(hud.OpenDonkey); });
         }
 

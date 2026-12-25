@@ -39,6 +39,8 @@ namespace Qarya
         public void EndMoment() => holding = false;
         /// <summary>Is at the special view at once, for when the picture was just covered.</summary>
         public void CutToMoment() => moment = 1;
+        /// <summary>Is back at the farm at once.</summary>
+        public void CutToPlay() => moment = 0;
         /// <summary>Goes along with something.</summary>
         public void ShiftMoment(Vector3 at, float from) { momentAt = at; momentYaw = from; }
 
