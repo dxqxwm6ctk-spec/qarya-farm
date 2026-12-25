@@ -49,6 +49,83 @@ namespace Qarya
             Debug.Log($"AUTOTEST info: {(Time.frameCount - frames) / (Time.realtimeSinceStartup - start):0} fps with everything built");
         }
 
+        /// <summary>The realistic pieces up close, at work, in every light.</summary>
+        IEnumerator Realistic()
+        {
+            yield return SkipIntro();
+            Grant(30, 500_000);
+            foreach (var w in State.workshops) w.owned = true;
+            Give("olive", 8);
+            var press = Shop("press");
+            press.Start(press.Def.recipes[0]);
+            game.hud.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement.style.opacity = 0;
+            yield return new WaitForSeconds(4);
+            var at = View("press").transform.position + Vector3.up * 0.8f;
+            foreach (var (name, time) in new[] { ("morning", 0.1f), ("sunset", 0.58f), ("night", 0.78f) })
+            {
+                day.time = time; yield return new WaitForSeconds(0.6f);
+                yield return CloseUp($"real_press_{name}", at + Vector3.up * 0.2f, new Vector3(-4, 3.2f, -6));
+            }
+            day.time = 0.1f; yield return new WaitForSeconds(0.6f);
+            yield return CloseUp("real_press_near", at, new Vector3(-1.7f, 1.5f, -2.6f));
+            var beast = ((PressView)View("press")).beast;
+            yield return CloseUp("real_donkey", beast.position + Vector3.up * 0.95f, beast.rotation * new Vector3(-2.2f, 0.7f, 2.4f));
+            yield return CloseUp("real_meadow", new Vector3(4.6f, 0.2f, -3.6f), new Vector3(-1.5f, 1.6f, -3.2f));
+            yield return CloseUp("real_press_high", at, new Vector3(-6.5f, 8, -9));
+            float frames = Time.frameCount, start = Time.realtimeSinceStartup;
+            yield return new WaitForSeconds(3);
+            Debug.Log($"AUTOTEST info: {(Time.frameCount - frames) / (Time.realtimeSinceStartup - start):0} fps");
+        }
+
+        /// <summary>The donkey from all sides, grazing and at work, and its walk frame by frame.</summary>
+        IEnumerator DonkeyShow()
+        {
+            yield return SkipIntro();
+            Grant(30, 500_000);
+            foreach (var w in State.workshops) w.owned = true;
+            game.hud.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement.style.opacity = 0;
+            day.time = 0.1f;
+            var press = (PressView)View("press");
+            var beast = press.beast;
+            IEnumerator From(string name, Vector3 eye, Vector3 at) => CloseUp("donkey_" + name, beast.TransformPoint(at), beast.rotation * eye);
+            for (float t = 0; t < 25 && (press.Harnessed || Vector3.Distance(beast.position, press.pasture) > 0.9f); t += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(2.5f);
+            yield return From("graze", new Vector3(-3.0f, 0.7f, 1.6f), new Vector3(0, 0.6f, 0.2f));
+            yield return Film("donkey_graze", beast, new Vector3(-2.9f, 0.5f, 1.2f), 0.6f, 24, 0.12f);
+            Give("olive", 8);
+            Shop("press").Start(Shop("press").Def.recipes[0]);
+            for (float t = 0; t < 20 && !press.Harnessed; t += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(2);
+            yield return From("side", new Vector3(-3.5f, 0.2f, 0.1f), new Vector3(0, 0.8f, 0.12f));
+            yield return From("quarter", new Vector3(-2.3f, 0.7f, 2.5f), new Vector3(0, 0.8f, 0.1f));
+            yield return From("front", new Vector3(-0.7f, 0.3f, 3.4f), new Vector3(0, 0.8f, 0.2f));
+            yield return From("back", new Vector3(-2.2f, 0.9f, -2.7f), new Vector3(0, 0.75f, 0));
+            yield return From("head", new Vector3(-1.35f, 0.15f, 1.05f), new Vector3(0, 1.2f, 0.62f));
+            yield return Film("donkey_walk", beast, new Vector3(-3.6f, 0.25f, 0.2f), 0.75f, 30, 0.04f);
+            State.donkey = 3; press.Refresh(game.Farm);
+            yield return From("dressed", new Vector3(-2.3f, 0.7f, 2.5f), new Vector3(0, 0.8f, 0.1f));
+        }
+
+        /// <summary>Every frame of a short while as pictures, looking at something that moves.</summary>
+        IEnumerator Film(string name, Transform of, Vector3 eye, float height, int count, float step)
+        {
+            game.rig.enabled = false;
+            game.cam.fieldOfView = 34;
+            Time.captureDeltaTime = step;
+            for (int i = 0; i < count; i++)
+            {
+                yield return null;
+                var at = of.position + Vector3.up * height;
+                game.cam.transform.position = at + of.rotation * eye;
+                game.cam.transform.LookAt(at);
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, $"{name}_{i:00}.png"));
+            }
+            Time.captureDeltaTime = 0;
+            game.rig.enabled = true;
+            yield return Frames();
+        }
+
         /// <summary>The year, the calendar, the market and the feasts.</summary>
         IEnumerator Year()
         {

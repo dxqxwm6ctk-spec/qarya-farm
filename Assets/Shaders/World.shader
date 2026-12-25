@@ -3,7 +3,12 @@
 // fur, skin and metal each get their own surface without any texture.
 Shader "Qarya/World"
 {
-    Properties { _WindStrength("Wind strength", Float) = 0.35 _Season("Follows the seasons", Range(0,1)) = 1 }
+    Properties { _WindStrength("Wind strength", Float) = 0.35 _Season("Follows the seasons", Range(0,1)) = 1
+        [NoScaleOffset] _Meadow("Meadow", 2D) = "gray" {} [NoScaleOffset][Normal] _MeadowNormal("Meadow surface", 2D) = "bump" {} [NoScaleOffset] _MeadowMask("Meadow mask", 2D) = "white" {}
+        [NoScaleOffset] _Soil("Soil", 2D) = "gray" {} [NoScaleOffset][Normal] _SoilNormal("Soil surface", 2D) = "bump" {} [NoScaleOffset] _SoilMask("Soil mask", 2D) = "white" {}
+        [NoScaleOffset] _Blades("Grass blades", 2D) = "white" {}
+        _MeadowMean("Mean of meadow", Vector) = (0.2,0.2,0.2,1) _SoilMean("Mean of soil", Vector) = (0.2,0.2,0.2,1)
+        _Soft("Soft edges of cut out pictures", Float) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
@@ -14,6 +19,8 @@ Shader "Qarya/World"
         CBUFFER_START(UnityPerMaterial)
             float _WindStrength;
             float _Season;
+            float4 _MeadowMean, _SoilMean;
+            float _Soft;
         CBUFFER_END
         float _QaryaNight, _QaryaSnow, _QaryaWind, _QaryaWet;
         float4 _QaryaSkyTop, _QaryaSkyHorizon;
@@ -36,12 +43,16 @@ Shader "Qarya/World"
         {
             Name "Forward"
             Tags { "LightMode"="UniversalForward" }
+            AlphaToMask [_Soft]
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
+            // _GROUND: the terrain, with photographed meadow and soil (Art/build_real_ground.py). _BLADES: clumps of grass cut out of a picture.
+            #pragma shader_feature_local_fragment _ _GROUND _BLADES
+            TEXTURE2D(_Meadow); TEXTURE2D(_MeadowNormal); TEXTURE2D(_MeadowMask); TEXTURE2D(_Soil); TEXTURE2D(_SoilNormal); TEXTURE2D(_SoilMask); TEXTURE2D(_Blades); SAMPLER(sampler_Blades); SAMPLER(sampler_Meadow);
             struct A { float4 pos : POSITION; float3 n : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; float2 grain : TEXCOORD1; float2 kind : TEXCOORD2; };
             struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; half4 color : COLOR; float3 uvFog : TEXCOORD2; float2 grain : TEXCOORD3; nointerpolation float2 kind : TEXCOORD4; float3 own : TEXCOORD5; };
             V vert(A i)
@@ -160,9 +171,31 @@ Shader "Qarya/World"
                 float3 bent = abs(det) * n - sign(det) * (ddx(h) * a + ddy(h) * b);
                 return normalize(lerp(n, bent / max(length(bent), 1e-9), 0.8));
             }
+            // Two sizes of the same picture, turned against each other, so that the eye finds no repeat.
+            #define TWICE(tex) lerp(SAMPLE_TEXTURE2D(tex, sampler_Meadow, near), SAMPLE_TEXTURE2D(tex, sampler_Meadow, wide), mixing)
+            void Earth(float3 ws, float dirt, inout float3 albedo, inout float3 n, out float open)
+            {
+                float2 near = ws.xz / 2.4, wide = float2(ws.x * 0.8 - ws.z * 0.6, ws.x * 0.6 + ws.z * 0.8) / 4.1;
+                float mixing = smoothstep(0.35, 0.65, Noise2(ws.xz * 0.45));
+                float3 a = TWICE(_MeadowMask).rgb, b = TWICE(_SoilMask).rgb;
+                // Pebbles and blades reach over the edge, as they do on a real path.
+                float k = saturate((dirt - 0.5) * 1.5 + 0.5 + (b.b - a.b) * 0.6 + (Noise2(ws.xz * 2.7) + Noise2(ws.xz * 8.3) * 0.6 - 0.8) * 0.9 * saturate(dirt * (1 - dirt) * 5));
+                float3 grass = TWICE(_Meadow).rgb, soil = TWICE(_Soil).rgb;
+                float3 tone = lerp(albedo * 0.80, lerp(_MeadowMean.rgb, _SoilMean.rgb, k), 0.45);
+                albedo = tone * lerp(grass / _MeadowMean.rgb, soil / _SoilMean.rgb, k);
+                float3 up = lerp(UnpackNormalScale(TWICE(_MeadowNormal), 0.8), UnpackNormalScale(TWICE(_SoilNormal), 1.1), k);
+                n = normalize(n + float3(up.x, 0, up.y)); open = lerp(lerp(1, a.r, 0.8), b.r, k);
+            }
             half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
+                float open = 1;
                 float3 n = normalize(i.n);
+                #if defined(_BLADES)
+                half4 blade = SAMPLE_TEXTURE2D(_Blades, sampler_Blades, i.grain);
+                // Edges of blades cover part of a pixel instead of all or nothing.
+                float cover = saturate((blade.a - 0.42) / max(fwidth(blade.a), 0.02) + 0.5);
+                clip(cover - 0.01);
+                #endif
                 float3 view = GetWorldSpaceNormalizeViewDir(i.ws);
                 // Plants and hanging cloth both move (UV.x); only plants are shaded as leaves, but the sun shines through both.
                 float moves = saturate(i.uvFog.x * 6);
@@ -171,6 +204,12 @@ Shader "Qarya/World"
                 // Leaves keep their soft crown normals, solid surfaces face the viewer.
                 if (leaf < 0.01 && dot(n, view) < 0 && !front) n = -n;
                 int kind = (int)(i.kind.x + 0.5);
+                float3 painted = i.color.rgb;
+                #if defined(_GROUND)
+                if (i.color.a > 0.3) Earth(i.ws, i.grain.x, painted, n, open);
+                #elif defined(_BLADES)
+                painted = lerp(painted * 0.8, dot(painted, 0.4), 0.18) * blade.rgb / 0.19;
+                #endif
                 Surface s = Made(kind, i.grain, i.kind.y, i.own, i.ws);
                 if (kind > 0) n = Bumped(n, i.ws, s.height);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
@@ -190,7 +229,8 @@ Shader "Qarya/World"
                     float fall = saturate(1 - dot(to, to) / max(_QaryaLamps[k].w * _QaryaLamps[k].w, 0.01));
                     light += float3(1.0, 0.56, 0.20) * fall * fall * (0.35 + 0.65 * saturate(dot(n, normalize(to)))) * 1.9 * _QaryaNight;
                 }
-                float3 albedo = i.color.rgb;
+                light *= lerp(open, 1, 0.25);
+                float3 albedo = painted;
                 // Hand-painted looking variation, broad strokes plus grain.
                 if (kind > 0) albedo *= s.tint * (0.94 + 0.12 * Noise3(i.own * 2.3 + i.kind.y * 5));
                 else albedo *= lerp(0.86 + 0.18 * Noise3(i.ws * 2.3) + 0.12 * Noise3(i.ws * float3(11, 17, 11)), 1, leaf);
@@ -213,6 +253,10 @@ Shader "Qarya/World"
                 float3 sky = lerp(_QaryaSkyHorizon.rgb, _QaryaSkyTop.rgb, saturate(r.y * 1.3));
                 c = lerp(c, sky * (kind == 5 ? albedo * 1.5 : 1), s.mirror * lerp(kind == 5 ? 0.6 : 0.25, 1, pow(edge, 3)) * (1 - snow));
                 c += i.color.rgb * i.uvFog.y * lerp(0.12, 3.6, _QaryaNight);
+                c = max(c, 0);
+                #if defined(_BLADES)
+                return half4(MixFog(c, i.uvFog.z), cover);
+                #endif
                 return half4(MixFog(c, i.uvFog.z), 1);
             }
             ENDHLSL
@@ -243,9 +287,18 @@ Shader "Qarya/World"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            struct A { float4 pos : POSITION; float2 uv : TEXCOORD0; };
-            float4 vert(A i) : SV_POSITION { return TransformWorldToHClip(WorldWithWind(i.pos.xyz, i.uv.x)); }
-            half4 frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
+            #pragma shader_feature_local_fragment _ _GROUND _BLADES
+            TEXTURE2D(_Blades); SAMPLER(sampler_Blades);
+            struct A { float4 pos : POSITION; float2 uv : TEXCOORD0; float2 grain : TEXCOORD1; };
+            struct V { float4 pos : SV_POSITION; float2 grain : TEXCOORD0; };
+            V vert(A i) { V o; o.pos = TransformWorldToHClip(WorldWithWind(i.pos.xyz, i.uv.x)); o.grain = i.grain; return o; }
+            half4 frag(V i) : SV_Target
+            {
+                #if defined(_BLADES)
+                clip(SAMPLE_TEXTURE2D(_Blades, sampler_Blades, i.grain).a - 0.42);
+                #endif
+                return i.pos.z;
+            }
             ENDHLSL
         }
     }

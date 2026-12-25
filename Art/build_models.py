@@ -7,6 +7,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 OUT = sys.argv[sys.argv.index("--") + 1]
+REAL = {"press_base", "press_plate", "press_stone", "press_beam", "press_olives", "donkey_body", "donkey_bells", "donkey_blanket", "donkey_crown", "tuft"}   # made by Art/build_real_*.py now
 ONLY = sys.argv[sys.argv.index("--") + 2:]   # optional name prefixes: export just these
 COLORS = dict(soil="8A5632", furrow="6B4226", green="7CC042", green2="5FA63A", stem="C9A840", gold="F7BE3A", gold2="E8A527",
               trunk="7B5B3E", trunk2="6A4C34", olive="75934C", olive2="93AE64", olive3="5E7E41", cypress="3F6B43", cypress2="4F7F4C",
@@ -238,7 +239,7 @@ def hemisphere(n):
 
 def export(name, wind=None, ao=1.0, reach=1.2, ground=True, cloth=None):
     """wind: how far plants bend at a point. cloth: the same for hanging cloth of any colour."""
-    if ONLY and not name.startswith(tuple(ONLY)):
+    if name in REAL or ONLY and not name.startswith(tuple(ONLY)):
         for p in parts: bpy.data.objects.remove(p)
         parts.clear(); return
     bpy.context.view_layer.update()
@@ -1104,7 +1105,7 @@ box("red", (0, .02, .2), (.44, .1, .4), (-.25, 0, 0), .02); box("cream", (.012, 
 # ---------- batch 3: the village ----------
 def painted(name, door, frame, dome, floor2, extra=None):
     old = COLORS["door"], COLORS["frame"]; COLORS["door"], COLORS["frame"] = door, frame
-    if ONLY and not name.startswith(tuple(ONLY)): COLORS["door"], COLORS["frame"] = old; return
+    if name in REAL or ONLY and not name.startswith(tuple(ONLY)): COLORS["door"], COLORS["frame"] = old; return
     if extra: extra()
     house(name, dome, floor2); COLORS["door"], COLORS["frame"] = old
 R.seed(83)

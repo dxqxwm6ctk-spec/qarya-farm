@@ -155,7 +155,7 @@ namespace Qarya.EditorTools
         {
             if (InFarm(x, z, 0) || InGrove(x, z) || InLand(x, z) || PathAmount(x, z) > 0.1f) return true;
             if (Stream.Any(s => Vector2.Distance(s, V(x, z)) < 0.42f)) return true;
-            (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (Dairy, 2.4f), (Pen, 2.7f), (V(7.9f, 0.2f), 1.6f), (V(-5.6f, -1.2f), 0.9f), (CoopYard, 2.3f), (Kitchen, 2.4f), (Pantry, 2.5f), (V(-7.4f, 9.6f), 2.3f), (V(Vine.x, Vine.z), 1.6f), (BusRoad[0], 2.4f), (V(9.5f, -10.9f), 1.3f), (Loom, 2.6f), (Market, 2.5f), (Cannon, 1.1f), (Pond, 2.9f), (Goats, 2.7f), (Thyme[0], 0.9f), (Thyme[1], 0.9f), (Dog, 0.9f) };
+            (Vector2 at, float r)[] solid = { (V(0.5f, 5.2f), 2.7f), (V(4.0f, 4.7f), 1.7f), (V(5.6f, -0.2f), 1.7f), (V(-4.6f, 3.6f), 1.2f), (PressYard, 2.9f), (PressYard + V(1.9f, 2.7f), 2.35f), (Dairy, 2.4f), (Pen, 2.7f), (V(7.9f, 0.2f), 1.6f), (V(-5.6f, -1.2f), 0.9f), (CoopYard, 2.3f), (Kitchen, 2.4f), (Pantry, 2.5f), (V(-7.4f, 9.6f), 2.3f), (V(Vine.x, Vine.z), 1.6f), (BusRoad[0], 2.4f), (V(9.5f, -10.9f), 1.3f), (Loom, 2.6f), (Market, 2.5f), (Cannon, 1.1f), (Pond, 2.9f), (Goats, 2.7f), (Thyme[0], 0.9f), (Thyme[1], 0.9f), (Dog, 0.9f) };
             if (Village.Any(v => Vector2.Distance(v, V(x, z)) < 2.5f + pad) || HomeSpots.Any(h => Vector2.Distance(V(h.x, h.y), V(x, z)) < 2.4f + pad)) return true;
             return solid.Any(s => Vector2.Distance(s.at, V(x, z)) < s.r + pad);
         }
@@ -163,7 +163,7 @@ namespace Qarya.EditorTools
         public static void Build(Material world)
         {
             var root = new GameObject("World").transform;
-            Terrain(root, world);
+            Terrain(root, SceneBuilder.GroundMat());
             Terraces(root, world);
             var random = new System.Random(12);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
@@ -219,6 +219,7 @@ namespace Qarya.EditorTools
             var source = SceneBuilder.Model(model).GetComponentInChildren<MeshFilter>();
             var parts = new List<CombineInstance>();
             bool grass = model == "tuft";
+            if (grass) world = SceneBuilder.GrassMat();
             for (int tries = 0; parts.Count < count && tries < count * 8; tries++)
             {
                 double a = random.NextDouble() * Mathf.PI * 2, r = System.Math.Pow(random.NextDouble(), 0.75) * radius;
@@ -244,7 +245,7 @@ namespace Qarya.EditorTools
         static void BlendWithGround(Mesh mesh, List<CombineInstance> parts)
         {
             int per = parts[0].mesh.vertexCount;
-            var uv = mesh.uv;
+            var uv = mesh.uv; // place in the picture; its height is also how far the wind moves it
             var colors = new Color[mesh.vertexCount];
             var normals = new Vector3[mesh.vertexCount];
             for (int p = 0; p < parts.Count; p++)
@@ -254,7 +255,7 @@ namespace Qarya.EditorTools
                 var tip = Color.Lerp(ground * 1.16f, new Color(0.78f, 0.86f, 0.40f), 0.22f);
                 for (int v = p * per; v < (p + 1) * per; v++)
                 {
-                    var c = Color.Lerp(ground * 0.90f, tip, uv[v].x * 1.8f);
+                    var c = Color.Lerp(ground * 0.90f, tip, uv[v].y);
                     c.a = 1;
                     colors[v] = c;
                     normals[v] = Vector3.up;
@@ -262,6 +263,8 @@ namespace Qarya.EditorTools
             }
             mesh.colors = colors;
             mesh.normals = normals;
+            mesh.uv2 = uv;
+            mesh.uv = uv.Select(p => new Vector2(p.y * p.y * 0.8f, 0)).ToArray();
         }
 
         static MeshRenderer MeshObject(string name, Mesh mesh, Transform root, Material world)
@@ -283,11 +286,12 @@ namespace Qarya.EditorTools
             float[] xs = Lines(-27, 41), zs = Lines(-17, 25);
             var vertices = new Vector3[xs.Length * zs.Length];
             var colors = new Color[vertices.Length];
+            var soil = new Vector2[vertices.Length];
             for (int j = 0, k = 0; j < zs.Length; j++)
                 for (int i = 0; i < xs.Length; i++, k++)
                 {
                     vertices[k] = new Vector3(xs[i], Height(xs[i], zs[j]), zs[j]);
-                    colors[k] = GroundColor(xs[i], zs[j]);
+                    colors[k] = GroundColor(xs[i], zs[j], out soil[k].x);
                 }
             var triangles = new int[(xs.Length - 1) * (zs.Length - 1) * 6];
             for (int j = 0, t = 0; j < zs.Length - 1; j++)
@@ -296,7 +300,7 @@ namespace Qarya.EditorTools
                     int a = j * xs.Length + i, b = a + 1, c = a + xs.Length, d = c + 1;
                     foreach (int v in new[] { a, c, b, b, c, d }) triangles[t++] = v;
                 }
-            var mesh = new Mesh { name = "Terrain", indexFormat = IndexFormat.UInt32, vertices = vertices, colors = colors, uv = new Vector2[vertices.Length], triangles = triangles };
+            var mesh = new Mesh { name = "Terrain", indexFormat = IndexFormat.UInt32, vertices = vertices, colors = colors, uv = new Vector2[vertices.Length], uv2 = soil, triangles = triangles };
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             MeshObject("Terrain", mesh, root, world);
@@ -477,7 +481,8 @@ namespace Qarya.EditorTools
             return way.magnitude - r.z < Climb(r, way.normalized) + 0.6f;
         });
 
-        static Color GroundColor(float x, float z)
+        static Color GroundColor(float x, float z) => GroundColor(x, z, out _);
+        static Color GroundColor(float x, float z, out float bare)
         {
             float big = Mathf.PerlinNoise(x * 0.11f + 5, z * 0.11f), small = Mathf.PerlinNoise(x * 0.9f, z * 0.9f + 30), fine = Mathf.PerlinNoise(x * 3.7f, z * 3.7f);
             var grass = Color.Lerp(new Color(0.40f, 0.60f, 0.29f), new Color(0.60f, 0.73f, 0.38f), big * 0.75f + small * 0.35f);
@@ -491,7 +496,8 @@ namespace Qarya.EditorTools
             float grove = Mathf.Clamp01(Mathf.Min(Mathf.Min(x + 3.1f, 6.4f - x), Mathf.Max(Mathf.Min(z + 8.1f, -4.5f - z), Mathf.Min(z + 12f, -8.6f - z))) / 0.5f);
             dirt = Color.Lerp(dirt, new Color(0.60f, 0.40f, 0.25f) * (0.90f + 0.16f * Mathf.Sin(z * 15f)), grove);
             float field = InFarm(x, z, 0) ? 1 - Mathf.Clamp01(small * 0.5f) : 0;
-            var c = Color.Lerp(grass, dirt, Mathf.Max(PathAmount(x, z), yard * 0.85f, field * 0.75f, grove * 0.92f));
+            bare = Mathf.Max(PathAmount(x, z), yard * 0.85f, field * 0.75f, grove * 0.92f);
+            var c = Color.Lerp(grass, dirt, bare);
             float wall = Mathf.InverseLerp(0.4f, 0.7f, Slope(x, z)) * Mathf.InverseLerp(58, 46, Vector2.Distance(V(x, z), Centre)) * (1 - PathAmount(x, z));
             // Real stones stand there, or it is a bank that nobody sees from the front.
             if (wall > 0 && (Shaped(x, z) || Beyond(x, z) < 0 && Vector2.Dot(Downhill(x, z).normalized, Away) > 0.15f)) wall = 0;

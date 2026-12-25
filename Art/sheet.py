@@ -1,8 +1,11 @@
-"""Pastes images into one sheet for review. Run: python Art/sheet.py out.png width a.png b.png ..."""
+"""Puts pictures side by side: python Art/sheet.py out.jpg columns width height a.jpg b.jpg ...
+Or one after the other as a film: python Art/sheet.py out.gif milliseconds width height a.png b.png ..."""
 import sys
 from PIL import Image
-out, w, files = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
-cols = max(1, min(len(files), 1600 // w)); ims = [Image.open(f).convert("RGBA") for f in files]; ims = [i.resize((w, round(i.height * w / i.width))) for i in ims]
-h = max(i.height for i in ims); s = Image.new("RGBA", (cols * w, h * -(-len(ims) // cols)), (120, 150, 110, 255))
-for k, i in enumerate(ims): s.alpha_composite(i, (k % cols * w, k // cols * h))
-s.convert("RGB").save(out)
+out, n, w, h, *names = sys.argv[1:]; n, w, h = int(n), int(w), int(h); pics = (Image.open(p).convert("RGB").resize((w, h), Image.LANCZOS) for p in names)
+if out.endswith(".gif"):
+    pics = list(pics); same = pics[0].quantize(200, Image.Quantize.MEDIANCUT); film = [p.quantize(palette=same, dither=Image.Dither.FLOYDSTEINBERG) for p in pics]; film[0].save(out, save_all=True, append_images=film[1:], duration=n, loop=0, optimize=True)
+else:
+    W = Image.new("RGB", (n * w, (len(names) + n - 1) // n * h))
+    for i, p in enumerate(pics): W.paste(p, (i % n * w, i // n * h))
+    W.save(out, quality=92)

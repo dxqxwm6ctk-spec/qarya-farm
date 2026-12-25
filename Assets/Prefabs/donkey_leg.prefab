@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &8594793790445160095
+--- !u!1001 &2331142911822356334
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -51,7 +51,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 54493162fb36f1046a520ff6984d8da7, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 68a5bfeae24f6634081bf407390f1dbf, type: 2}
+      objectReference: {fileID: 2100000, guid: 0b123c70fff8a284db20600abc5ee1ab, type: 2}
     - target: {fileID: 919132149155446097, guid: 54493162fb36f1046a520ff6984d8da7, type: 3}
       propertyPath: m_Name
       value: donkey_leg

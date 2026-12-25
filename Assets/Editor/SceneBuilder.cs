@@ -201,10 +201,60 @@ namespace Qarya.EditorTools
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Models/{name}.fbx");
             if (!model) throw new FileNotFoundException($"Model {name} is missing. Run Art/build_models.py.");
             var temp = (GameObject)PrefabUtility.InstantiatePrefab(model);
-            foreach (var r in temp.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Evergreen(name) ? Mat("Goods", "Qarya/World", ("_Season", 0)) : Mat("World", "Qarya/World");
+            foreach (var r in temp.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Real(name) is { } set ? RealMat(set) : Evergreen(name) ? Mat("Goods", "Qarya/World", ("_Season", 0)) : Mat("World", "Qarya/World");
             prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
             UnityEngine.Object.DestroyImmediate(temp);
             return prefab;
+        }
+
+        /// <summary>Realistic pieces have their own baked pictures (Art/build_real_*.py). Returns the name of the set, or null.</summary>
+        static string Real(string name) => name switch
+        {
+            "press_base" => "press_base",
+            "donkey_body" or "donkey_leg" => "donkey",
+            "press_plate" or "press_stone" or "press_beam" or "press_olives" => "press_parts",
+            _ => null
+        };
+
+        static Texture2D Texture(string name) =>
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Textures/{name}") is { } t && t ? t : throw new FileNotFoundException($"Picture {name} is missing. Run Art/build_real_*.py.");
+
+        /// <summary>The terrain: photographed meadow and trodden soil under the painted colours.</summary>
+        public static Material GroundMat()
+        {
+            var mat = Mat("Meadow", "Qarya/World", ("_Season", 1));
+            foreach (var (slot, set) in new[] { ("_Meadow", "meadow"), ("_Soil", "soil") })
+            {
+                mat.SetTexture(slot, Texture(set + "_color.jpg")); mat.SetTexture(slot + "Normal", Texture(set + "_normal.jpg")); mat.SetTexture(slot + "Mask", Texture(set + "_mask.jpg"));
+                var raw = new Texture2D(2, 2); raw.LoadImage(File.ReadAllBytes($"Assets/Textures/{set}_color.jpg"));
+                var all = raw.GetPixels32().Where((_, i) => i % 97 == 0).Select(c => ((Color)c).linear).ToArray();
+                mat.SetVector(slot + "Mean", new Vector4(all.Average(c => c.r), all.Average(c => c.g), all.Average(c => c.b), 1));
+                UnityEngine.Object.DestroyImmediate(raw);
+            }
+            mat.EnableKeyword("_GROUND");
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        public static Material GrassMat()
+        {
+            var mat = Mat("Grass", "Qarya/World", ("_Season", 1), ("_Soft", 1));
+            mat.SetTexture("_Blades", Texture("blades_color.png"));
+            mat.EnableKeyword("_BLADES");
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Material RealMat(string set)
+        {
+            var mat = Mat("Real_" + set, "Qarya/Real");
+            foreach (var (slot, picture) in new[] { ("_Color", "color"), ("_Normal", "normal"), ("_Mask", "mask") })
+            {
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Textures/{set}_{picture}.jpg");
+                if (!texture) throw new FileNotFoundException($"Picture {set}_{picture} is missing. Run Art/build_real_*.py.");
+                mat.SetTexture(slot, texture);
+            }
+            return mat;
         }
 
         /// <summary>Crops and goods keep their colours in every season.</summary>
