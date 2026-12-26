@@ -1,0 +1,34 @@
+name: Store video to App Store Connect
+
+# Puts the videos from a draft release on the store page of the version in preparation. Nothing is submitted for review.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release that holds Qarya-iphone.mp4 and Qarya-ipad.mp4
+        required: true
+      locale:
+        description: Language of the store page
+        default: ar-SA
+
+permissions:
+  contents: write # draft releases are only visible with write access
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: ci }
+      - name: Download the videos
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag }}" }
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Qarya-*.mp4'
+      - run: pip install -q cryptography
+      - name: Upload to the store page
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          LOCALE: ${{ inputs.locale }}
+        run: python ci/app_preview.py com.alhasan.qaryafarm "$LOCALE" IPHONE_67=Qarya-iphone.mp4 IPAD_PRO_3GEN_129=Qarya-ipad.mp4
