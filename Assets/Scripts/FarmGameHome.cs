@@ -82,6 +82,7 @@ namespace Qarya
                 hud.Talk(FarmStory.HomeTalk(juice.day.NightAmount > 0.6f, SkyView.Raining), () => talked = true);
                 while (!talked) yield return null;
                 jiddo.human.talker.Hush();
+                juice.Hush();
                 for (float t = 0; t < 1 && !rideSkipped; t += Time.deltaTime / 2.2f)
                 {
                     float k = Mathf.SmoothStep(0, 1, t);

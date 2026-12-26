@@ -29,10 +29,10 @@ namespace Qarya
         public float Gape { get; private set; }
 
         /// <summary>Speaks a line and returns how many seconds it takes. Both ears turn to the listener first.</summary>
-        public float Say(string text)
+        public float Say(string text, Spoken voice = null)
         {
             for (int i = 0; i < 2; i++) { earTo[i] = Random.Range(-6f, 12f); earBackTo[i] = 9; earIn[i] = Random.Range(0.7f, 1.4f); }
-            return talker.Say(text, 1.12f);
+            return talker.Say(text, 1.12f, voice);
         }
 
         public void Hush() => talker.Hush();

@@ -8,6 +8,8 @@ namespace Qarya
         public AudioSource effects, music, nightMusic, ambience, voice;
         public AudioClip plant, harvest, coins, deny, levelUp, goal, click, splash, talk, build, photo, moment, love, bray, meow, feast, stamp;
         [Tooltip("Their a, o and i.")] public AudioClip[] donkey, jiddo, teta;
+        [Tooltip("Lines with a real voice.")] public Spoken[] spoken = { };
+        public AudioSource speaker;
         public ParticleSystem dirt, grain, sparkle, olives, drops;
         public Person[] villagers;
         public DayCycle day;
@@ -18,9 +20,9 @@ namespace Qarya
 
         void Update()
         {
-            float loud = quiet ? 0 : musicVolume * Options.Music;
+            float loud = quiet ? 0 : musicVolume * Options.Music * (speaker.isPlaying ? 0.4f : 1);
             bool dark = day.NightAmount > 0.6f;
-            music.volume = Mathf.MoveTowards(music.volume, dark ? 0 : loud, Time.deltaTime * (quiet ? 0.5f : 0.12f));
+            music.volume = Mathf.MoveTowards(music.volume, dark ? 0 : loud, Time.deltaTime * (quiet || speaker.isPlaying ? 0.5f : 0.12f));
             nightMusic.volume = Mathf.MoveTowards(nightMusic.volume, dark ? loud : 0, Time.deltaTime * (quiet ? 0.5f : 0.12f));
             ambience.volume = Mathf.MoveTowards(ambience.volume, ambienceVolume * Options.Sound, Time.deltaTime * 0.2f);
         }
@@ -41,6 +43,18 @@ namespace Qarya
         public void Moment() => Play(moment, 0.8f);
         public void Love() => Play(love, 0.6f);
         public void Bray() => Play(bray, 0.4f);
+        /// <summary>The voice for a line, already sounding, or null if nobody recorded it.</summary>
+        public Spoken Speak(string who, string text)
+        {
+            speaker.Stop();
+            var line = Spoken.Find(spoken, who, text);
+            if (line == null) return null;
+            speaker.clip = line.clip;
+            speaker.volume = Options.Sound;
+            speaker.Play();
+            return line;
+        }
+        public void Hush() => speaker.Stop();
         /// <summary>One syllable of somebody who speaks, as high as the sentence goes.</summary>
         public void Syllable(AudioClip[] who, Speech.Sound s)
         {

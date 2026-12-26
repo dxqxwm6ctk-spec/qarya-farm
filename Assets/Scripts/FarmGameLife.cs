@@ -33,9 +33,10 @@ namespace Qarya
                 Press.rig.Hush();
                 if (man) man.talker.Hush();
                 if (her) her.talker.Hush();
-                if (hud.Line.who == "donkey") Press.rig.Say(hud.Line.text);
-                else if (hud.Line.who == "jiddo" && man) man.talker.Say(hud.Line.text, 1.12f);
-                else if (hud.Line.who == "teta" && her) her.talker.Say(hud.Line.text, 1.06f);
+                var voice = juice.Speak(hud.Line.who, hud.Line.text);
+                if (hud.Line.who == "donkey") Press.rig.Say(hud.Line.text, voice);
+                else if (hud.Line.who == "jiddo" && man) man.talker.Say(hud.Line.text, 1.12f, voice);
+                else if (hud.Line.who == "teta" && her) her.talker.Say(hud.Line.text, 1.06f, voice);
                 else juice.Talk();
             };
             Press.rig.viewer = rig.transform;
@@ -138,6 +139,7 @@ namespace Qarya
                 while (!talked) yield return null;
                 ride.Man.talker.Hush();
                 Press.rig.Hush();
+                juice.Hush();
             }
             ride.wait = false;
             for (float t = 0; t < 8.6f && !rideSkipped; t += Time.deltaTime)
@@ -179,6 +181,7 @@ namespace Qarya
             {
                 press.hold = press.rig.attentive = false;
                 press.rig.Hush();
+                juice.Hush();
                 rig.EndMoment();
                 then?.Invoke();
             });

@@ -125,6 +125,23 @@ namespace Qarya
         }
 
         [Tooltip("Shade where things touch. On a face seen from close by it looks like dirt, so it goes for a talk.")] public UnityEngine.Rendering.Universal.ScriptableRendererFeature contact;
+        [Tooltip("Its focus follows the camera close to a face.")] public UnityEngine.Rendering.Volume look;
+        UnityEngine.Rendering.Universal.DepthOfField depth;
+        float farStart, farEnd, farSoft;
+
+        /// <summary>Keeps what is so many metres away sharp and lets the rest behind it go soft. share 0 is the usual view.</summary>
+        public void Focus(float metres, float share)
+        {
+            if (!depth)
+            {
+                if (!look || !look.profile.TryGet(out depth)) return;
+                (farStart, farEnd, farSoft) = (depth.gaussianStart.value, depth.gaussianEnd.value, depth.gaussianMaxRadius.value);
+            }
+            depth.gaussianStart.value = Mathf.Lerp(farStart, metres + 0.9f, share);
+            depth.gaussianEnd.value = Mathf.Lerp(farEnd, metres + 8, share);
+            depth.gaussianMaxRadius.value = Mathf.Lerp(farSoft, 1.5f, share);
+        }
+
         void OnDestroy() { if (contact) contact.SetActive(true); }
 
         void LateUpdate()
@@ -149,6 +166,7 @@ namespace Qarya
             play.fov -= Mathf.Sin(kick * Mathf.PI) * 0.35f;
             moment = Mathf.MoveTowards(moment, holding ? 1 : 0, dt / 0.8f);
             if (contact) contact.SetActive(moment < 0.5f || momentSize > 1.6f);
+            Focus(momentSize * 3.1f, momentSize > 1.6f ? 0 : MomentShare);
             if (moment > 0)
             {
                 float turn = Options.Calm ? 0 : Mathf.Sin(Time.time * 0.35f) * 7;

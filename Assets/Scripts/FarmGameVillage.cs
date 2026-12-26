@@ -163,6 +163,7 @@ namespace Qarya
             {
                 man.attentive = false;
                 man.talker.Hush();
+                juice.Hush();
                 who.listen = null;
                 if (rides) press.hold = false;
                 rig.EndMoment();

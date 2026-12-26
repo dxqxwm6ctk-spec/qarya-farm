@@ -141,12 +141,14 @@ namespace Qarya.EditorTools
             };
             cam.transform.position = rig.intro[0].position;
             cam.transform.LookAt(rig.intro[0].lookAt);
-            PostProcessing();
+            rig.look = PostProcessing();
             SunBeams(day, cam.transform);
 
             var juice = new GameObject("Juice").AddComponent<Juice>();
             juice.effects = Audio(juice, null);
             juice.voice = Audio(juice, null);
+            juice.speaker = Audio(juice, null);
+            juice.spoken = Voices();
             juice.donkey = new[] { Clip("donkey_a"), Clip("donkey_o"), Clip("donkey_i") };
             juice.jiddo = new[] { Clip("jiddo_a"), Clip("jiddo_o"), Clip("jiddo_i") };
             juice.teta = new[] { Clip("teta_a"), Clip("teta_o"), Clip("teta_i") };
@@ -327,6 +329,15 @@ namespace Qarya.EditorTools
 
         static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{name}.wav");
 
+        /// <summary>The recorded lines: Assets/Audio/voices/lines.txt has file, speaker and text of each. Made by Art/voices/export.py.</summary>
+        static Spoken[] Voices()
+        {
+            const string folder = "Assets/Audio/voices/";
+            if (!System.IO.File.Exists(folder + "lines.txt")) return new Spoken[0];
+            return System.IO.File.ReadAllLines(folder + "lines.txt").Select(l => l.Split('|')).Where(p => p.Length == 3)
+                .Select(p => new Spoken { who = p[1], text = p[2], clip = AssetDatabase.LoadAssetAtPath<AudioClip>(folder + p[0] + ".wav") }).ToArray();
+        }
+
         static AudioSource Audio(Component on, string loop)
         {
             var source = on.gameObject.AddComponent<AudioSource>();
@@ -464,7 +475,7 @@ namespace Qarya.EditorTools
             EditorUtility.SetDirty(shade);
         }
 
-        static void PostProcessing()
+        static Volume PostProcessing()
         {
             const string path = "Assets/Settings/Look.asset";
             AssetDatabase.DeleteAsset(path);
@@ -487,6 +498,7 @@ namespace Qarya.EditorTools
             EditorUtility.SetDirty(profile);
             var volume = new GameObject("Look").AddComponent<Volume>();
             volume.sharedProfile = profile;
+            return volume;
         }
 
         static void AddBox(GameObject go, Vector3 center, Vector3 size)

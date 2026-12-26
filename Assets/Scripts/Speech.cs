@@ -124,6 +124,14 @@ namespace Qarya
             open = true;
         }
 
+        /// <summary>Makes the line last so many seconds, to go along with a voice.</summary>
+        public void Fit(float seconds)
+        {
+            float k = seconds / clock;
+            for (int i = 0; i < sounds.Count; i++) { var s = sounds[i]; s.at *= k; s.length *= k; sounds[i] = s; }
+            clock *= k;
+        }
+
         /// <summary>The mouth t seconds after the first letter. It is always on the way to the next shape.</summary>
         public Mouth At(float t)
         {
@@ -150,6 +158,7 @@ namespace Qarya
         public event Action<Speech.Sound> Voiced;
 
         Speech speech;
+        Spoken spoken;
         float said, attendSpeed, stressTo, tiltTo, blinkIn = 2, blink;
 
         public bool Speaking => speech != null;
@@ -164,9 +173,11 @@ namespace Qarya
         public float Blink => Mathf.Sin(blink * Mathf.PI);
 
         /// <summary>Speaks a line and returns how many seconds it takes.</summary>
-        public float Say(string text, float slow)
+        public float Say(string text, float slow, Spoken voice = null)
         {
             speech = new Speech(text, slow);
+            spoken = voice;
+            if (voice != null) speech.Fit(voice.clip.length);
             said = 0;
             tiltTo = Random.Range(3f, 7f) * (Random.value < 0.5f ? -1 : 1);
             return speech.Length;
@@ -183,11 +194,18 @@ namespace Qarya
             {
                 said += dt;
                 goal = speech.At(said);
+                if (spoken != null)
+                {
+                    // The letters give the shape, the voice says when and how far.
+                    float loud = spoken.Loud(said + 0.04f);
+                    goal *= 0.25f + 0.85f * loud;
+                    goal.open = Mathf.Max(goal.open, 0.5f * loud);
+                }
                 while (speech.Voiced(said, out var s))
                 {
                     stressTo = s.mouth.open;
                     if (Random.value < 0.12f) tiltTo = Random.Range(-7f, 7f);
-                    Voiced?.Invoke(s);
+                    if (spoken == null) Voiced?.Invoke(s);
                 }
                 if (said > speech.Length) speech = null;
             }
